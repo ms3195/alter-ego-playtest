@@ -1,4 +1,4 @@
-# ALTER EGO — Playtest Build (`v0.4.4`)
+# ALTER EGO — Playtest Build (`v0.4.5`)
 
 Mobile-first evolving Day/Night RPG platformer (currently playable sequentially through **Eras 0–3**).
 
