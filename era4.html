@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ALTER EGO — Era 4: 16-Bit Kingdom (E4·T1–T8)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { margin: 0; padding: 0; background: #101320; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; touch-action: none; overscroll-behavior: none; }
+    .game-shell {
+      width: 100%; max-width: 480px; margin: 0 auto;
+      background: #1b2238; color: #f6eedc;
+      border: 3px solid #c99d4e;
+      touch-action: none;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    }
+    .game-shell.night {
+      background: #0d1020; color: #e2e8f0; border-color: #6366a8;
+    }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; image-rendering: crisp-edges; }
+    .k-btn {
+      font-family: inherit; font-weight: 700; cursor: pointer; touch-action: none;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-radius: 4px;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.45);
+      transition: transform 0.05s;
+    }
+    .k-btn:active, .k-btn.pressed { transform: translateY(2px); box-shadow: none; }
+    #live-log::-webkit-scrollbar { width: 4px; }
+    #live-log::-webkit-scrollbar-thumb { background: rgba(201,157,78,0.45); }
+    #joy-base {
+      width: 108px; height: 108px;
+      position: relative;
+      border-radius: 9999px;
+      border: 2px solid rgba(253,230,138,0.45);
+      background: rgba(0,0,0,0.48);
+      display: flex; align-items: center; justify-content: center;
+      touch-action: none; flex-shrink: 0;
+    }
+    #joy-knob {
+      width: 44px; height: 44px;
+      border-radius: 9999px;
+      background: rgba(252,211,77,0.88);
+      border: 2px solid #fef3c7;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+      pointer-events: none;
+    }
+    .joy-tick {
+      position: absolute; font-size: 9px; line-height: 1;
+      color: rgba(254,243,199,0.5); pointer-events: none;
+    }
+  </style>
+</head>
+<body class="px-1 pb-1 pt-2">
+  <div id="shell" class="game-shell">
+    <!-- Top HUD -->
+    <div id="hud-top" class="px-2 py-1.5 border-b border-amber-200/25 text-[10px] flex items-center justify-between gap-1 bg-black/30">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span class="font-bold whitespace-nowrap text-amber-200">ALTER EGO</span>
+        <span id="hud-tier" class="hidden"></span>
+        <span id="hud-clock" class="whitespace-nowrap opacity-90">D1 · 06:00</span>
+      </div>
+      <div class="flex items-center gap-1.5 whitespace-nowrap">
+        <span id="hud-cu">40 gold</span>
+        <span id="hud-sh">◆0</span>
+        <span id="hud-hp" class="font-bold">HP 80</span>
+        <button id="btn-mute" type="button" class="k-btn px-1 text-[9px] leading-tight bg-black/30">🔊</button>
+      </div>
+    </div>
+
+    <!-- Main 16-Bit Stage -->
+    <div id="stage" class="relative w-full overflow-hidden border-b border-amber-200/25" style="height:260px;">
+      <canvas id="game"></canvas>
+
+      <!-- Night Wave / Loot badge -->
+      <div id="night-hud" class="hidden absolute top-1 left-1 right-1 flex justify-between text-[9px] pointer-events-none">
+        <span class="flex gap-1"><span id="night-wave" class="px-1.5 py-0.5 bg-black/75 border border-indigo-300/50 text-indigo-100 font-bold">NIGHT W1/2</span><span id="night-mp" class="hidden px-1.5 py-0.5 bg-black/75 border border-cyan-300/60 text-cyan-200 font-bold">MP 60</span></span>
+        <span id="night-loot" class="px-1.5 py-0.5 bg-black/75 border border-amber-300/60 text-amber-200 font-bold">0 gold · ◆0</span>
+      </div>
+
+      <!-- Contextual Night Action Buttons -->
+      <button id="btn-extract" type="button" class="hidden k-btn absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 text-[10px] bg-emerald-600 text-white">WAKE UP</button>
+      <button id="btn-flee" type="button" class="hidden k-btn absolute top-6 right-1.5 px-1.5 py-0.5 text-[9px] bg-rose-900/90 text-rose-100">FLEE</button>
+
+      <!-- Drawer Modal (HOME / JOB / SHOP / EVOLVE) -->
+      <div id="drawer" class="hidden absolute inset-0 bg-black/70 flex items-center justify-center p-2 z-20">
+        <div class="w-full max-w-[350px] max-h-full overflow-y-auto p-2 border-2 border-amber-300/80 bg-[#181e30] text-slate-100 text-[10px] rounded shadow-lg">
+          <div class="flex items-center justify-between mb-1.5 border-b border-amber-200/20 pb-1">
+            <span id="dr-title" class="font-bold text-amber-200">TITLE</span>
+            <button id="dr-close" type="button" class="k-btn px-1.5 py-0.5 text-[9px] bg-slate-700 text-white">X</button>
+          </div>
+          <div id="dr-body" class="space-y-1"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Always-Visible Scrolling Commentary Log -->
+    <div id="live-log" class="h-[52px] overflow-y-auto px-2 py-1 text-[9.5px] leading-snug bg-black/35 border-b border-amber-200/20 space-y-0.5"></div>
+
+    <!-- Mobile Touch Controls: Virtual Joystick + Lean Buttons -->
+    <div id="ctrl-bar" class="px-3 py-3 flex items-center justify-between gap-3 bg-black/25 touch-none">
+      <div id="joy-base">
+        <span class="joy-tick" style="top:4px;left:50%;transform:translateX(-50%);">▲</span>
+        <span class="joy-tick" style="bottom:4px;left:50%;transform:translateX(-50%);">▼</span>
+        <span class="joy-tick" style="left:5px;top:50%;transform:translateY(-50%);">◄</span>
+        <span class="joy-tick" style="right:5px;top:50%;transform:translateY(-50%);">►</span>
+        <div id="joy-knob"></div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap justify-end">
+        <button id="c-heal" type="button" class="hidden k-btn px-2.5 h-12 text-[9.5px] bg-emerald-800 text-emerald-100">WRAP</button>
+        <button id="c-dash" type="button" class="hidden k-btn px-3 h-12 text-[10px] bg-amber-700 text-amber-50">DASH</button>
+        <button id="c-jump" type="button" class="k-btn px-3.5 h-12 text-[10px] bg-sky-800 text-sky-50">JUMP</button>
+        <button id="c-atk" type="button" class="k-btn px-4 h-12 text-[10.5px] bg-rose-700 text-white">USE</button>
+      </div>
+    </div>
+
+    <!-- Playtest Admin Strip -->
+    <div id="dev-bar" class="px-2 py-1 border-t border-amber-200/20 bg-black/40 text-[9px] flex items-center justify-between gap-1">
+      <span class="opacity-85 font-bold text-amber-200">DEV TOOLS:</span>
+      <div class="flex items-center gap-1">
+        <button id="btn-test" type="button" class="k-btn px-1.5 py-0.5 bg-amber-900/60 text-amber-100">+999</button>
+        <button id="btn-next-tier" type="button" class="k-btn px-1.5 py-0.5 bg-sky-900/60 text-sky-100">Skip Tier</button>
+        <button id="btn-reset" type="button" class="k-btn px-1.5 py-0.5 bg-rose-900/60 text-rose-100">Reset</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const SAVE_KEY = 'alter_ego_e4_16bit_v1';
+
+  // --- Era 4 Tiers (16-Bit Kingdom, Medieval) ---
+  const E4_TIERS = [
+    null,
+    { tier: 1, name: '16-Bit Dawn',       cost: 0,   shards: 0,  cred: 0,  quip: 'Gradient skies and timber walls. Welcome to the Kingdom.' },
+    { tier: 2, name: 'Castle Horizon',    cost: 90,  shards: 3,  cred: 1,  quip: 'Distant towers rise behind the hills. Gold glints on the ledges.' },
+    { tier: 3, name: 'Synth & Weather',   cost: 160, shards: 6,  cred: 2,  quip: 'Richer 16-bit audio and shifting leaves & embers.' },
+    { tier: 4, name: 'Parry & Smithy',    cost: 250, shards: 9,  cred: 4,  quip: 'The road east is open. Higher ledges hold better loot.' },
+    { tier: 5, name: 'Steel & Lanterns',  cost: 360, shards: 13, cred: 6,  quip: 'Warm lanterns glow along the street. Steel hits heavier now.' },
+    { tier: 6, name: 'Enchantments',      cost: 500, shards: 18, cred: 8,  quip: 'The smith can bind Ember or Frost runes to your blade.' },
+    { tier: 7, name: '3-Wave Keep',       cost: 680, shards: 24, cred: 11, quip: 'Nights run deeper now. Something heavy paces behind the gate.' },
+    { tier: 8, name: 'Sovereign Gate',    cost: 900, shards: 32, cred: 15, quip: 'The castle lanterns burn low tonight. Rest up.' },
+  ];
+
+  // --- Medieval Work Tiers ---
+  const JOBS = [
+    { id: 'wood',   name: 'Chop Firewood',  hrs: 4, pay: 45,  cred: 1, reqTier: 1 },
+    { id: 'mason',  name: 'Cobble Road',    hrs: 4, pay: 70,  cred: 1, reqTier: 2 },
+    { id: 'squire', name: 'Squire Duties',  hrs: 4, pay: 105, cred: 2, reqTier: 4 },
+    { id: 'guard',  name: 'Watchtower',     hrs: 6, pay: 175, cred: 4, reqTier: 6 },
+  ];
+
+  // --- Day-Only Shop Gear (Screen 2, unlocks at T4) ---
+  const SHOP = [
+    { id: 'w_broad', slot: 'weapon', name: 'Iron Broadsword',  cost: 110, dmg: 10, reqTier: 4 },
+    { id: 'w_steel', slot: 'weapon', name: 'Steel Longsword',  cost: 240, dmg: 19, reqTier: 5 },
+    { id: 'w_royal', slot: 'weapon', name: 'Royal Greatsword', cost: 420, dmg: 30, reqTier: 7 },
+    { id: 'a_chain', slot: 'armor',  name: 'Chain Hauberk',    cost: 120, hp: 30,  reqTier: 4 },
+    { id: 'a_plate', slot: 'armor',  name: 'Plate Cuirass',    cost: 260, hp: 60,  reqTier: 5 },
+    { id: 'a_bless', slot: 'armor',  name: 'Blessed Plate',    cost: 450, hp: 95,  reqTier: 7 },
+    { id: 'c_wrap',  slot: 'item',   name: 'Herbal Wrap',      cost: 40,  heal: 34, reqTier: 4 },
+    { id: 'c_elix',  slot: 'item',   name: 'Elixir',           cost: 85,  heal: 70, reqTier: 7 },
+  ];
+
+  const ENCHANTS = [
+    { id: 'none',  name: 'No Rune',    cost: 0,   desc: 'Plain steel' },
+    { id: 'ember', name: 'Ember Edge', cost: 160, desc: 'Burns foes over time' },
+    { id: 'frost', name: 'Frost Rune', cost: 160, desc: 'Chills & slows foes' },
+  ];
+
+  // --- In-world Medieval Villager Speech Bubbles (walk-by only, 30s cd) ---
+  const NPC_CHAT = {
+    barks: {
+      innkeeper:  ['Long night? You look pale.', 'Hearth stays warm till dusk.', 'Mind the clock, friend.'],
+      bailiff:    ['Roads aren’t going to cobble themselves.', 'Heard armor rattling past midnight…', 'Fair pay for fair labor.'],
+      chronicler: ['The banners look sharper today.', 'Something keeps shifting the sky.', 'Every step writes a new line.'],
+      smith:      ['Road east brings good coin!', 'Steel holds better than hope.', 'Runes glow brightest after dark.'],
+    },
+    home: [
+      '[Innkeeper] Room’s ready whenever you want to turn in.',
+      '[Innkeeper] You were pacing in your sleep again.',
+    ],
+    job: [
+      '[Bailiff] Clean work. Here is your gold.',
+      '[Bailiff] Honest coin for honest sweat.',
+    ],
+    shop: [
+      '[Smith] Balanced nicely. Mind the edge.',
+      '[Smith] Forged to outlast the night.',
+    ],
+    coin: ['[Page] Lucky find! Dropped gold on the eaves.'],
+    wakeKo: [
+      '“Man, my head really hurts. Probably should drink more water.”',
+      '“Why does my knee hurt?”',
+      '“Where’d this bruise come from? Must’ve kicked the wall in my sleep.”',
+      '“Ugh… felt like I fell off a tower.”',
+    ],
+  };
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  // --- Audio (carries over from E3 chiptune; upgrades to layered 16-bit synth at E4·T3) ---
+  let audioCtx = null, muted = false;
+  function ensureAudio() {
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function noiseBurst(dur = 0.08, vol = 0.05) {
+    if (muted || !audioCtx || state.tier < 3) return;
+    const len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = audioCtx.createBufferSource(); src.buffer = buf;
+    const flt = audioCtx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 1400;
+    const g = audioCtx.createGain(); g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    src.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
+    src.start();
+  }
+  function tone(f, d, type = 'triangle', vol = 0.045, slide = null, echo = false) {
+    if (muted || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    if (state.tier < 3) {
+      // Dry, flat 8-bit carry-over blip (no filter, no harmony, no echo)
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'square';
+      o.frequency.setValueAtTime(f, now);
+      if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + d * 0.8);
+      g.gain.setValueAtTime(vol * 0.6, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + d * 0.8);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now); o.stop(now + d * 0.8);
+      return;
+    }
+    // Rich 16-bit SNES-style synth: filtered lead + detuned harmonic fifth + subtle echo
+    const flt = audioCtx.createBiquadFilter();
+    flt.type = 'lowpass';
+    flt.frequency.setValueAtTime(3200, now);
+    flt.frequency.exponentialRampToValueAtTime(900, now + d * 1.4);
+    flt.connect(audioCtx.destination);
+
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, now);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + d * 1.35);
+    g.gain.setValueAtTime(vol * 1.45, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + d * 1.4);
+    o.connect(g); g.connect(flt);
+    o.start(now); o.stop(now + d * 1.4);
+
+    const o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
+    o2.type = 'triangle';
+    o2.frequency.setValueAtTime(f * 1.498, now);
+    if (slide) o2.frequency.exponentialRampToValueAtTime(slide * 1.498, now + d * 1.35);
+    g2.gain.setValueAtTime(vol * 0.85, now);
+    g2.gain.exponentialRampToValueAtTime(0.0001, now + d * 1.4);
+    o2.connect(g2); g2.connect(flt);
+    o2.start(now); o2.stop(now + d * 1.4);
+
+    if (echo) {
+      setTimeout(() => {
+        if (muted || !audioCtx) return;
+        const t2 = audioCtx.currentTime;
+        const eo = audioCtx.createOscillator(), eg = audioCtx.createGain();
+        eo.type = 'sine';
+        eo.frequency.setValueAtTime(f * 2, t2);
+        eg.gain.setValueAtTime(vol * 0.5, t2);
+        eg.gain.exponentialRampToValueAtTime(0.0001, t2 + d * 1.5);
+        eo.connect(eg); eg.connect(audioCtx.destination);
+        eo.start(t2); eo.stop(t2 + d * 1.5);
+      }, 75);
+    }
+  }
+  const sfx = {
+    jump:   (dbl) => tone(dbl ? 380 : 250, 0.13, 'triangle', 0.042, dbl ? 640 : 420, dbl),
+    atk:    (c)   => { tone(c === 3 ? 175 : 230, 0.11, 'sawtooth', 0.045, 85); noiseBurst(0.07, 0.055); },
+    hit:    ()    => { tone(125, 0.12, 'sawtooth', 0.052, 50); noiseBurst(0.08, 0.07); },
+    parry:  ()    => { tone(740, 0.12, 'triangle', 0.055, 980, true); noiseBurst(0.05, 0.05); setTimeout(() => tone(1180, 0.2, 'sine', 0.05, null, true), 50); },
+    block:  ()    => { tone(180, 0.1, 'triangle', 0.042, 110); noiseBurst(0.05, 0.04); },
+    dash:   ()    => { tone(460, 0.1, 'triangle', 0.04, 180); noiseBurst(0.06, 0.035); },
+    cast:   ()    => { tone(520, 0.16, 'triangle', 0.05, 880, true); setTimeout(() => tone(780, 0.15, 'sine', 0.04, 380, true), 45); },
+    slam:   ()    => { tone(190, 0.22, 'sawtooth', 0.06, 48, true); noiseBurst(0.14, 0.09); },
+    arrow:  ()    => { tone(640, 0.08, 'triangle', 0.032, 290); noiseBurst(0.04, 0.03); },
+    shield: ()    => { tone(300, 0.08, 'triangle', 0.045, 190); noiseBurst(0.04, 0.045); },
+    coin:   ()    => { tone(660, 0.1, 'triangle', 0.045, null, true); setTimeout(() => tone(990, 0.18, 'triangle', 0.045, null, true), 65); },
+    evolve: ()    => [293, 370, 440, 587, 740].forEach((f, i) => setTimeout(() => tone(f, 0.22, 'triangle', 0.048, null, i >= 3), i * 75)),
+  };
+
+  // --- Save State ---
+  function freshState() {
+    return {
+      day: 1,
+      tier: 1,
+      e4Cleared: false,
+      cu: 40,
+      shards: 0,
+      cred: 0,
+      hoursLeft: 16,
+      injured: false,
+      phase: 'day',
+      owned: [],
+      equipped: { weapon: null, armor: null },
+      enchantsOwned: ['none'],
+      enchant: 'none',
+      bag: { c_wrap: 1, c_elix: 0 },
+      log: ['[Narrator] Stone keeps rise ahead.'],
+      run: null,
+    };
+  }
+  let state = (() => {
+    try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && s.tier ? { ...freshState(), ...s } : freshState(); }
+    catch { return freshState(); }
+  })();
+  const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {} };
+
+  const maxHP = () => {
+    const a = SHOP.find(g => g.id === state.equipped.armor);
+    return 80 + (state.tier - 1) * 10 + (a ? a.hp : 0);
+  };
+  const atkDmg = () => {
+    const w = SHOP.find(g => g.id === state.equipped.weapon);
+    return 15 + (state.tier - 1) * 4 + (w ? w.dmg : 0);
+  };
+  const maxMP = () => 60 + (state.tier - 1) * 5;
+  const totalWraps = () => (state.bag?.c_wrap || 0) + (state.bag?.c_elix || 0);
+  const maxHours = () => state.injured ? 8 : 16;
+  const fmtClock = () => {
+    const h = Math.min(22, 6 + (16 - state.hoursLeft));
+    return `D${state.day} · ${String(h).padStart(2, '0')}:00`;
+  };
+
+  // --- DOM ---
+  const shellEl = document.getElementById('shell');
+  const hudTier = document.getElementById('hud-tier');
+  const hudClock = document.getElementById('hud-clock');
+  const hudCu = document.getElementById('hud-cu');
+  const hudSh = document.getElementById('hud-sh');
+  const hudHp = document.getElementById('hud-hp');
+  const nightHud = document.getElementById('night-hud');
+  const nightWave = document.getElementById('night-wave');
+  const nightMp = document.getElementById('night-mp');
+  const nightLoot = document.getElementById('night-loot');
+  const btnExtract = document.getElementById('btn-extract');
+  const btnFlee = document.getElementById('btn-flee');
+  const btnDash = document.getElementById('c-dash');
+  const btnHeal = document.getElementById('c-heal');
+  const btnAtk = document.getElementById('c-atk');
+  const btnMute = document.getElementById('btn-mute');
+  const drawer = document.getElementById('drawer');
+  const drTitle = document.getElementById('dr-title');
+  const drBody = document.getElementById('dr-body');
+  const logEl = document.getElementById('live-log');
+
+  function logMsg(txt) {
+    state.log.push(txt);
+    if (state.log.length > 40) state.log.shift();
+    renderLog();
+    save();
+  }
+  function renderLog() {
+    logEl.innerHTML = state.log.slice(-14).map(l => `<div>${l}</div>`).join('');
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function updateHUD() {
+    const isNight = state.phase === 'night';
+    shellEl.classList.toggle('night', isNight);
+    hudTier.textContent = '';
+    hudClock.textContent = isNight ? 'NIGHT' : fmtClock() + (state.injured ? '!' : '');
+    hudCu.textContent = `${state.cu} gold`;
+    hudSh.textContent = `◆${state.shards}`;
+    const hp = isNight && state.run ? Math.max(0, state.run.hp) : maxHP();
+    hudHp.textContent = `HP ${hp}`;
+
+    nightHud.classList.toggle('hidden', !isNight);
+    if (isNight && state.run) {
+      nightWave.textContent = state.run.cleared ? 'GATE →' : `RUN ${Math.min(100, Math.round((pl.x / 2.38) * 100))}%`;
+      nightLoot.textContent = `${state.run.cu} gold · ◆${state.run.shards}`;
+    }
+    btnAtk.textContent = isNight ? 'ATK' : 'USE';
+
+    nightMp.classList.add('hidden');
+    if (isNight && state.run) nightMp.textContent = `MP ${Math.floor(state.run.mp || 0)}`;
+    btnDash.classList.toggle('hidden', !isNight);
+    btnHeal.classList.toggle('hidden', !isNight || totalWraps() <= 0);
+    btnHeal.textContent = `WRAP(${totalWraps()})`;
+    btnFlee.classList.toggle('hidden', !isNight || !state.run || state.run.cleared);
+  }
+
+  // --- World Layout (2 screens at T4+: SHOP hidden until unlocked) ---
+  const STATIONS = [
+    { id: 'home',   x: 0.18, y: 0,    label: 'HOME',   w: 48, h: 46, reqTier: 1, npc: 'innkeeper' },
+    { id: 'job',    x: 0.50, y: 0,    label: 'GUILD',  w: 52, h: 50, reqTier: 1, npc: 'bailiff' },
+    { id: 'evolve', x: 0.82, y: 0.28, label: 'SHRINE', w: 46, h: 56, reqTier: 1, npc: 'chronicler' },
+    { id: 'shop',   x: 1.44, y: 0.24, label: 'SHOP',   w: 50, h: 46, reqTier: 4, npc: 'smith' },
+  ];
+
+  const GRAVITY = 2.6, JUMP_V = 1.28;
+  let platforms = [], walls = [], chains = [], coins = [], crates = [], enemies = [], projectiles = [], particles = [], floats = [], weather = [];
+  let npcBarkCd = {}, npcBubbles = [], npcWasNear = {}, camX = 0, camY = 0, joyDown = false, joyJumpLock = false;
+  let nearStation = null, drawerOpen = false, hitstop = 0, shake = 0, gTime = 0, lastTs = 0;
+  const ctrl = { left: false, right: false, up: false, down: false, jumpBuf: 0, atkCd: 0, dashCd: 0, blkCd: 0, castCd: 0, combo: 0, comboT: 0 };
+  let pl = { x: 0.16, y: 0, vx: 0, vy: 0, facing: 1, grounded: true, climbing: false, jumpsLeft: 2, atkT: 0, dashT: 0, blkT: 0, empower: false, inv: 0, walk: 0, comboVis: 0 };
+
+  function seedWeather() {
+    weather = [];
+    for (let i = 0; i < 16; i++) {
+      weather.push({ x: Math.random(), y: Math.random(), s: 0.04 + Math.random() * 0.06, p: Math.random() * 6.28 });
+    }
+  }
+  seedWeather();
+
+  function setupDay() {
+    state.phase = 'day';
+    state.run = null;
+    camX = 0; camY = 0;
+    btnExtract.classList.add('hidden');
+    pl = { x: 0.16, y: 0, vx: 0, vy: 0, facing: 1, grounded: true, climbing: false, jumpsLeft: 2, atkT: 0, dashT: 0, blkT: 0, empower: false, inv: 0, walk: 0, comboVis: 0 };
+    enemies = []; crates = []; projectiles = []; particles = []; floats = []; npcBubbles = []; npcWasNear = {};
+
+    // Day village verticality: raised stone terraces for SHRINE (always) & SHOP (T4+)
+    walls = [
+      { x: 0.70, w: 0.26, h: 0.28 }, // Elevated SHRINE terrace
+    ];
+    chains = [
+      { x: 0.67, yBot: 0, yTop: 0.32 }, // Climbable chain to SHRINE terrace
+    ];
+    platforms = [
+      { x: 0.55, w: 0.13, y: 0.16 }, // Stepping ledge up to SHRINE terrace
+    ];
+    coins = [];
+    if (state.tier >= 2) {
+      platforms.push(
+        { x: 0.24, w: 0.18, y: 0.22 }, // Balcony above HOME/street
+        { x: 0.50, w: 0.16, y: 0.38 }, // Upper bridge west of SHRINE
+      );
+      coins.push(
+        { x: 0.33, y: 0.27, got: false },
+        { x: 0.58, y: 0.43, got: false },
+      );
+    }
+    if (state.tier >= 4) {
+      walls.push({ x: 1.28, w: 0.34, h: 0.24 }); // Raised SHOP balcony (Screen 2)
+      chains.push({ x: 1.25, yBot: 0, yTop: 0.28 }); // Climbable chain to SHOP
+      platforms.push(
+        { x: 1.06, w: 0.18, y: 0.16 }, // Step up to SHOP balcony
+        { x: 1.56, w: 0.18, y: 0.44 }, // High eaves above SHOP
+      );
+      coins.push({ x: 1.65, y: 0.49, got: false });
+    }
+    updateHUD();
+  }
+
+  function startNight() {
+    drawer.classList.add('hidden'); drawerOpen = false;
+    state.phase = 'night';
+    const startHp = state.injured ? Math.max(24, Math.floor(maxHP() * 0.65)) : maxHP();
+    const maxW = state.tier >= 7 ? 3 : 2;
+    state.run = { hp: startHp, mp: maxMP(), wave: 1, maxWaves: maxW, cu: 0, shards: 0, cred: 0, cleared: false, gateX: 2.34, gateY: 0.28 };
+    pl = { x: 0.14, y: 0, vx: 0, vy: 0, facing: 1, grounded: true, climbing: false, jumpsLeft: 2, atkT: 0, dashT: 0, blkT: 0, empower: false, inv: 0, walk: 0, comboVis: 0 };
+    projectiles = []; particles = []; floats = []; npcBubbles = []; camX = 0; camY = 0;
+
+    // Solid stone wall / bastion obstacles (block horizontal movement at y < h, walkable on top)
+    walls = [
+      { x: 0.48, w: 0.14, h: 0.32 }, // Outer gatehouse
+      { x: 1.12, w: 0.18, h: 0.48 }, // Central bastion tower
+      { x: 2.12, w: 0.38, h: 0.28 }, // Elevated east exit terrace
+    ];
+
+    // Climbable iron chains/ropes
+    chains = [
+      { x: 0.44, yBot: 0, yTop: 0.36 }, // Outer gatehouse west climb
+      { x: 1.09, yBot: 0, yTop: 0.52 }, // Central bastion west climb
+      { x: 1.33, yBot: 0, yTop: 0.52 }, // Central bastion east climb
+      { x: 2.09, yBot: 0, yTop: 0.32 }, // Exit terrace climb
+    ];
+
+    // Branching vertical routes: drop-through grates & high rampart bridges
+    platforms = [
+      { x: 0.22, w: 0.20, y: 0.20 }, // Entry step up to outer gatehouse
+      { x: 0.68, w: 0.22, y: 0.24 }, // West courtyard mid ledge
+      { x: 0.68, w: 0.34, y: 0.50 }, // West upper rampart bridge
+      { x: 1.40, w: 0.26, y: 0.24 }, // East courtyard mid ledge
+      { x: 1.42, w: 0.30, y: 0.52 }, // East upper rampart bridge
+      { x: 1.82, w: 0.22, y: 0.24 }, // Approach step onto exit terrace
+    ];
+    crates = state.tier >= 6
+      ? [
+          { x: 0.85, y: 0.50, hp: 1, val: 48 + state.tier * 8 },
+          { x: 1.21, y: 0.48, hp: 1, val: 44 + state.tier * 8 },
+          { x: 1.56, y: 0.52, hp: 1, val: 58 + state.tier * 8 },
+          { x: 1.93, y: 0.24, hp: 1, val: 42 + state.tier * 8 },
+        ]
+      : [];
+    btnExtract.classList.add('hidden');
+    spawnWave();
+    logMsg('[Night] Climb the keep walls to reach the east gate.');
+    updateHUD();
+  }
+
+  function spawnWave() {
+    enemies = [];
+    const layout = [
+      { x: 0.55, y: 0.32, kind: 'raider' },
+      { x: 0.82, y: 0,    kind: state.tier >= 5 ? 'shield' : 'raider' },
+      { x: 0.90, y: 0.50, kind: state.tier >= 2 ? 'archer' : 'raider' },
+      { x: 1.21, y: 0.48, kind: 'raider' },
+      { x: 1.58, y: 0,    kind: state.tier >= 5 ? 'shield' : 'raider' },
+      { x: 1.60, y: 0.52, kind: state.tier >= 2 ? 'archer' : 'raider' },
+    ];
+    const count = Math.min(layout.length, 3 + Math.floor(state.tier / 2));
+    for (let i = 0; i < count; i++) {
+      const sp = layout[i];
+      const baseHp = (sp.kind === 'shield' ? 66 : (sp.kind === 'archer' ? 32 : 44)) + state.tier * 10;
+      enemies.push({
+        x: sp.x, y: sp.y, vy: 0, grounded: true,
+        hp: baseHp, maxHp: baseHp,
+        dir: -1, flash: 0, t: 0.65 + i * 0.2,
+        warden: false, kind: sp.kind, shieldUp: sp.kind === 'shield',
+        tele: false, stun: 0, burnT: 0, slowT: 0,
+      });
+    }
+    if (state.tier >= 8 && !state.e4Cleared) {
+      enemies.push({
+        x: 2.26, y: 0.28, vy: 0, grounded: true,
+        hp: 250, maxHp: 250, dir: -1, flash: 0, t: 0.8,
+        warden: true, kind: 'warden', shieldUp: false,
+        tele: false, stun: 0, burnT: 0, slowT: 0,
+      });
+    }
+  }
+
+  function finishNight(survived) {
+    const r = state.run;
+    if (!r) return;
+    if (survived) {
+      state.cu += r.cu; state.shards += r.shards; state.cred += r.cred;
+      state.injured = false;
+      logMsg(`[Wake] Morning! Kept +${r.cu} gold, +◆${r.shards}, +★${r.cred}.`);
+    } else {
+      state.injured = true;
+      logMsg(`[KO] Lost ${r.cu} gold & ◆${r.shards}. ${pick(NPC_CHAT.wakeKo)}`);
+    }
+    state.day++;
+    state.hoursLeft = maxHours();
+    save();
+    setupDay();
+  }
+
+  // --- Drawer ---
+  document.getElementById('dr-close').onclick = () => { drawer.classList.add('hidden'); drawerOpen = false; };
+  function openDrawer(id) {
+    drawerOpen = true;
+    ctrl.left = false; ctrl.right = false;
+    drawer.classList.remove('hidden');
+    drBody.innerHTML = '';
+
+    if (id === 'home') {
+      drTitle.textContent = 'HOME — CALL IT A DAY';
+      drBody.innerHTML = `
+        <div class="text-slate-300 italic mb-1">${pick(NPC_CHAT.home)}</div>
+        <div class="text-[9px] text-amber-200/90 mb-2">Clock: ${fmtClock()} (${state.hoursLeft}h left)${state.injured ? ' · INJURED (8h morning)' : ''}</div>
+        <button id="act-sleep" type="button" class="k-btn w-full py-1.5 bg-indigo-700 text-white">Go to Sleep</button>`;
+      document.getElementById('act-sleep').onclick = () => startNight();
+    } else if (id === 'job') {
+      drTitle.textContent = `GUILD BOARD (${state.hoursLeft}h left)`;
+      JOBS.forEach(j => {
+        const unlocked = state.tier >= j.reqTier;
+        if (!unlocked) return;
+        const canAfford = state.hoursLeft >= j.hrs;
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.disabled = !canAfford;
+        row.className = `k-btn w-full p-1.5 text-left flex justify-between items-center ${canAfford ? 'bg-slate-800 text-white' : 'bg-slate-900 text-slate-500 opacity-70'}`;
+        row.innerHTML = `<span>${j.name} (${j.hrs}h)</span><span class="text-amber-200">+${j.pay} gold</span>`;
+        if (canAfford) row.onclick = () => {
+          state.hoursLeft -= j.hrs; state.cu += j.pay; state.cred += j.cred;
+          sfx.coin(); logMsg(`${pick(NPC_CHAT.job)} (+${j.pay} gold)`);
+          save(); updateHUD();
+          if (state.hoursLeft <= 0) startNight(); else openDrawer('job');
+        };
+        drBody.appendChild(row);
+      });
+    } else if (id === 'shop') {
+      drTitle.textContent = `BLACKSMITH (${state.cu} gold)`;
+      const sections = [
+        { label: 'WEAPONS', slot: 'weapon' },
+        { label: 'ARMOR', slot: 'armor' },
+        { label: 'HEALING ITEMS (1-USE)', slot: 'item' },
+      ];
+      sections.forEach((sec, si) => {
+        const list = SHOP.filter(g => g.slot === sec.slot && state.tier >= g.reqTier);
+        if (!list.length) return;
+        const hdr = document.createElement('div');
+        hdr.className = `text-[9px] font-bold text-amber-200${si > 0 ? ' pt-1.5 border-t border-white/15' : ''}`;
+        hdr.textContent = sec.label;
+        drBody.appendChild(hdr);
+        list.forEach(g => {
+          const isItem = g.slot === 'item';
+          const owned = !isItem && state.owned.includes(g.id);
+          const eq = !isItem && state.equipped[g.slot] === g.id;
+          const canBuy = owned ? !eq : state.cu >= g.cost;
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.disabled = !canBuy;
+          row.className = `k-btn w-full p-1.5 text-left flex justify-between items-center ${canBuy ? 'bg-slate-800 text-white' : 'bg-slate-900 text-slate-500 opacity-75'}`;
+          const qty = isItem ? (state.bag[g.id] || 0) : 0;
+          const stat = g.dmg ? `+${g.dmg} ATK` : (g.hp ? `+${g.hp} MAX HP` : `Heal ${g.heal} HP${qty ? ` · x${qty}` : ''}`);
+          const right = eq ? 'ON' : (owned ? 'EQUIP' : `${g.cost} gold`);
+          row.innerHTML = `<span>${g.name} <span class="text-slate-300">(${stat})</span></span><span class="text-amber-200">${right}</span>`;
+          if (canBuy) row.onclick = () => {
+            if (owned) { state.equipped[g.slot] = g.id; logMsg(`[Smith] Equipped ${g.name}.`); }
+            else {
+              state.cu -= g.cost;
+              if (isItem) { state.bag[g.id] = (state.bag[g.id] || 0) + 1; }
+              else { state.owned.push(g.id); state.equipped[g.slot] = g.id; }
+              sfx.coin(); logMsg(`${pick(NPC_CHAT.shop)} (${g.name})`);
+            }
+            save(); updateHUD(); openDrawer('shop');
+          };
+          drBody.appendChild(row);
+        });
+      });
+      if (state.tier >= 6) {
+        const hdr = document.createElement('div');
+        hdr.className = 'text-[9px] font-bold text-amber-200 pt-1.5 border-t border-white/15';
+        hdr.textContent = 'BLADE ENCHANTMENTS';
+        drBody.appendChild(hdr);
+        ENCHANTS.forEach(en => {
+          const owned = state.enchantsOwned.includes(en.id);
+          const eq = state.enchant === en.id;
+          const ok = owned ? !eq : state.cu >= en.cost;
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.disabled = !ok;
+          row.className = `k-btn w-full p-1.5 text-left flex justify-between items-center ${eq ? 'bg-indigo-900/70 text-amber-200' : (ok ? 'bg-slate-800 text-white' : 'bg-slate-900 text-slate-500')}`;
+          row.innerHTML = `<span>${en.name} (${en.desc})</span><span>${eq ? 'ACTIVE' : (owned ? 'BIND' : `${en.cost} gold`)}</span>`;
+          if (ok) row.onclick = () => {
+            if (!owned) { state.cu -= en.cost; state.enchantsOwned.push(en.id); sfx.evolve(); }
+            state.enchant = en.id;
+            logMsg(`[Smith] Bound ${en.name} to your blade.`);
+            save(); updateHUD(); openDrawer('shop');
+          };
+          drBody.appendChild(row);
+        });
+      }
+    } else if (id === 'evolve') {
+      drTitle.textContent = `SHRINE`;
+      const nt = E4_TIERS[state.tier + 1];
+      if (!nt) {
+        drBody.innerHTML = `<div class="p-2 border border-amber-300 bg-slate-800 text-center font-bold">${state.e4Cleared ? 'The pixels smooth out into bold, sharp ink. Continue forward.' : 'The castle lanterns burn low tonight…'}</div>`;
+      } else {
+        const ok = state.cu >= nt.cost && state.shards >= nt.shards && state.cred >= nt.cred;
+        drBody.innerHTML = `
+          <div class="font-bold text-amber-200">Next: ${nt.name}</div>
+          <div class="text-[9px] text-slate-300 mb-1">Need: ${nt.cost} gold · ◆${nt.shards} · ★${nt.cred} (Have: ${state.cu} · ◆${state.shards} · ★${state.cred})</div>
+          <button id="act-ev" type="button" ${ok ? '' : 'disabled'} class="k-btn w-full py-1.5 ${ok ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-500'}">EVOLVE →</button>`;
+        if (ok) document.getElementById('act-ev').onclick = () => {
+          state.cu -= nt.cost; state.shards -= nt.shards; state.cred -= nt.cred;
+          state.tier++; sfx.evolve(); logMsg(`[Evolve] ${nt.quip}`);
+          drawer.classList.add('hidden'); drawerOpen = false;
+          save(); setupDay();
+        };
+      }
+    }
+  }
+
+  // --- Combat & Actions ---
+  function addFloat(x, y, text, col = '#fff') { floats.push({ x, y, text, col, life: 0.7 }); }
+  function burst(x, y, col, n = 6) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, s = 0.08 + Math.random() * 0.25;
+      particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.abs(Math.sin(a)) * s + 0.14, life: 0.36, col });
+    }
+  }
+
+  function triggerAttack() {
+    ensureAudio();
+    if (state.phase === 'day') {
+      if (nearStation && !drawerOpen) openDrawer(nearStation.id);
+      return;
+    }
+    if (!state.run || ctrl.atkCd > 0) return;
+    // Aerial Dive-Slam: press ATK in mid-air to plunge straight down with shockwave!
+    if (!pl.grounded && pl.y > 0.08 && !pl.slamming) {
+      pl.slamming = true;
+      pl.vy = -2.35;
+      ctrl.atkCd = 0.25;
+      sfx.dash();
+      burst(pl.x, pl.y + 0.04, '#fde047', 5);
+      return;
+    }
+    ctrl.combo = ctrl.comboT > 0 ? (ctrl.combo % 3) + 1 : 1;
+    ctrl.comboT = 0.65;
+    ctrl.atkCd = ctrl.combo === 3 ? 0.3 : 0.18;
+    pl.atkT = 0.15; pl.comboVis = ctrl.combo; sfx.atk(ctrl.combo);
+    if (ctrl.combo === 3 && state.tier >= 3) {
+      const rune = state.enchant || 'none';
+      const col = rune === 'ember' ? '#fb923c' : (rune === 'frost' ? '#7dd3fc' : '#a78bfa');
+      projectiles.push({
+        x: pl.x + pl.facing * 0.05, y: pl.y + 0.1, vx: pl.facing * 0.88,
+        fromPlayer: true, dmg: Math.round(atkDmg() * 0.9), col, rune, life: 1.3, breaksShield: true,
+      });
+      sfx.cast();
+    }
+    const bonus = pl.empower ? 1.65 : 1;
+    pl.empower = false;
+    const dmg = Math.round(atkDmg() * (ctrl.combo === 3 ? 1.5 : 1) * bonus);
+    const reach = ctrl.combo === 3 ? 0.20 : 0.16;
+
+    enemies.forEach(e => {
+      const dx = e.x - pl.x;
+      if ((Math.sign(dx) === pl.facing || Math.abs(dx) < 0.05) && Math.abs(dx) < reach && Math.abs(e.y - pl.y) < 0.18) {
+        const hitFront = Math.sign(pl.x - e.x) === e.dir;
+        const blocked = e.shieldUp && hitFront && e.stun <= 0 && bonus <= 1;
+        const dealt = blocked ? Math.max(2, Math.round(dmg * 0.25)) : dmg;
+        e.hp -= dealt; e.flash = 0.14;
+        e.x = Math.max(0.06, Math.min(2.42, e.x + pl.facing * (blocked ? 0.01 : (ctrl.combo === 3 ? 0.06 : 0.03))));
+        if (blocked) {
+          sfx.shield();
+          addFloat(e.x, e.y + 0.19, 'BLOCKED', '#93c5fd');
+          burst(e.x + e.dir * 0.03, e.y + 0.1, '#93c5fd', 5);
+        }
+        if (state.enchant === 'ember') e.burnT = 3.0;
+        if (state.enchant === 'frost') e.slowT = 2.6;
+        if (state.tier >= 5 || bonus > 1) {
+          hitstop = 0.026; shake = 0.09;
+          addFloat(e.x, e.y + 0.17, bonus > 1 ? `${dmg}!` : `${dmg}`, bonus > 1 ? '#a5f3fc' : (ctrl.combo === 3 ? '#fde047' : '#fff'));
+        }
+        burst(e.x, e.y + 0.08, state.enchant === 'ember' ? '#fb923c' : (state.enchant === 'frost' ? '#7dd3fc' : '#fde047'), 6);
+        sfx.hit();
+        if (e.hp <= 0) {
+          const cu = e.warden ? 260 : 44 + state.tier * 16;
+          const sh = e.warden ? 10 : 3 + Math.floor(state.tier * 0.6);
+          const cr = e.warden ? 10 : 2;
+          state.run.cu += cu; state.run.shards += sh; state.run.cred += cr;
+          addFloat(e.x, e.y + 0.24, `+${cu} gold ◆${sh}`, '#86efac');
+          if (e.warden) { state.e4Cleared = true; logMsg('[Night] The knight falls! The sky shifts into sharper focus.'); try { if (window.parent !== window) window.parent.postMessage({ type: 'AE_ERA_COMPLETE', from: 'e4', to: 'e5' }, '*'); } catch {} }
+        }
+      }
+    });
+    enemies = enemies.filter(e => e.hp > 0);
+
+    // Supply Crates (smashable even after clearing final wave/encounter!)
+    crates.forEach(c => {
+      const dx = c.x - pl.x;
+      if ((Math.sign(dx) === pl.facing || Math.abs(dx) < 0.06) && Math.abs(dx) < reach && Math.abs(c.y - pl.y) < 0.17) {
+        c.hp = 0; state.run.cu += c.val; sfx.coin();
+        addFloat(c.x, c.y + 0.15, `+${c.val} gold`, '#86efac');
+        burst(c.x, c.y + 0.08, '#fbbf24', 8);
+        logMsg(`[Night] Smashed a supply crate (+${c.val} gold).`);
+      }
+    });
+    crates = crates.filter(c => c.hp > 0);
+
+    if (enemies.length === 0 && !state.run.cleared) {
+      state.run.cleared = true;
+      logMsg('[Night] Clear! Reach the east gate.');
+    }
+    updateHUD();
+  }
+
+  function triggerDash() {
+    if (state.phase !== 'night' || ctrl.dashCd > 0 || drawerOpen) return;
+    ensureAudio();
+    ctrl.dashCd = 0.72; pl.dashT = 0.16; pl.inv = 0.28; sfx.dash();
+    burst(pl.x, pl.y + 0.06, '#e2e8f0', 5);
+  }
+
+  function triggerBlock() {
+    if (state.phase !== 'night' || state.tier < 4 || ctrl.blkCd > 0 || drawerOpen) return;
+    ensureAudio();
+    pl.blkT = 0.34;
+    ctrl.blkCd = 0.85;
+    sfx.block();
+    burst(pl.x + pl.facing * 0.04, pl.y + 0.09, '#93c5fd', 4);
+  }
+
+  function resolveWalls(ent, prevX, prevY, halfW, isPlayer = false) {
+    for (const w of walls) {
+      if (ent.x + halfW > w.x + 0.002 && ent.x - halfW < w.x + w.w - 0.002) {
+        if ((ent.vy || 0) <= 0 && prevY >= w.h - 0.05 && ent.y <= w.h) {
+          ent.y = w.h; ent.vy = 0; ent.grounded = true;
+          if (isPlayer) ent.jumpsLeft = 2;
+          continue;
+        }
+      }
+      if (ent.y < w.h - 0.025 && ent.x + halfW > w.x && ent.x - halfW < w.x + w.w) {
+        if (prevX <= w.x + w.w / 2) ent.x = w.x - halfW;
+        else ent.x = w.x + w.w + halfW;
+      }
+    }
+  }
+
+  // --- Loop ---
+  function step(dt) {
+    if (hitstop > 0) { hitstop -= dt; return; }
+    if (shake > 0) shake = Math.max(0, shake - dt * 0.6);
+    if (drawerOpen) return;
+
+    ctrl.atkCd = Math.max(0, ctrl.atkCd - dt);
+    ctrl.dashCd = Math.max(0, ctrl.dashCd - dt);
+    ctrl.blkCd = Math.max(0, ctrl.blkCd - dt);
+    ctrl.castCd = Math.max(0, ctrl.castCd - dt);
+    ctrl.jumpBuf = Math.max(0, ctrl.jumpBuf - dt);
+    ctrl.comboT = Math.max(0, ctrl.comboT - dt);
+    pl.atkT = Math.max(0, pl.atkT - dt);
+    pl.dashT = Math.max(0, pl.dashT - dt);
+    pl.blkT = Math.max(0, pl.blkT - dt);
+    pl.inv = Math.max(0, pl.inv - dt);
+
+    const move = (ctrl.right ? 1 : 0) - (ctrl.left ? 1 : 0);
+    const spd = pl.blkT > 0 ? 0.14 : 0.37;
+    if (pl.dashT > 0) pl.vx = pl.facing * 0.37 * 2.25;
+    else {
+      pl.vx = move * spd;
+      if (move !== 0) {
+        pl.facing = move; pl.walk += dt * 12;
+        if (pl.grounded && Math.random() < dt * 12) {
+          particles.push({ x: pl.x - pl.facing * 0.015, y: pl.y + 0.01, vx: -pl.facing * 0.05, vy: 0.04, life: 0.24, col: state.phase === 'night' ? '#94a3b8' : '#e2e8f0' });
+        }
+      }
+    }
+
+    const prevX = pl.x, prevY = pl.y;
+    const maxCam = state.phase === 'night' ? 1.55 : (state.tier >= 4 ? 1.0 : 0);
+    const maxWorldX = state.phase === 'night' ? 2.48 : (maxCam > 0 ? 1.95 : 0.95);
+    pl.x = Math.max(0.05, Math.min(maxWorldX, pl.x + pl.vx * dt));
+
+    // Climbable iron chains (Day & Night)
+    const nearChain = chains.find(c => Math.abs(pl.x - c.x) < 0.055 && pl.y >= c.yBot - 0.02 && pl.y <= c.yTop + 0.04) || null;
+    if (nearChain && (ctrl.up || (ctrl.down && pl.y > nearChain.yBot + 0.02)) && pl.dashT <= 0) {
+      pl.climbing = true;
+      pl.x += (nearChain.x - pl.x) * Math.min(1, dt * 14);
+    }
+    if (pl.climbing && (!nearChain || pl.dashT > 0 || Math.abs(move) > 0 && Math.abs(pl.x - nearChain.x) > 0.045)) {
+      pl.climbing = false;
+    }
+
+    if (pl.climbing) {
+      pl.vy = 0; pl.grounded = false; pl.jumpsLeft = 2;
+      const climbDir = (ctrl.up ? 1 : 0) - (ctrl.down ? 1 : 0);
+      pl.y = Math.max(nearChain.yBot, Math.min(nearChain.yTop, pl.y + climbDir * 0.44 * dt));
+      if (pl.y <= nearChain.yBot + 0.002 && ctrl.down) pl.climbing = false;
+      if (ctrl.jumpBuf > 0) {
+        pl.climbing = false;
+        pl.vy = JUMP_V;
+        pl.jumpsLeft = 1;
+        ctrl.jumpBuf = 0;
+        sfx.jump(false);
+      }
+    } else {
+      if (ctrl.jumpBuf > 0 && (pl.grounded || pl.jumpsLeft > 0)) {
+        const isDbl = !pl.grounded;
+        pl.vy = isDbl ? JUMP_V * 0.94 : JUMP_V;
+        pl.grounded = false;
+        pl.jumpsLeft = Math.max(0, (isDbl ? pl.jumpsLeft : 2) - 1);
+        ctrl.jumpBuf = 0;
+        sfx.jump(isDbl);
+        if (isDbl) burst(pl.x, pl.y + 0.01, '#fef08a', 4);
+      }
+
+      pl.vy -= GRAVITY * dt;
+      pl.y += pl.vy * dt;
+      const wasG = prevY <= 0.005 || pl.grounded;
+      pl.grounded = false;
+      for (const p of platforms) {
+        if (!ctrl.down && pl.vy <= 0 && pl.x > p.x - 0.02 && pl.x < p.x + p.w + 0.02 && prevY >= p.y - 0.04 && pl.y <= p.y) {
+          pl.y = p.y; pl.vy = 0; pl.grounded = true; pl.jumpsLeft = 2;
+        }
+      }
+      // Solid stone walls: land on top OR block horizontal movement at y < w.h
+      resolveWalls(pl, prevX, prevY, 0.022, true);
+      if (pl.y <= 0) { pl.y = 0; pl.vy = 0; pl.grounded = true; pl.jumpsLeft = 2; }
+      if (pl.grounded && !wasG) {
+        if (pl.slamming) {
+          pl.slamming = false; shake = 0.18; hitstop = 0.04; sfx.slam();
+          burst(pl.x, pl.y + 0.02, '#fde047', 12);
+          burst(pl.x - 0.08, pl.y + 0.02, '#f97316', 6);
+          burst(pl.x + 0.08, pl.y + 0.02, '#f97316', 6);
+          if (state.run) {
+            const sdmg = Math.round(atkDmg() * 1.55);
+            enemies.forEach(e => {
+              if (Math.abs(e.x - pl.x) < 0.22 && Math.abs(e.y - pl.y) < 0.16) {
+                e.hp -= sdmg; e.flash = 0.18; e.stun = 0.55; e.shieldUp = false;
+                addFloat(e.x, e.y + 0.22, `SLAM ${sdmg}!`, '#fde047');
+                if (e.hp <= 0) {
+                  const cu = e.warden ? 260 : 44 + state.tier * 16;
+                  state.run.cu += cu; state.run.shards += e.warden ? 10 : 3; state.run.cred += e.warden ? 10 : 2;
+                  if (e.warden) { state.e4Cleared = true; logMsg('[Night] The knight falls! The sky shifts into sharper focus.'); try { if (window.parent !== window) window.parent.postMessage({ type: 'AE_ERA_COMPLETE', from: 'e4', to: 'e5' }, '*'); } catch {} }
+                }
+              }
+            });
+            enemies = enemies.filter(e => e.hp > 0);
+            crates.forEach(c => {
+              if (Math.abs(c.x - pl.x) < 0.2 && Math.abs(c.y - pl.y) < 0.16) {
+                c.hp = 0; state.run.cu += c.val; sfx.coin();
+                addFloat(c.x, c.y + 0.15, `+${c.val} gold`, '#86efac');
+              }
+            });
+            crates = crates.filter(c => c.hp > 0);
+          }
+        } else if (Math.abs(prevY - pl.y) > 0.01) burst(pl.x, pl.y + 0.01, '#cbd5e1', 4);
+      }
+    }
+
+    const targetCam = Math.max(0, Math.min(maxCam, pl.x - 0.45));
+    camX += (targetCam - camX) * Math.min(1, dt * 8);
+    const targetCamY = Math.max(0, Math.min(0.54, pl.y - 0.18));
+    camY += (targetCamY - camY) * Math.min(1, dt * 7);
+
+    btnDash.style.opacity = ctrl.dashCd > 0 ? '0.45' : '1';
+
+    // Weather drift (T3+)
+    if (state.tier >= 3) {
+      weather.forEach(w => {
+        if (state.phase === 'night') {
+          w.y -= w.s * dt * 1.1; w.x += Math.sin(gTime * 1.6 + w.p) * 0.02 * dt;
+          if (w.y < 0) { w.y = 1; w.x = Math.random(); }
+        } else {
+          w.y += w.s * dt * 0.9; w.x += Math.sin(gTime * 1.8 + w.p) * 0.03 * dt;
+          if (w.y > 1) { w.y = 0; w.x = Math.random(); }
+        }
+      });
+    }
+
+    if (state.phase === 'day') {
+      coins.forEach(c => {
+        if (!c.got && Math.abs(c.x - pl.x) < 0.06 && Math.abs(c.y - (pl.y + 0.08)) < 0.1) {
+          c.got = true; state.cu += 25; sfx.coin();
+          addFloat(c.x, c.y + 0.05, '+25 gold', '#fde047'); logMsg(pick(NPC_CHAT.coin));
+          save(); updateHUD();
+        }
+      });
+      nearStation = null;
+      for (const s of STATIONS) {
+        if (state.tier < s.reqTier) continue;
+        if (Math.abs(pl.x - s.x) < 0.085 && Math.abs(pl.y - (s.y || 0)) < 0.11) { nearStation = s; break; }
+      }
+      btnAtk.style.opacity = nearStation ? '1' : '0.45';
+
+      // Passing villager speech bubbles — walk-by only, 30s cooldown
+      for (const s of STATIONS) {
+        if (state.tier < s.reqTier || !s.npc) continue;
+        const moving = Math.abs(pl.vx) > 0.01 && Math.abs(pl.y - (s.y || 0)) < 0.11;
+        const nearNpc = Math.abs(pl.x - (s.x + 0.06)) < 0.085 && Math.abs(pl.y - (s.y || 0)) < 0.11;
+        if (nearNpc && !npcWasNear[s.npc] && moving && gTime >= (npcBarkCd[s.npc] || 0)) {
+          npcBarkCd[s.npc] = gTime + 30;
+          const lines = NPC_CHAT.barks[s.npc];
+          if (lines) {
+            npcBubbles = npcBubbles.filter(b => b.npc !== s.npc);
+            npcBubbles.push({ npc: s.npc, s, text: pick(lines), life: 3.4 });
+          }
+        }
+        npcWasNear[s.npc] = nearNpc;
+      }
+    } else if (state.run && !state.run.cleared) {
+      btnAtk.style.opacity = '1';
+      const pct = Math.min(100, Math.round((pl.x / 2.38) * 100)); nightWave.textContent = `RUN ${pct}%`;
+      for (const e of enemies) {
+        e.flash = Math.max(0, e.flash - dt);
+        e.stun = Math.max(0, e.stun - dt);
+        e.slowT = Math.max(0, e.slowT - dt);
+        if (e.burnT > 0) {
+          e.burnT -= dt;
+          if (Math.random() < dt * 2.2) {
+            e.hp -= 3;
+            burst(e.x, e.y + 0.09, '#fb923c', 2);
+            if (e.hp <= 0) {
+              const cu = e.warden ? 260 : 44 + state.tier * 16;
+              state.run.cu += cu; state.run.shards += e.warden ? 10 : 3; state.run.cred += e.warden ? 10 : 2;
+              addFloat(e.x, e.y + 0.22, `+${cu} gold`, '#fb923c');
+              if (e.warden) { state.e4Cleared = true; logMsg('[Night] The knight falls! The sky shifts into sharper focus.'); }
+              continue;
+            }
+          }
+        }
+        if (e.stun > 0 || Math.abs(pl.x - e.x) > 0.9) continue;
+        e.t -= dt * (e.slowT > 0 ? 0.55 : 1);
+        const dx = pl.x - e.x;
+        e.dir = dx >= 0 ? 1 : -1;
+        const ePrevX = e.x, ePrevY = e.y;
+        e.vy = (e.vy || 0) - GRAVITY * dt;
+        e.y += e.vy * dt;
+        e.grounded = false;
+        const dropDown = pl.y < e.y - 0.08;
+        if (!dropDown) {
+          for (const p of platforms) {
+            if (e.vy <= 0 && e.x > p.x - 0.02 && e.x < p.x + p.w + 0.02 && ePrevY >= p.y - 0.04 && e.y <= p.y) {
+              e.y = p.y; e.vy = 0; e.grounded = true;
+            }
+          }
+        }
+        resolveWalls(e, ePrevX, ePrevY, 0.022, false);
+        if (e.y <= 0) { e.y = 0; e.vy = 0; e.grounded = true; }
+        if (e.grounded && pl.y > e.y + 0.08 && Math.abs(dx) < 0.36) { e.vy = JUMP_V * 0.9; e.grounded = false; }
+
+        if (e.tele) {
+          if (e.t <= 0) {
+            e.tele = false;
+            if (e.kind === 'archer') {
+              e.t = 1.85;
+              projectiles.push({
+                x: e.x + e.dir * 0.04, y: e.y + 0.1,
+                vx: e.dir * 0.62, fromPlayer: false,
+                dmg: 9 + Math.floor(state.tier * 0.8),
+                col: '#fde047', rune: 'arrow', life: 2.0,
+              });
+              sfx.arrow();
+            } else {
+              e.t = e.warden ? 1.1 : 1.3;
+              e.x = Math.max(0.06, Math.min(2.42, e.x + e.dir * 0.08));
+              resolveWalls(e, ePrevX, ePrevY, 0.022, false);
+              if (e.warden) {
+                projectiles.push({
+                  x: e.x + e.dir * 0.05, y: e.y + 0.11,
+                  vx: e.dir * 0.54, fromPlayer: false,
+                  dmg: 14, col: '#c084fc', rune: 'dark', life: 2.0,
+                });
+              }
+              if (Math.abs(pl.x - e.x) < 0.13 && Math.abs(pl.y - e.y) < 0.15) {
+                if (pl.blkT > 0) {
+                  e.stun = 1.25; e.flash = 0.2; e.shieldUp = false;
+                  e.x = Math.max(0.06, Math.min(2.42, e.x - e.dir * 0.1));
+                  resolveWalls(e, ePrevX, ePrevY, 0.022, false);
+                  pl.empower = true; hitstop = 0.045; shake = 0.08; sfx.parry();
+                  addFloat(pl.x, pl.y + 0.22, 'PARRY!', '#67e8f9');
+                  burst(pl.x + pl.facing * 0.05, pl.y + 0.1, '#67e8f9', 10);
+                  logMsg('[Night] Parried! Guard broken & next strike empowered.');
+                } else if (pl.inv <= 0) {
+                  const ed = e.warden ? 22 : 11 + state.tier;
+                  state.run.hp -= ed; pl.inv = 0.6; shake = 0.12; sfx.hit();
+                  addFloat(pl.x, pl.y + 0.18, `-${ed}`, '#fb7185');
+                  updateHUD();
+                  if (state.run.hp <= 0) { finishNight(false); return; }
+                }
+              }
+            }
+          }
+        } else {
+          if (e.kind === 'archer') {
+            if (Math.abs(dx) < 0.24) e.x = Math.max(0.06, Math.min(2.42, e.x - e.dir * 0.1 * dt));
+            else if (Math.abs(dx) > 0.56) e.x = Math.max(0.06, Math.min(2.42, e.x + e.dir * 0.11 * dt));
+            else if (e.t <= 0) { e.tele = true; e.t = 0.52; }
+          } else {
+            const mv = (e.warden ? 0.12 : (e.kind === 'shield' ? 0.11 : 0.155)) * (e.slowT > 0 ? 0.55 : 1);
+            if (Math.abs(dx) > 0.11) e.x = Math.max(0.06, Math.min(2.42, e.x + e.dir * mv * dt));
+            else if (e.t <= 0) { e.tele = true; e.t = 0.44; }
+          }
+          resolveWalls(e, ePrevX, ePrevY, 0.022, false);
+        }
+      }
+      enemies = enemies.filter(e => e.hp > 0);
+      if (enemies.length === 0 && !state.run.cleared) {
+        state.run.cleared = true;
+        logMsg('[Night] Clear! Reach the east gate.');
+        updateHUD();
+      }
+    }
+
+    if (state.phase === 'night' && state.run) {
+      projectiles = projectiles.filter(pr => {
+        pr.x += pr.vx * dt;
+        pr.life -= dt;
+        if (pr.life <= 0 || pr.x < 0.02 || pr.x > 2.52) return false;
+        for (const w of walls) {
+          if (pr.x >= w.x && pr.x <= w.x + w.w && pr.y < w.h - 0.01) {
+            burst(pr.x, pr.y, '#94a3b8', 3);
+            return false;
+          }
+        }
+        if (pr.fromPlayer) {
+          for (const e of enemies) {
+            if (Math.abs(pr.x - e.x) < 0.06 && Math.abs(pr.y - (e.y + 0.1)) < 0.14) {
+              e.hp -= pr.dmg; e.flash = 0.14;
+              if (pr.breaksShield && e.shieldUp) { e.shieldUp = false; addFloat(e.x, e.y + 0.28, 'BREAK!', '#67e8f9'); }
+              if (pr.rune === 'ember') e.burnT = 3.0;
+              if (pr.rune === 'frost') e.slowT = 2.6;
+              addFloat(e.x, e.y + 0.2, `${pr.dmg}`, pr.col);
+              burst(pr.x, pr.y, pr.col, 7);
+              sfx.hit();
+              if (e.hp <= 0) {
+                const cu = e.warden ? 260 : 44 + state.tier * 16;
+                state.run.cu += cu; state.run.shards += e.warden ? 10 : 3; state.run.cred += e.warden ? 10 : 2;
+                addFloat(e.x, e.y + 0.25, `+${cu} gold`, '#86efac');
+                if (e.warden) { state.e4Cleared = true; logMsg('[Night] The knight falls! The sky shifts into sharper focus.'); try { if (window.parent !== window) window.parent.postMessage({ type: 'AE_ERA_COMPLETE', from: 'e4', to: 'e5' }, '*'); } catch {} }
+              }
+              enemies = enemies.filter(x => x.hp > 0);
+              return false;
+            }
+          }
+          for (const c of crates) {
+            if (Math.abs(pr.x - c.x) < 0.06 && Math.abs(pr.y - (c.y + 0.08)) < 0.14) {
+              c.hp = 0; state.run.cu += c.val; sfx.coin();
+              addFloat(c.x, c.y + 0.15, `+${c.val} gold`, '#86efac');
+              burst(c.x, c.y + 0.08, '#fbbf24', 8);
+              crates = crates.filter(x => x.hp > 0);
+              return false;
+            }
+          }
+        } else {
+          if (Math.abs(pr.x - pl.x) < 0.05 && Math.abs(pr.y - (pl.y + 0.1)) < 0.12) {
+            if (pl.blkT > 0) {
+              // Parry deflect!
+              pr.fromPlayer = true; pr.vx = -pr.vx * 1.4; pr.dmg = Math.round(pr.dmg * 1.9);
+              pr.col = '#67e8f9'; pr.breaksShield = true; pr.life = 1.6;
+              sfx.parry(); addFloat(pl.x, pl.y + 0.22, 'REFLECT!', '#67e8f9');
+              burst(pr.x, pr.y, '#67e8f9', 8);
+              return true;
+            } else if (pl.inv <= 0) {
+              state.run.hp -= pr.dmg; pl.inv = 0.55; shake = 0.1; sfx.hit();
+              addFloat(pl.x, pl.y + 0.18, `-${pr.dmg}`, '#fb7185');
+              updateHUD();
+              if (state.run.hp <= 0) { finishNight(false); return false; }
+              return false;
+            }
+          }
+        }
+        return true;
+      });
+    }
+    if (state.phase === 'night' && state.run && state.run.cleared) {
+      btnAtk.style.opacity = '1';
+      const atGate = Math.abs(pl.x - (state.run.gateX || 2.34)) < 0.16 && Math.abs(pl.y - (state.run.gateY || 0)) < 0.18;
+      btnExtract.classList.toggle('hidden', !atGate);
+      nightWave.textContent = atGate ? 'EXIT GATE' : 'GATE →';
+    }
+    particles = particles.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 1.5 * dt; p.life -= dt; return p.life > 0; });
+    floats = floats.filter(f => { f.y += 0.24 * dt; f.life -= dt; return f.life > 0; });
+    npcBubbles = npcBubbles.filter(b => { b.life -= dt; return b.life > 0; });
+  }
+
+  // --- 16-Bit SNES Renderer ---
+  const canvas = document.getElementById('game');
+  const stageEl = document.getElementById('stage');
+  const hudTopEl = document.getElementById('hud-top');
+  const ctrlBarEl = document.getElementById('ctrl-bar');
+  const devBarEl = document.getElementById('dev-bar');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0;
+  function fitStage() {
+    if (!stageEl) return;
+    const vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : (window.innerHeight || 640);
+    const topH = hudTopEl ? hudTopEl.offsetHeight : 28;
+    const logH = logEl ? logEl.offsetHeight : 52;
+    const ctrlH = ctrlBarEl ? ctrlBarEl.offsetHeight : 132;
+    const devH = devBarEl ? devBarEl.offsetHeight : 28;
+    const chrome = 16; // body padding (8) + shell borders (6) + cushion
+    const avail = Math.floor(vh - topH - logH - ctrlH - devH - chrome);
+    stageEl.style.height = `${Math.max(260, avail)}px`;
+  }
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    W = Math.max(240, Math.round(r.width));
+    H = Math.max(140, Math.round(r.height));
+    canvas.width = W; canvas.height = H;
+    ctx.imageSmoothingEnabled = false;
+  }
+  function handleViewportChange() { fitStage(); resize(); }
+  window.addEventListener('resize', handleViewportChange);
+  window.addEventListener('orientationchange', handleViewportChange);
+  if (window.visualViewport && window.visualViewport.addEventListener) {
+    window.visualViewport.addEventListener('resize', handleViewportChange);
+  }
+  const pxRect = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+
+  function drawHero(x, y, dir, atkT, isNight) {
+    const ox = Math.round(x), oy = Math.round(y);
+    const leg = Math.abs(pl.vx) > 0.05 ? Math.round(Math.sin(pl.walk) * 3) : 0;
+    // Flowing cape
+    pxRect(ox - dir * 8, oy - 22, 6, 13, '#9f1239');
+    pxRect(ox - dir * 11, oy - 16, 4, 8, '#be123c');
+    // Boots
+    pxRect(ox - 5 + leg, oy - 7, 4, 7, '#1e1b18');
+    pxRect(ox + 1 - leg, oy - 7, 4, 7, '#1e1b18');
+    // Armor tunic
+    pxRect(ox - 6, oy - 20, 12, 13, '#2563eb');
+    pxRect(ox - 6, oy - 12, 12, 2, '#facc15');
+    // Shoulder pauldrons
+    pxRect(ox - 7, oy - 20, 3, 5, '#cbd5e1');
+    pxRect(ox + 4, oy - 20, 3, 5, '#cbd5e1');
+    // Head + hair
+    pxRect(ox - 6, oy - 30, 12, 10, '#f3cca6');
+    pxRect(ox - 7, oy - 32, 14, 4, '#5c3a21');
+    pxRect(ox + (dir > 0 ? 2 : -4), oy - 26, 2, 2, '#1e1b18');
+    // Shield when blocking
+    if (pl.blkT > 0) {
+      pxRect(ox + (dir > 0 ? 6 : -12), oy - 22, 6, 15, '#93c5fd');
+      pxRect(ox + (dir > 0 ? 7 : -11), oy - 20, 4, 11, '#1d4ed8');
+    }
+    // Sword (tinted by enchantment)
+    const bladeCol = pl.empower ? '#67e8f9' : (state.enchant === 'ember' ? '#fb923c' : (state.enchant === 'frost' ? '#7dd3fc' : '#e2e8f0'));
+    if (atkT > 0) {
+      const reach = pl.comboVis === 3 ? 28 : 20;
+      pxRect(ox + (dir > 0 ? 6 : -reach - 2), oy - 16, reach, 4, bladeCol);
+      if (pl.comboVis === 3) pxRect(ox + (dir > 0 ? 6 : -reach - 2), oy - 18, reach, 2, '#fde047');
+    } else if (isNight) {
+      pxRect(ox + (dir > 0 ? 6 : -9), oy - 22, 3, 12, bladeCol);
+    }
+  }
+
+  function drawEnemy(x, y, e) {
+    const sc = e.warden ? 2 : 1;
+    const ox = Math.round(x), oy = Math.round(y);
+    const body = e.flash > 0 ? '#fde047' : (e.stun > 0 ? '#67e8f9' : (e.warden ? '#4c1d95' : (e.kind === 'archer' ? '#166534' : (e.kind === 'shield' ? '#334155' : '#991b1b'))));
+    const lean = e.tele ? -e.dir * 4 : 0;
+    pxRect(ox - 8 * sc + lean, oy - 22 * sc, 16 * sc, 18 * sc, body);
+    pxRect(ox - 6 * sc + lean, oy - 4 * sc, 4 * sc, 4 * sc, '#1f2937');
+    pxRect(ox + 2 * sc + lean, oy - 4 * sc, 4 * sc, 4 * sc, '#1f2937');
+    // Helm visor
+    pxRect(ox - 7 * sc + lean, oy - 24 * sc, 14 * sc, 6 * sc, e.warden ? '#a78bfa' : (e.kind === 'archer' ? '#14532d' : '#64748b'));
+    if (e.kind === 'archer') pxRect(ox + e.dir * 8, oy - 16, 4, 10, '#d97706');
+    if (e.shieldUp) { pxRect(ox + e.dir * 8, oy - 22, 5, 18, '#93c5fd'); pxRect(ox + e.dir * 9, oy - 20, 3, 14, '#1e3a8a'); }
+    pxRect(ox - 3 * sc + lean, oy - 20 * sc, 3 * sc, 2 * sc, '#fde047');
+    pxRect(ox + 2 * sc + lean, oy - 20 * sc, 3 * sc, 2 * sc, '#fde047');
+    if (e.burnT > 0) pxRect(ox - 3, oy - 26 * sc, 6, 4, '#fb923c');
+    if (e.slowT > 0) pxRect(ox - 8 * sc, oy - 4, 16 * sc, 3, '#7dd3fc');
+    if (e.tele) {
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('!', ox, oy - 28 * sc);
+    }
+    if (e.warden || e.hp < e.maxHp) {
+      const bw = e.warden ? 48 : 26;
+      pxRect(ox - bw / 2, oy - 26 * sc - 6, bw, 4, '#000');
+      pxRect(ox - bw / 2 + 1, oy - 26 * sc - 5, Math.max(0, (bw - 2) * (e.hp / e.maxHp)), 2, '#ef4444');
+    }
+  }
+
+  function draw() {
+    if (!W) resize();
+    const isNight = state.phase === 'night';
+    const t = state.tier;
+    const gY = Math.round(H - 32);
+    const vS = Math.min(H * 0.62, 340);
+
+    ctx.save();
+    if (shake > 0) ctx.translate(Math.round((Math.random() - 0.5) * shake * 16), Math.round((Math.random() - 0.5) * shake * 16));
+
+    // SNES multi-stop sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, gY);
+    if (isNight) {
+      sky.addColorStop(0, t >= 8 ? '#0a081b' : '#111530');
+      sky.addColorStop(0.6, '#1f234c');
+      sky.addColorStop(1, '#312e59');
+    } else {
+      sky.addColorStop(0, t >= 8 ? '#3b5fa8' : '#4a86c8');
+      sky.addColorStop(0.55, t >= 8 ? '#9c7fb0' : '#8ec1e6');
+      sky.addColorStop(1, t >= 8 ? '#f2c18d' : '#f4e3bd');
+    }
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    // Moon / Sun + Post-clear rainbow
+    if (isNight) {
+      ctx.fillStyle = '#fef3c7';
+      for (let i = 0; i < 20; i++) {
+        const sx = (i * 53 + 17) % W, sy = (i * 31 + 9) % Math.max(40, gY - 38);
+        if ((Math.floor(gTime * 2) + i) % 6 !== 0) ctx.fillRect(sx, sy, 2, 2);
+      }
+      pxRect(W - 44, 16, 18, 18, '#fef3c7');
+      pxRect(W - 36, 16, 10, 12, '#161b3a');
+    } else {
+      pxRect(W - 44, 14, 22, 22, '#fbbf24');
+      pxRect(W - 40, 18, 14, 14, '#fef08a');
+      if (state.e4Cleared) {
+        const rc = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#a855f7'];
+        const cx = Math.round(W * 0.5), cy = Math.round(gY * 0.45);
+        rc.forEach((col, bi) => {
+          const r = 34 - bi * 3;
+          ctx.fillStyle = col;
+          for (let a = 0; a <= 22; a++) {
+            const ang = Math.PI + (a / 22) * Math.PI;
+            ctx.fillRect(Math.round(cx + Math.cos(ang) * r), Math.round(cy + Math.sin(ang) * r), 3, 2);
+          }
+        });
+      }
+      // Soft drifting clouds
+      for (let i = 0; i < 3; i++) {
+        const cx = Math.round(((i * 155 + gTime * 7) % (W + 70)) - 35), cy = 20 + (i % 2) * 18;
+        pxRect(cx, cy, 34, 8, '#fff7ed');
+        pxRect(cx + 6, cy - 6, 20, 6, '#ffffff');
+      }
+    }
+
+    // Parallax Layer 1: distant castle silhouette (T2+)
+    if (t >= 2) {
+      const cOff = -Math.round(camX * W * 0.18);
+      const castleCol = isNight ? '#1b1d38' : '#7b8aa8';
+      pxRect(cOff + W * 0.44, gY - 72, 26, 72, castleCol);
+      pxRect(cOff + W * 0.44 + 4, gY - 82, 18, 10, castleCol);
+      pxRect(cOff + W * 0.50, gY - 56, 36, 56, castleCol);
+      pxRect(cOff + W * 0.58, gY - 68, 22, 68, castleCol);
+      if (isNight || t >= 8) {
+        pxRect(cOff + W * 0.44 + 11, gY - 60, 4, 6, '#fde047');
+        pxRect(cOff + W * 0.58 + 9, gY - 54, 4, 6, '#fb923c');
+      }
+    }
+
+    // Parallax Layer 2: rolling hills
+    const hCol = isNight ? '#202642' : '#4a7c59';
+    const hHi = isNight ? '#2f375e' : '#6fa074';
+    for (let i = 0; i < 5; i++) {
+      const hx = Math.round(((i * 120 - camX * W * 0.3) % (W + 150)) - 40);
+      pxRect(hx, gY - 28, 76, 28, hCol);
+      pxRect(hx + 12, gY - 40, 52, 12, hCol);
+      pxRect(hx + 16, gY - 40, 44, 3, hHi);
+    }
+
+    // --- World-space camera ---
+    const worldW = isNight ? W * 2.55 : (t >= 4 ? W * 2 : W);
+    ctx.save();
+    ctx.translate(-Math.round(camX * W), Math.round(camY * vS));
+
+    // Road signpost dividing Town & Blacksmith (Screen 2)
+    if (!isNight && t >= 4) {
+      pxRect(W - 3, gY - 30, 6, 30, '#4a3225');
+      pxRect(W - 14, gY - 26, 28, 9, '#b45309');
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 8px monospace';
+      ctx.textAlign = 'right'; ctx.fillText('SHOP→', W - 18, gY - 19);
+      ctx.textAlign = 'left';  ctx.fillText('←TOWN', W + 18, gY - 19);
+    }
+
+    // Cobblestone & turf ground
+    pxRect(0, gY, worldW, H - gY + 60, isNight ? '#252a42' : '#6b5c4d');
+    for (let x = 0; x < worldW; x += 16) {
+      pxRect(x, gY, 15, 5, isNight ? '#3f496e' : '#588c49');
+      pxRect(x + 2, gY, 7, 2, isNight ? '#586694' : '#78b865');
+      pxRect(x + 1, gY + 8, 13, 8, isNight ? '#313757' : '#857360');
+      pxRect(x + 8, gY + 18, 13, 8, isNight ? '#2a304d' : '#786756');
+    }
+
+    // Solid 16-bit stone walls / terraces (Day & Night)
+    walls.forEach(w => {
+      const wx = Math.round(w.x * W), ww = Math.round(w.w * W);
+      const wh = Math.round(w.h * vS), wy = gY - wh;
+      const wBase = isNight ? '#334155' : '#6c655c';
+      const wBrickA = isNight ? '#475569' : '#857b6f';
+      const wBrickB = isNight ? '#3f4b5e' : '#776e63';
+      const wHi = isNight ? '#64748b' : '#a89f91';
+      const wCap = isNight ? '#64748b' : '#588c49';
+      const wCapHi = isNight ? '#94a3b8' : '#78b865';
+      pxRect(wx - 1, wy - 1, ww + 2, wh + 1, isNight ? '#0f172a' : '#2f2922');
+      pxRect(wx, wy, ww, wh, wBase);
+      const bh = 8;
+      for (let by = wy + 6; by < gY; by += bh) {
+        const row = Math.floor((by - wy) / bh);
+        const off = (row % 2) * 7;
+        for (let bx = wx - off; bx < wx + ww; bx += 14) {
+          const x0 = Math.max(wx + 1, bx);
+          const x1 = Math.min(wx + ww - 1, bx + 12);
+          if (x1 > x0) {
+            pxRect(x0, by, x1 - x0, bh - 2, (row % 2 === 0) ? wBrickA : wBrickB);
+            pxRect(x0, by, x1 - x0, 1, wHi);
+          }
+        }
+      }
+      pxRect(wx - 2, wy, ww + 4, 6, wCap);
+      pxRect(wx - 2, wy, ww + 4, 2, wCapHi);
+    });
+
+    // Climbable iron chains (Day & Night)
+    chains.forEach(c => {
+      const cx = Math.round(c.x * W);
+      const yBot = Math.round(gY - c.yBot * vS);
+      const yTop = Math.round(gY - c.yTop * vS);
+      pxRect(cx - 4, yTop - 2, 8, 4, isNight ? '#94a3b8' : '#78716c');
+      for (let y = yTop + 2; y < yBot; y += 6) {
+        pxRect(cx - 2, y, 4, 4, isNight ? '#cbd5e1' : '#a8a29e');
+        pxRect(cx - 1, y + 1, 2, 2, '#1e293b');
+        if (y + 3 < yBot) pxRect(cx - 1, y + 3, 2, 3, isNight ? '#64748b' : '#57534e');
+      }
+    });
+
+    // Day Village: half-timbered medieval cottages + villagers (on ground or raised terraces)
+    if (!isNight) {
+      STATIONS.filter(s => t >= s.reqTier).forEach((s, idx) => {
+        const baseGY = Math.round(gY - (s.y || 0) * vS);
+        const bx = Math.round(s.x * W - s.w / 2), by = baseGY - s.h;
+        pxRect(bx - 1, by - 1, s.w + 2, s.h + 2, '#1f1921');
+        pxRect(bx, by, s.w, s.h, '#eadbc3');
+        // Timber framing
+        pxRect(bx, by + Math.round(s.h * 0.45), s.w, 3, '#5c3a21');
+        pxRect(bx + 2, by, 3, s.h, '#5c3a21');
+        pxRect(bx + s.w - 5, by, 3, s.h, '#5c3a21');
+        // Shingle gable roof
+        pxRect(bx - 6, by - 7, s.w + 12, 8, '#1f1921');
+        pxRect(bx - 5, by - 6, s.w + 10, 6, idx === 2 ? '#4338ca' : '#8b2f2f');
+        pxRect(bx + 3, by - 13, s.w - 6, 7, '#1f1921');
+        pxRect(bx + 4, by - 12, s.w - 8, 6, idx === 2 ? '#6366f1' : '#b23b3b');
+        // Banner (T2+)
+        if (t >= 2) pxRect(bx + s.w - 10, by - 20, 6, 8, idx === 2 ? '#fde047' : '#f59e0b');
+        // Door & glowing window
+        pxRect(bx + s.w / 2 - 7, baseGY - 18, 14, 18, '#3b2416');
+        pxRect(bx + 7, by + 8, 9, 9, '#1f1921');
+        pxRect(bx + 8, by + 9, 7, 7, t >= 5 ? '#fde047' : '#f6d57a');
+        if (t >= 5) {
+          ctx.fillStyle = 'rgba(253,224,71,0.22)';
+          ctx.beginPath(); ctx.arc(bx + s.w - 8, by + 20, 10, 0, Math.PI * 2); ctx.fill();
+          pxRect(bx + s.w - 10, by + 18, 4, 5, Math.floor(gTime * 7) % 2 === 0 ? '#fde047' : '#fb923c');
+        }
+        ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(nearStation === s ? `[${s.id === 'home' ? 'SLEEP' : 'USE ' + s.label}]` : s.label, Math.round(s.x * W), by - 22);
+
+        // Medieval villager beside building
+        const nx = Math.round(s.x * W + s.w / 2 + 12);
+        const nCol = ['#0f766e', '#b45309', '#6d28d9', '#b91c1c'][idx % 4];
+        pxRect(nx - 4, baseGY - 14, 8, 10, nCol);
+        pxRect(nx - 3, baseGY - 21, 6, 7, '#f3cca6');
+        pxRect(nx + (pl.x * W < nx ? -2 : 1), baseGY - 18, 2, 2, '#1f1921');
+        pxRect(nx - 3, baseGY - 4, 2, 4, '#1f1921');
+        pxRect(nx + 1, baseGY - 4, 2, 4, '#1f1921');
+      });
+    }
+
+    // Platforms
+    platforms.forEach(p => {
+      const px = Math.round(p.x * W), py = Math.round(gY - p.y * vS), pw = Math.round(p.w * W);
+      pxRect(px, py, pw, 9, isNight ? '#334155' : '#6b4f3a');
+      pxRect(px, py, pw, 3, isNight ? '#64748b' : '#8d6c52');
+    });
+
+    // Rooftop gold coins (Day)
+    if (!isNight) {
+      coins.forEach(c => {
+        if (c.got) return;
+        const cx = Math.round(c.x * W), cy = Math.round(gY - c.y * vS + Math.sin(gTime * 5) * 2);
+        pxRect(cx - 4, cy - 4, 8, 8, '#b45309');
+        pxRect(cx - 3, cy - 3, 6, 6, '#fde047');
+        pxRect(cx - 1, cy - 2, 2, 4, '#ffffff');
+      });
+    }
+
+    // Exit Gate on elevated east terrace (x = 2.34, y = 0.28)
+    if (isNight && state.run) {
+      const gx = Math.round((state.run.gateX || 2.34) * W);
+      const gy = Math.round(gY - (state.run.gateY || 0) * vS);
+      pxRect(gx - 20, gy - 58, 40, 58, '#1f1921');
+      pxRect(gx - 16, gy - 54, 32, 54, state.run.cleared ? '#065f46' : '#334155');
+      pxRect(gx - 12, gy - 50, 24, 50, state.run.cleared ? '#34d399' : '#1e293b');
+      if (state.run.cleared) {
+        ctx.fillStyle = '#fef08a'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('EXIT', gx, gy - 62);
+      }
+    }
+
+    // Night crates & enemies
+    if (isNight) {
+      crates.forEach(c => {
+        const cx = Math.round(c.x * W), cy = Math.round(gY - c.y * vS);
+        pxRect(cx - 9, cy - 16, 18, 16, '#92400e');
+        pxRect(cx - 7, cy - 14, 14, 12, '#78350f');
+        pxRect(cx - 9, cy - 9, 18, 2, '#facc15');
+      });
+      enemies.forEach(e => drawEnemy(e.x * W, gY - e.y * vS, e));
+      projectiles.forEach(pr => {
+        const rx = Math.round(pr.x * W), ry = Math.round(gY - pr.y * vS);
+        if (pr.rune === 'arrow') {
+          pxRect(rx - 6, ry - 1, 12, 2, pr.col);
+          pxRect(rx + (pr.vx >= 0 ? 4 : -6), ry - 2, 3, 4, '#fff');
+        } else {
+          pxRect(rx - 5, ry - 4, 10, 8, pr.col);
+          pxRect(rx - 2, ry - 2, 4, 4, '#fff');
+        }
+      });
+    }
+
+    // Hero
+    if (pl.inv <= 0 || Math.floor(gTime * 16) % 2 === 0) {
+      drawHero(pl.x * W, gY - pl.y * vS, pl.facing, pl.atkT, isNight);
+    }
+
+    // Particles & floating numbers
+    particles.forEach(p => {
+      ctx.globalAlpha = Math.max(0, p.life / 0.36);
+      pxRect(p.x * W - 2, gY - p.y * vS - 2, 4, 4, p.col);
+      ctx.globalAlpha = 1;
+    });
+    floats.forEach(f => {
+      ctx.globalAlpha = Math.max(0, f.life / 0.7);
+      ctx.fillStyle = f.col; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(f.text, Math.round(f.x * W), Math.round(gY - f.y * vS));
+      ctx.globalAlpha = 1;
+    });
+
+    ctx.restore(); // End world-space camera
+
+    // Weather particles (leaves by Day, embers/fireflies at Night, T3+)
+    if (t >= 3) {
+      weather.forEach(w => {
+        ctx.fillStyle = isNight ? '#fde047' : '#d97706';
+        ctx.globalAlpha = isNight ? 0.75 : 0.65;
+        pxRect(w.x * W, w.y * (gY - 8), isNight ? 2 : 3, isNight ? 2 : 2, ctx.fillStyle);
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    // Screen-clamped villager speech bubbles (Day only)
+    if (!isNight && npcBubbles.length) {
+      ctx.font = '9px monospace';
+      npcBubbles.forEach(b => {
+        const nx = Math.round((b.s.x * W + b.s.w / 2 + 12) - camX * W);
+        if (nx < -36 || nx > W + 36) return;
+        ctx.globalAlpha = b.life < 0.45 ? Math.max(0, b.life / 0.45) : 1;
+        const maxW = Math.min(144, W - 20);
+        const words = b.text.split(' '), lines = [];
+        let cur = '';
+        for (const w of words) {
+          const test = cur ? cur + ' ' + w : w;
+          if (ctx.measureText(test).width > maxW - 10 && cur) { lines.push(cur); cur = w; }
+          else cur = test;
+        }
+        if (cur) lines.push(cur);
+        const lh = 11;
+        const bw = Math.min(maxW, Math.max(54, Math.max(...lines.map(l => ctx.measureText(l).width)) + 12));
+        const bh = lines.length * lh + 8;
+        const bx = Math.max(4, Math.min(W - bw - 4, Math.round(nx - bw / 2)));
+        const ny = Math.round(gY - (b.s.y || 0) * vS + camY * vS);
+        const by = Math.max(4, ny - 28 - bh);
+        const tx = Math.max(bx + 8, Math.min(bx + bw - 8, nx));
+        pxRect(bx, by, bw, bh, '#1f1921');
+        pxRect(bx + 2, by + 2, bw - 4, bh - 4, '#fdf7ea');
+        pxRect(tx - 2, by + bh - 2, 4, 5, '#1f1921');
+        ctx.fillStyle = '#1f1921'; ctx.textAlign = 'left';
+        lines.forEach((l, li) => ctx.fillText(l, bx + 6, by + 11 + li * lh));
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    ctx.restore();
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts; gTime += dt;
+    step(dt); draw();
+    requestAnimationFrame(loop);
+  }
+
+  // --- Controls ---
+  function bindHold(id, onD, onU) {
+    const el = document.getElementById(id), ids = new Set();
+    el.addEventListener('pointerdown', e => { e.preventDefault(); ensureAudio(); ids.add(e.pointerId); el.setPointerCapture?.(e.pointerId); el.classList.add('pressed'); if (ids.size === 1) onD(); });
+    const end = e => { ids.delete(e.pointerId); if (ids.size === 0) { el.classList.remove('pressed'); onU(); } };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+  }
+  // Virtual Joystick — crisp multi-touch (isolated from right-thumb buttons)
+  const joyBase = document.getElementById('joy-base');
+  const joyKnob = document.getElementById('joy-knob');
+  let joyTouchId = null;
+  let joyMouseDown = false;
+  let usingTouch = false;
+  function updateJoy(cx, cy) {
+    const r = joyBase.getBoundingClientRect();
+    const ox = r.left + r.width / 2, oy = r.top + r.height / 2;
+    let dx = cx - ox, dy = cy - oy;
+    const dist = Math.hypot(dx, dy), maxR = 30;
+    if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+    joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+    ctrl.left = dx < -8;
+    ctrl.right = dx > 8;
+    ctrl.down = dy > 13;
+    ctrl.up = dy < -16;
+  }
+  function resetJoy() {
+    joyTouchId = null;
+    joyMouseDown = false;
+    ctrl.left = false; ctrl.right = false; ctrl.up = false; ctrl.down = false;
+    joyKnob.style.transform = 'translate(0px, 0px)';
+  }
+  function touchById(list, id) {
+    if (!list || id === null) return null;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].identifier === id) return list[i];
+    }
+    return null;
+  }
+  joyBase.addEventListener('touchstart', e => {
+    usingTouch = true;
+    e.preventDefault();
+    e.stopPropagation();
+    ensureAudio();
+    if (e.changedTouches.length > 0) {
+      const t = e.changedTouches[0];
+      joyTouchId = t.identifier;
+      updateJoy(t.clientX, t.clientY);
+    }
+  }, { passive: false });
+  window.addEventListener('touchmove', e => {
+    if (joyTouchId === null) return;
+    const t = touchById(e.changedTouches, joyTouchId) || touchById(e.touches, joyTouchId);
+    if (t) {
+      e.preventDefault();
+      updateJoy(t.clientX, t.clientY);
+    }
+  }, { passive: false });
+  window.addEventListener('touchend', e => {
+    if (joyTouchId === null) return;
+    if (touchById(e.changedTouches, joyTouchId)) resetJoy();
+  }, { passive: true });
+  window.addEventListener('touchcancel', e => {
+    if (joyTouchId === null) return;
+    if (touchById(e.changedTouches, joyTouchId) && !touchById(e.touches, joyTouchId)) resetJoy();
+  }, { passive: true });
+  window.addEventListener('blur', resetJoy);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) resetJoy(); });
+  // Mouse fallback for desktop (no setPointerCapture / lostpointercapture)
+  joyBase.addEventListener('mousedown', e => {
+    if (usingTouch) return;
+    e.preventDefault(); ensureAudio(); joyMouseDown = true; updateJoy(e.clientX, e.clientY);
+  });
+  window.addEventListener('mousemove', e => { if (!usingTouch && joyMouseDown) updateJoy(e.clientX, e.clientY); });
+  window.addEventListener('mouseup', () => { if (!usingTouch && joyMouseDown) resetJoy(); });
+
+  // Bind right-thumb action buttons completely isolated from joystick events
+  function bindTap(el, fn) {
+    el.addEventListener('touchstart', e => { usingTouch = true; e.preventDefault(); e.stopPropagation(); ensureAudio(); fn(); }, { passive: false });
+    el.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); }, { passive: false });
+    el.addEventListener('mousedown', e => { if (usingTouch) return; e.preventDefault(); e.stopPropagation(); ensureAudio(); fn(); });
+  }
+  bindTap(document.getElementById('c-jump'), () => { ctrl.jumpBuf = 0.14; });
+  bindTap(btnDash, () => triggerDash());
+  bindTap(btnAtk, () => triggerAttack());
+  btnHeal.addEventListener('pointerdown', e => {
+    e.preventDefault(); ensureAudio();
+    if (state.phase !== 'night' || !state.run) return;
+    if ((state.bag.c_elix || 0) > 0) {
+      state.bag.c_elix--; state.run.hp = Math.min(maxHP(), state.run.hp + 70);
+      sfx.coin(); logMsg('[Night] Drank an Elixir (+70 HP).'); updateHUD();
+    } else if ((state.bag.c_wrap || 0) > 0) {
+      state.bag.c_wrap--; state.run.hp = Math.min(maxHP(), state.run.hp + 34);
+      sfx.coin(); logMsg('[Night] Used a Herbal Wrap (+34 HP).'); updateHUD();
+    }
+  });
+  btnExtract.onclick = () => finishNight(true);
+  btnFlee.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (state.phase === 'night' && state.run && !state.run.cleared) {
+      state.run.cu = Math.floor(state.run.cu * 0.5);
+      state.run.shards = Math.floor(state.run.shards * 0.5);
+      logMsg('[Night] You fled the courtyard early. Kept half of what you grabbed.');
+      finishNight(true);
+    }
+  });
+  btnMute.onclick = () => { ensureAudio(); muted = !muted; btnMute.textContent = muted ? '🔇' : '🔊'; };
+
+  // Dev Tools
+  document.getElementById('btn-test').onclick = () => { state.cu += 999; state.shards += 30; state.cred += 15; logMsg('[DEV] +999 gold, +◆30, +★15 added.'); save(); updateHUD(); };
+  document.getElementById('btn-next-tier').onclick = () => {
+    const nt = E4_TIERS[state.tier + 1];
+    if (!nt) { logMsg('[DEV] Already at E4·T8.'); try { if (window.parent !== window) window.parent.postMessage({ type: 'AE_ERA_COMPLETE', from: 'e4', to: 'e5' }, '*'); } catch {} return; }
+    state.tier++; sfx.evolve(); logMsg(`[DEV → E4·T${nt.tier}] ${nt.quip}`); save(); setupDay();
+  };
+  document.getElementById('btn-reset').onclick = () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch {}
+    drawer.classList.add('hidden'); drawerOpen = false;
+    btnExtract.classList.add('hidden');
+    ctrl.left = false; ctrl.right = false; ctrl.up = false; ctrl.down = false; ctrl.jumpBuf = 0;
+    projectiles = [];
+    ctrl.atkCd = 0; ctrl.dashCd = 0; ctrl.blkCd = 0; ctrl.castCd = 0; ctrl.combo = 0; ctrl.comboT = 0;
+    hitstop = 0; shake = 0; camX = 0; camY = 0; npcBarkCd = {}; npcBubbles = []; npcWasNear = {};
+    state = freshState();
+    save(); renderLog(); setupDay();
+  };
+
+  window.addEventListener('keydown', e => {
+    if (e.repeat) return; ensureAudio();
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') ctrl.left = true;
+    else if (e.code === 'ArrowRight' || e.code === 'KeyD') ctrl.right = true;
+    else if (e.code === 'ArrowDown' || e.code === 'KeyS') ctrl.down = true;
+    else if (e.code === 'ArrowUp' || e.code === 'KeyW') {
+      e.preventDefault();
+      ctrl.up = true;
+      const onOrNearChain = chains.some(c => Math.abs(pl.x - c.x) < 0.055 && pl.y >= c.yBot - 0.02 && pl.y <= c.yTop + 0.04);
+      if (!pl.climbing && !onOrNearChain) ctrl.jumpBuf = 0.14;
+    }
+    else if (e.code === 'Space') { e.preventDefault(); ctrl.jumpBuf = 0.14; }
+    else if (e.code === 'KeyJ' || e.code === 'KeyE' || e.code === 'KeyF') triggerAttack();
+    else if (e.code === 'KeyK' || e.code === 'ShiftLeft') triggerDash();
+    else if (e.code === 'KeyL' || e.code === 'KeyB') triggerBlock();
+    else if (e.code === 'KeyU' || e.code === 'KeyC') triggerCast();
+  });
+  window.addEventListener('keyup', e => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') ctrl.left = false;
+    else if (e.code === 'ArrowRight' || e.code === 'KeyD') ctrl.right = false;
+    else if (e.code === 'ArrowDown' || e.code === 'KeyS') ctrl.down = false;
+    else if (e.code === 'ArrowUp' || e.code === 'KeyW') ctrl.up = false;
+  });
+
+  renderLog(); fitStage(); resize(); setupDay();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
