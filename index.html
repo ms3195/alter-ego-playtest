@@ -1,0 +1,3621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ALTER EGO — Playtest v0.4.4 (Eras 0–3)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style id="ae-shell-css">
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: #0d1018; color: #f1f5f9;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    .ae-wrap {
+      width: 100%; max-width: 480px; margin: 0 auto;
+    }
+    .ae-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; padding: 6px 10px;
+      background: #141926; border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .ae-brand {
+      font-weight: 800; font-size: 12px; letter-spacing: 0.04em;
+      color: #fde68a; white-space: nowrap;
+    }
+    .ae-ver { font-size: 10px; opacity: 0.75; font-weight: 600; }
+    .ae-era-label {
+      font-size: 10px; font-weight: 700; color: #e2e8f0;
+      padding: 2px 7px; border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: #1b2233; white-space: nowrap;
+    }
+    .ae-meta {
+      font-size: 9px; color: #94a3b8; text-align: center;
+      padding: 3px 8px; background: #0f131f;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .ae-stage {
+      width: 100%; position: relative; background: #0b0e16;
+    }
+    #ae-era-root { width: 100%; }
+    #ae-era-root > .term,
+    #ae-era-root > .shell,
+    #ae-era-root > .paper-shell,
+    #ae-era-root > .game-shell {
+      width: 100%; max-width: 100%;
+      border-radius: 0; box-shadow: none;
+    }
+    #ae-era-root button { touch-action: manipulation; }
+    .ae-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(8, 10, 18, 0.88);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 50;
+    }
+    .ae-overlay.hidden { display: none; }
+    .ae-card {
+      width: 100%; max-width: 340px;
+      background: #161c2c; border: 2px solid #f59e0b;
+      border-radius: 8px; padding: 14px; text-align: center;
+    }
+    .ae-card h2 { margin: 0 0 6px; font-size: 14px; color: #fde68a; }
+    .ae-card p { margin: 0 0 12px; font-size: 11px; color: #cbd5e1; line-height: 1.45; }
+    .ae-card-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .ae-btn {
+      font-family: inherit; font-size: 10.5px; font-weight: 700;
+      padding: 7px 14px; border-radius: 5px; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: #242d44; color: #f8fafc;
+    }
+    .ae-btn-primary { background: #f59e0b; color: #111827; border-color: #fde68a; }
+    .ae-devbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 6px; padding: 5px 10px;
+      background: #101420; border-top: 1px solid rgba(255,255,255,0.12);
+      font-size: 9px; color: #94a3b8;
+    }
+    .ae-devbtn {
+      font-family: inherit; font-size: 9px; font-weight: 700;
+      padding: 3px 9px; border-radius: 4px; cursor: pointer;
+      border: 1px solid rgba(244,63,94,0.45);
+      background: #1e2638; color: #fecdd3;
+    }
+  </style>
+  <style id="ae-era-css"></style>
+</head>
+<body>
+  <div class="ae-wrap">
+    <div class="ae-topbar">
+      <span class="ae-brand">ALTER EGO <span class="ae-ver">v0.4.4</span></span>
+      <span id="ae-era-badge" class="ae-era-label">ERA 0 / 3</span>
+    </div>
+    <div id="ae-era-meta" class="ae-meta">Era 0: Prehistoric / Cave Age · Pure text (T1–T3)</div>
+    <div class="ae-stage">
+      <div id="ae-era-root">
+        <div style="padding:16px;font-size:11px;color:#94a3b8;">Loading v0.4.4...</div>
+      </div>
+    </div>
+    <div class="ae-devbar">
+      <span style="font-weight:700; color:#fde68a;">PLAYTEST v0.4.4</span>
+      <button id="ae-dev-reset-all" type="button" class="ae-devbtn">Reset All</button>
+    </div>
+  </div>
+
+  <div id="ae-transition" class="ae-overlay hidden">
+    <div class="ae-card">
+      <h2 id="ae-tr-title">ERA COMPLETE</h2>
+      <p id="ae-tr-body"></p>
+      <div class="ae-card-btns">
+        <button id="ae-tr-stay" type="button" class="ae-btn">Keep Exploring</button>
+        <button id="ae-tr-next" type="button" class="ae-btn ae-btn-primary">Next Era →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const ORDER = ['e0', 'e1', 'e2', 'e3'];
+      const SEQ_KEY = 'alter_ego_seq_v2';
+      const SAVE_KEYS = [
+        'alter_ego_seq_v1',
+        'alter_ego_seq_v2',
+        'alter_ego_e0_cave_v4',
+        'alter_ego_e1_ui_v5',
+        'alter_ego_e2_paper_v3',
+        'alter_ego_e3_8bit_v2',
+      ];
+      const META = {
+        e0: 'Era 0: Prehistoric / Cave Age · Pure text (T1–T3)',
+        e1: 'Era 1: Tribal / Early Village · Graphical UI & Shells (T1–T8)',
+        e2: 'Era 2: Early Agrarian / Copper Age · Paper & copper (T1–T8)',
+        e3: 'Era 3: Ancient / Iron Age · 8-Bit Retro & coins (T1–T8)',
+      };
+      const TRANSITIONS = {
+        e1: { title: 'ERA 0 COMPLETE!', body: 'You broke out of the cave and survived the night. Moving into Era 1: Graphical UI (E1·T1).' },
+        e2: { title: 'ERA 1 COMPLETE!', body: 'The interface dissolves into notebook paper. Moving into Era 2: Paper (E2·T1).' },
+        e3: { title: 'ERA 2 COMPLETE!', body: 'Ink doodles snap onto an 8-bit grid. Moving into Era 3: 8-Bit Retro (E3·T1).' },
+        done: { title: 'ERA 3 COMPLETE!', body: 'You cleared all built eras (E0–E3) in this playtest build! Era 4: 16-Bit Kingdom is coming next.' },
+      };
+
+      const ERA_CSS = {
+  "e0": "\n    * { box-sizing: border-box; }\n    \n    .thin-scroll::-webkit-scrollbar { width: 4px; }\n    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 99px; }\n    .term {\n      background: #0a0d10;\n      color: #d7dee6;\n      border: 1px solid #2c3644;\n      border-radius: 6px;\n      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.75);\n      transition: background-color 400ms ease, border-color 400ms ease, box-shadow 400ms ease;\n    }\n    .term.dream {\n      background: #0d0a1a;\n      border-color: #4f46e5;\n      box-shadow: inset 0 0 48px rgba(79, 70, 229, 0.28);\n    }\n    .cmd-input {\n      background: transparent;\n      color: #f8fafc;\n      border: none;\n      outline: none;\n      caret-color: #fbbf24;\n    }\n  ",
+  "e1": "\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }\n    \n    .thin-scroll::-webkit-scrollbar { width: 4px; }\n    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 99px; }\n    .btn { transition: transform 60ms ease, background-color 120ms ease, border-color 120ms ease; }\n    .btn:active { transform: scale(0.96); }\n    .shell {\n      background: #10151d;\n      color: #e5ebf3;\n      border: 1px solid #2c384a;\n      border-radius: 10px;\n      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;\n      transition: background-color 350ms ease, border-color 350ms ease, box-shadow 350ms ease;\n    }\n    .shell.t1 {\n      background: #0d0f12;\n      color: #d4d8de;\n      border: 1px solid #444;\n      border-radius: 0;\n      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n    }\n    .shell.dream {\n      background: #0e0a1e;\n      border-color: #6366f1;\n      box-shadow: inset 0 0 42px rgba(99, 102, 241, 0.25);\n    }\n    .shell.t1.dream {\n      background: #0f0e17;\n      border-color: #666;\n      box-shadow: none;\n    }\n    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }\n  ",
+  "e2": "\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }\n    \n    .thin-scroll::-webkit-scrollbar { width: 4px; }\n    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(71,85,105,0.35); border-radius: 99px; }\n    .game-btn {\n      touch-action: none;\n      user-select: none;\n      -webkit-user-select: none;\n      transition: transform 60ms ease, opacity 100ms ease;\n    }\n    .game-btn:active, .game-btn.pressed { transform: scale(0.92); }\n    .paper-shell {\n      background: #faf7f0;\n      color: #1e293b;\n      border: 2px solid #1e293b;\n      border-radius: 6px;\n      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n      transition: background-color 350ms ease, border-color 350ms ease;\n    }\n    .paper-shell.dream {\n      background: #1b1a24;\n      color: #e2e8f0;\n      border-color: #475569;\n    }\n  ",
+  "e3": "\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }\n    \n    .game-shell {\n      max-width: 460px; margin: 0 auto;\n      background: #1f2438; color: #f6ecd9;\n      border: 3px solid #d8a45e;\n      border-radius: 4px;\n      overflow: hidden;\n      box-shadow: 0 4px 16px rgba(0,0,0,0.45);\n      transition: background 0.25s, color 0.25s, border-color 0.25s;\n    }\n    .game-shell.nes {\n      background: #232a42; color: #faf0de; border-color: #e2b46b;\n    }\n    .game-shell.night {\n      background: #090b12; color: #e2e8f0; border-color: #64748b;\n    }\n    canvas { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; image-rendering: crisp-edges; }\n    .px-btn {\n      font-family: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation;\n      border: 2px solid currentColor;\n      border-radius: 2px;\n      box-shadow: 2px 2px 0 rgba(0,0,0,0.45);\n      transition: transform 0.05s;\n    }\n    .px-btn:active, .px-btn.pressed { transform: translate(2px, 2px); box-shadow: none; }\n    #live-log::-webkit-scrollbar { width: 4px; }\n    #live-log::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.45); }\n  "
+};
+      const ERA_HTML = {
+  "e0": "<div id=\"term\" class=\"term w-full overflow-hidden\">\n\n    <!-- Pure Text Status Line (no buttons) -->\n    <div id=\"status\" class=\"px-3 py-1.5 border-b border-white/10 text-xs text-slate-300 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis\">\n      ALTER EGO | E0\u00b7T1/3 | DAY 1 | 06:00 (16h)\n    </div>\n\n    <!-- Scrolling Narrative Log -->\n    <div id=\"log\" class=\"overflow-y-auto thin-scroll px-3 py-2.5 space-y-1.5 text-xs leading-relaxed\" style=\"height: 292px;\"></div>\n\n    <!-- Pure Command Prompt (press Enter to submit) -->\n    <form id=\"cmd-form\" class=\"flex items-center gap-2 px-3 py-2 border-t border-white/15 bg-black/50 text-xs\">\n      <span class=\"text-amber-300 font-bold select-none\">&gt;</span>\n      <input id=\"cmd-input\" type=\"text\" autocomplete=\"off\" autocapitalize=\"none\" autocorrect=\"off\" spellcheck=\"false\"\n        enterkeyhint=\"go\"\n        placeholder=\"type a command and press enter (try: help)\"\n        class=\"cmd-input flex-1 min-w-0 text-xs placeholder:text-slate-600\" />\n    </form>\n\n    <!-- Admin / Playtest Tools Strip -->\n    <div class=\"flex items-center justify-between gap-2 px-3 py-1 border-t border-white/10 bg-white/[0.03] text-xs\">\n      <span class=\"text-slate-400 font-bold\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1.5\">\n        <button id=\"btn-test\" type=\"button\" class=\"px-2 py-0.5 rounded border border-amber-400/40 text-amber-300\">+999 flint</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"px-2 py-0.5 rounded border border-indigo-400/50 text-indigo-300\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"px-2 py-0.5 rounded border border-white/15 text-slate-400\">Reset</button>\n      </div>\n    </div>\n\n  </div>",
+  "e1": "<div id=\"shell\" class=\"shell w-full overflow-hidden\">\n\n    <!-- Top Status Header -->\n    <div class=\"flex items-center justify-between gap-1.5 px-2.5 py-1.5 border-b border-white/10 bg-white/[0.04] text-xs mono tabular-nums\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span class=\"font-bold text-amber-300 whitespace-nowrap\">ALTER EGO</span>\n        <span id=\"hud-tier\" class=\"px-1.5 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/40 text-indigo-200 whitespace-nowrap\">E1\u00b7T1</span>\n        <span id=\"hud-phase\" class=\"opacity-70 whitespace-nowrap\">DAY</span>\n      </div>\n      <div class=\"flex items-center gap-2 shrink-0\">\n        <span id=\"hud-cash\" class=\"text-emerald-300\">20\ud83d\udc1a</span>\n        <span id=\"hud-shards\" class=\"text-sky-300\">\u25c60</span>\n        <span id=\"hud-cred\" class=\"text-amber-300\">\u26050</span>\n        <button id=\"btn-mute\" type=\"button\" class=\"hidden px-1 rounded border border-white/15 opacity-80\">\ud83d\udd07</button>\n      </div>\n    </div>\n\n    <!-- Visual Meters Bar (unlocks at E1\u00b7T2!) -->\n    <div id=\"meters\" class=\"hidden px-2.5 py-1.5 border-b border-white/10 bg-black/25 space-y-1 text-xs mono tabular-nums\">\n      <div class=\"flex items-center gap-2\">\n        <span class=\"w-10 text-emerald-400\">HP</span>\n        <div class=\"flex-1 h-2 rounded-full bg-white/10 overflow-hidden\">\n          <div id=\"bar-hp\" class=\"h-full bg-emerald-400 transition-all duration-150\" style=\"width:100%\"></div>\n        </div>\n        <span id=\"txt-hp\" class=\"w-14 text-right\">45/45</span>\n      </div>\n      <div class=\"flex items-center gap-2\">\n        <span id=\"lbl-clock\" class=\"w-10 text-amber-300\">06:00</span>\n        <div class=\"flex-1 h-2 rounded-full bg-white/10 overflow-hidden\">\n          <div id=\"bar-clock\" class=\"h-full bg-amber-300 transition-all duration-200\" style=\"width:100%\"></div>\n        </div>\n        <span id=\"txt-hrs\" class=\"w-14 text-right\">16h</span>\n      </div>\n    </div>\n\n    <!-- Always-Visible Mini Evolve Banner (reinforces Evolve as the core path!) -->\n    <div id=\"evolve-strip\" class=\"flex items-center gap-2 px-2.5 py-1 border-b border-indigo-400/25 bg-indigo-500/[0.08] text-xs\">\n      <span id=\"ev-label\" class=\"mono font-bold text-indigo-200 whitespace-nowrap\">NEXT: E1\u00b7T2</span>\n      <div class=\"flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden\">\n        <div id=\"ev-bar\" class=\"h-full bg-indigo-400 transition-all duration-200\" style=\"width:0%\"></div>\n      </div>\n      <button id=\"ev-quick\" type=\"button\" class=\"btn px-2 py-0.5 rounded bg-indigo-500 text-white font-bold mono whitespace-nowrap\">EVOLVE</button>\n    </div>\n\n    <!-- Main Body (fixed compact height so body + live log stays < 450px inline on mobile) -->\n    <div id=\"body\" class=\"overflow-y-auto thin-scroll p-2.5 space-y-2 text-xs\" style=\"height: 154px;\"></div>\n\n    <!-- Always-Visible Scrolling Commentary Log (carries Era 0's voice into Era 1!) -->\n    <div id=\"live-log\" class=\"overflow-y-auto thin-scroll px-2.5 py-1.5 border-t border-white/15 bg-black/35 text-xs mono leading-snug space-y-1\" style=\"height: 82px;\"></div>\n\n    <!-- Bottom Tabs (Day) \u2014 expands at E1\u00b7T3! -->\n    <div id=\"tabs\" class=\"grid grid-cols-3 gap-1 px-2 py-1.5 border-t border-white/10 bg-white/[0.03] text-xs\"></div>\n\n    <!-- Admin / Playtest Tools Strip -->\n    <div class=\"flex items-center justify-between gap-2 px-2.5 py-1 border-t border-white/10 bg-black/40 text-xs mono\">\n      <span class=\"text-slate-400 font-bold\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1.5\">\n        <button id=\"btn-test\" type=\"button\" class=\"btn px-2 py-0.5 rounded border border-amber-400/40 text-amber-300\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"btn px-2 py-0.5 rounded border border-indigo-400/50 text-indigo-300\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"btn px-2 py-0.5 rounded border border-white/15 text-slate-400\">Reset</button>\n      </div>\n    </div>\n\n  </div>",
+  "e2": "<div id=\"shell\" class=\"paper-shell w-full overflow-hidden\">\n\n    <!-- Top HUD (~34px) -->\n    <div class=\"flex items-center justify-between gap-1.5 px-2.5 py-1 border-b border-current/20 text-xs tabular-nums\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span class=\"font-bold whitespace-nowrap\">ALTER EGO</span>\n        <span id=\"hud-tier\" class=\"px-1.5 py-0.5 border border-current/35 font-bold whitespace-nowrap\">E2\u00b7T1</span>\n        <span id=\"hud-phase\" class=\"opacity-75 truncate\">DAY 1</span>\n      </div>\n      <div class=\"flex items-center gap-2 shrink-0\">\n        <span id=\"hud-clock\">06:00</span>\n        <span id=\"hud-cash\">25 copper</span>\n        <span id=\"hud-shards\">\u25c60</span>\n        <span id=\"hud-cred\">\u26050</span>\n        <button id=\"btn-mute\" type=\"button\" class=\"hidden px-1 border border-current/25\">\ud83d\udd07</button>\n      </div>\n    </div>\n\n    <!-- Paper Canvas Stage (fixed 212px so entire embed fits cleanly < 450px on mobile) -->\n    <div id=\"stage\" class=\"relative w-full\" style=\"height: 212px;\">\n      <canvas id=\"game\" class=\"block w-full h-full\"></canvas>\n\n      <!-- Floating HP / Wave chip -->\n      <div class=\"pointer-events-none absolute top-1.5 left-2 right-2 flex items-center justify-between text-xs tabular-nums\">\n        <span id=\"cv-left\" class=\"px-1.5 py-0.5 bg-white/85 text-slate-900 border border-slate-900/40 font-bold\">HP 50/50</span>\n        <span id=\"cv-right\" class=\"px-1.5 py-0.5 bg-white/85 text-slate-900 border border-slate-900/40\">16h</span>\n      </div>\n\n      <!-- Minimal E2\u00b7T1 action tags while the page is still blank (no buildings until E2\u00b7T2) -->\n      <div id=\"t1-actions\" class=\"hidden absolute top-9 left-1/2 -translate-x-1/2 flex gap-1.5 z-10\">\n        <button id=\"t1-job\" type=\"button\" class=\"game-btn px-2.5 py-1 border border-slate-900 bg-[#faf6eb] text-slate-900 text-xs font-bold\">JOB</button>\n        <button id=\"t1-sleep\" type=\"button\" class=\"game-btn px-2.5 py-1 border border-slate-900 bg-[#faf6eb] text-slate-900 text-xs font-bold\">SLEEP</button>\n        <button id=\"t1-ev\" type=\"button\" class=\"game-btn px-2.5 py-1 border border-slate-900 bg-slate-900 text-white text-xs font-bold\">EVOLVE</button>\n      </div>\n\n      <!-- Extract button -->\n      <button id=\"btn-extract\" type=\"button\" class=\"hidden game-btn absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 border-2 border-slate-900 bg-emerald-300 text-slate-950 text-xs font-bold shadow\">WAKE &amp; BANK</button>\n\n      <!-- Lightweight Drawer Modal (JOB / SHOP / EVOLVE / HOME) -->\n      <div id=\"drawer\" class=\"hidden absolute inset-0 bg-black/45 flex items-end justify-center p-2 z-20\">\n        <div class=\"w-full max-w-[400px] max-h-[92%] bg-[#faf7f0] text-slate-900 border-2 border-slate-900 flex flex-col overflow-hidden shadow-xl\">\n          <div class=\"flex items-center justify-between px-2.5 py-1.5 border-b border-slate-900/25 text-xs font-bold\">\n            <span id=\"dr-title\">Menu</span>\n            <button id=\"dr-close\" type=\"button\" class=\"px-1.5 border border-slate-900\">\u2715</button>\n          </div>\n          <div id=\"dr-body\" class=\"flex-1 min-h-0 overflow-y-auto thin-scroll p-2 space-y-1.5 text-xs\"></div>\n        </div>\n      </div>\n    </div>\n\n    <!-- Always-Visible Scrolling NPC / World Commentary Log (~66px) -->\n    <div id=\"live-log\" class=\"overflow-y-auto thin-scroll px-2.5 py-1 border-t border-current/20 text-xs leading-snug space-y-0.5\" style=\"height: 66px;\"></div>\n\n    <!-- Touch Controls (~48px) -->\n    <div class=\"flex items-center justify-between gap-1.5 px-2 py-1.5 border-t border-current/20\">\n      <div class=\"flex items-center gap-1.5\">\n        <button id=\"c-left\" type=\"button\" class=\"game-btn w-11 h-9 border-2 border-current/60 text-base font-bold flex items-center justify-center\">\u2190</button>\n        <button id=\"c-right\" type=\"button\" class=\"game-btn w-11 h-9 border-2 border-current/60 text-base font-bold flex items-center justify-center\">\u2192</button>\n      </div>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"c-flee\" type=\"button\" class=\"hidden game-btn px-2 h-9 border-2 border-current/50 text-xs font-bold opacity-80\">FLEE</button>\n        <button id=\"c-dash\" type=\"button\" class=\"hidden game-btn px-2 h-9 border-2 border-current/60 text-xs font-bold\">DASH</button>\n        <button id=\"c-heal\" type=\"button\" class=\"hidden game-btn px-2 h-9 border-2 border-emerald-700 bg-emerald-100 text-emerald-900 text-xs font-bold\">HEAL</button>\n        <button id=\"c-jump\" type=\"button\" class=\"game-btn px-2.5 h-9 border-2 border-current/60 text-xs font-bold\">JUMP</button>\n        <button id=\"c-atk\" type=\"button\" class=\"game-btn px-3 h-9 border-2 border-current bg-slate-900 text-white text-xs font-bold\">ATK</button>\n      </div>\n    </div>\n\n    <!-- Admin / Playtest Strip (~28px) -->\n    <div class=\"flex items-center justify-between gap-2 px-2.5 py-1 border-t border-current/15 text-xs opacity-85\">\n      <span class=\"opacity-75 font-bold\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1.5\">\n        <button id=\"btn-test\" type=\"button\" class=\"game-btn px-2 py-0.5 border border-current/35\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"game-btn px-2 py-0.5 border border-current/35\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"game-btn px-2 py-0.5 border border-current/35\">Reset</button>\n      </div>\n    </div>\n\n  </div>",
+  "e3": "<div id=\"shell\" class=\"game-shell\">\n    <!-- Top HUD -->\n    <div id=\"hud\" class=\"px-2 py-1 border-b-2 border-current/35 text-[10px] flex items-center justify-between gap-1 bg-black/25\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span class=\"font-bold whitespace-nowrap\">ALTER EGO</span>\n        <span id=\"hud-tier\" class=\"px-1 border border-current/50 font-bold text-[9px] whitespace-nowrap\">E3\u00b7T1</span>\n        <span id=\"hud-clock\" class=\"whitespace-nowrap opacity-90\">D1 \u00b7 06:00</span>\n      </div>\n      <div class=\"flex items-center gap-1.5 whitespace-nowrap\">\n        <span id=\"hud-cu\">30 coins</span>\n        <span id=\"hud-sh\">\u25c60</span>\n        <span id=\"hud-hp\" class=\"font-bold\">HP 60</span>\n        <button id=\"btn-mute\" type=\"button\" class=\"px-btn px-1 text-[9px] leading-tight\">\ud83d\udd0a</button>\n      </div>\n    </div>\n\n    <!-- Main 8-Bit Stage -->\n    <div class=\"relative w-full h-[196px] overflow-hidden border-b-2 border-current/35\">\n      <canvas id=\"game\"></canvas>\n\n      <!-- Night Wave / Loot badge -->\n      <div id=\"night-hud\" class=\"hidden absolute top-1 left-1 right-1 flex justify-between text-[9px] pointer-events-none\">\n        <span id=\"night-wave\" class=\"px-1.5 py-0.5 bg-black/75 border border-white/40 text-white font-bold\">NIGHT W1/2</span>\n        <span id=\"night-loot\" class=\"px-1.5 py-0.5 bg-black/75 border border-amber-300/60 text-amber-200 font-bold\">0 coins \u00b7 \u25c60</span>\n      </div>\n\n      <!-- Contextual Night Action Buttons -->\n      <button id=\"btn-extract\" type=\"button\" class=\"hidden px-btn absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-1 text-[10px] bg-emerald-600 text-white\">WAKE &amp; BANK</button>\n      <button id=\"btn-flee\" type=\"button\" class=\"hidden px-btn absolute top-6 right-1.5 px-1.5 py-0.5 text-[9px] bg-rose-900/90 text-rose-100\">FLEE</button>\n\n      <!-- Drawer Modal (HOME / JOB / SHOP / EVOLVE) -->\n      <div id=\"drawer\" class=\"hidden absolute inset-0 bg-black/70 flex items-center justify-center p-2 z-20\">\n        <div id=\"drawer-box\" class=\"w-full max-w-[340px] max-h-[180px] overflow-y-auto p-2 border-2 border-amber-200 bg-[#181825] text-slate-100 text-[10px] shadow-[4px_4px_0_rgba(0,0,0,0.65)]\">\n          <div class=\"flex items-center justify-between mb-1.5 border-b border-white/20 pb-1\">\n            <span id=\"dr-title\" class=\"font-bold text-amber-200\">TITLE</span>\n            <button id=\"dr-close\" type=\"button\" class=\"px-btn px-1.5 py-0.5 text-[9px] bg-slate-700 text-white\">X</button>\n          </div>\n          <div id=\"dr-body\" class=\"space-y-1\"></div>\n        </div>\n      </div>\n    </div>\n\n    <!-- Always-Visible Scrolling Commentary Log -->\n    <div id=\"live-log\" class=\"h-[60px] overflow-y-auto px-2 py-1 text-[9.5px] leading-snug bg-black/30 border-b-2 border-current/25 space-y-0.5\"></div>\n\n    <!-- Mobile Touch Controls -->\n    <div class=\"px-2 py-1.5 flex items-center justify-between gap-2 bg-black/20\">\n      <div class=\"flex items-center gap-1.5\">\n        <button id=\"c-left\" type=\"button\" class=\"px-btn w-11 h-9 text-sm bg-black/25\">\u25c4</button>\n        <button id=\"c-right\" type=\"button\" class=\"px-btn w-11 h-9 text-sm bg-black/25\">\u25ba</button>\n      </div>\n      <div class=\"flex items-center gap-1.5\">\n        <button id=\"c-heal\" type=\"button\" class=\"hidden px-btn px-2 h-9 text-[9px] bg-emerald-800 text-emerald-100\">WRAP</button>\n        <button id=\"c-dash\" type=\"button\" class=\"hidden px-btn px-2 h-9 text-[10px] bg-amber-700 text-amber-50\">DASH</button>\n        <button id=\"c-jump\" type=\"button\" class=\"px-btn px-2.5 h-9 text-[10px] bg-sky-800 text-sky-50\">JMP</button>\n        <button id=\"c-atk\" type=\"button\" class=\"px-btn px-3 h-9 text-[10px] bg-rose-700 text-white\">USE</button>\n      </div>\n    </div>\n\n    <!-- Playtest Admin Strip -->\n    <div class=\"px-2 py-1 border-t border-current/25 bg-black/35 text-[9px] flex items-center justify-between gap-1\">\n      <span class=\"opacity-85 font-bold\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"btn-test\" type=\"button\" class=\"px-btn px-1.5 py-0.5 bg-amber-900/60 text-amber-100\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"px-btn px-1.5 py-0.5 bg-sky-900/60 text-sky-100\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"px-btn px-1.5 py-0.5 bg-rose-900/60 text-rose-100\">Reset</button>\n      </div>\n    </div>\n  </div>"
+};
+
+      const styleEl = document.getElementById('ae-era-css');
+      const rootEl = document.getElementById('ae-era-root');
+      const metaEl = document.getElementById('ae-era-meta');
+      const badgeEl = document.getElementById('ae-era-badge');
+      const overlay = document.getElementById('ae-transition');
+      const trTitle = document.getElementById('ae-tr-title');
+      const trBody = document.getElementById('ae-tr-body');
+      const trStay = document.getElementById('ae-tr-stay');
+      const trNext = document.getElementById('ae-tr-next');
+
+      let curEra = 'e0';
+      let pendingTarget = null;
+      let activeCleanups = null;
+
+      function makeRuntime() {
+        const listeners = [];
+        const rafs = new Set();
+        const timers = new Set();
+        let dead = false;
+        return {
+          onWin: (ev, fn, opt) => {
+            window.addEventListener(ev, fn, opt);
+            listeners.push([ev, fn, opt]);
+          },
+          raf: (cb) => {
+            if (dead) return 0;
+            const id = window.requestAnimationFrame((ts) => {
+              rafs.delete(id);
+              if (!dead) cb(ts);
+            });
+            rafs.add(id);
+            return id;
+          },
+          timeout: (fn, ms) => {
+            if (dead) return 0;
+            const id = window.setTimeout(() => {
+              timers.delete(id);
+              if (!dead) fn();
+            }, ms);
+            timers.add(id);
+            return id;
+          },
+          emit: (msg) => {
+            if (!msg || msg.type !== 'AE_ERA_COMPLETE') return;
+            if (msg.to && ORDER.includes(msg.to)) showTransition(msg.to);
+            else if (msg.to === 'done') showTransition('done');
+          },
+          destroy: () => {
+            dead = true;
+            listeners.forEach(([ev, fn, opt]) => window.removeEventListener(ev, fn, opt));
+            rafs.forEach(id => window.cancelAnimationFrame(id));
+            timers.forEach(id => window.clearTimeout(id));
+            rafs.clear(); timers.clear();
+          },
+        };
+      }
+
+      const ERA_BOOT = {
+      e0: function(__rt) {
+
+  'use strict';
+
+  const SAVE_KEY = 'alter_ego_e0_cave_v4';
+
+  const TIERS = {
+    1: { name: 'Awakening', cash: 0, shards: 0 },
+    2: { name: 'Day Labor', cash: 0, shards: 1 },
+    3: { name: 'First Blood', cash: 40, shards: 3 },
+  };
+
+  const SNARK = {
+    boot: [
+      'Oh brilliant, another barefoot caveman with a forehead full of confidence and zero graphics budget.',
+      'Welcome to ALTER EGO. It’s the Stone Age—we haven’t even invented paper, wheels, or mercy yet.',
+    ],
+    look1: [
+      'You are in a damp cave so aggressively gray even the moss looks depressed. There is a pile of dry leaves, a dying campfire, and a rock shaped faintly like a disappointment. You could try sleeping.',
+      'Still the same cave. No, squinting at the rock wall won’t magically invent cave paintings. Try “sleep”.',
+      'Again? Buddy, there are literally leaves, rocks, and smoke in here. Are you waiting for a mammoth to apologize?',
+    ],
+    look2: [
+      'Pale daylight spills across the cave mouth. Plenty of roots, berries, and flint outside if you feel like doing honest “work” (4h). Your pile of leaves awaits when you want to “sleep”.',
+      'Ah yes, home sweet hole in the mountain. You can “work” (forage & haul flint) or “sleep” away your existential grunts.',
+    ],
+    look3: [
+      'The campfire flickers—your own shadow stretches too tall across the cave wall, grinning back. You can “work” (4h) in the daylight, or “sleep” to see what waits in the dark tonight.',
+    ],
+    unknown: [
+      'I’m a text parser, not a shaman. Try “help”.',
+      'Eloquent grunting. Completely useless, though. Type “help”.',
+      'No. Whatever you just typed hasn’t been invented yet—it’s the Stone Age. (Try “help”.)',
+      'Sure, why don’t you “invent_wifi” while you’re at it? (Type “help”.)',
+    ],
+    earlyWork: [
+      'Work? You barely know how to stop drooling on your own rock. Go to “sleep” first and see what turns up.',
+    ],
+    earlyFight: [
+      'Punch what, exactly? The cave wall? Wait until E0·T3, ooga-booga.',
+    ],
+    work: [
+      'Four glorious hours hauling flint and digging roots. Truly the hero the cave paintings leave out.',
+      'Shiny shells acquired. Only 3,999 more shifts until somebody invents taxes.',
+      'You wrestled stubborn tubers and barely lost. The tribe is safe for another afternoon.',
+    ],
+    dream1: [
+      'You curl up on the leaves and shut your eyes. The cave dissolves into pitch-black smoke. In the dark, something wearing your exact silhouette picks up a sharp shadow-rock and grins.',
+      'A humming shard (◆1) sits right beside your embers when you wake up. Congrats—you’re ready to type “evolve”.',
+    ],
+    dream2: [
+      'You fall asleep by the fire. You pace an empty, starless plain, cracking your knuckles in frustration. Nothing to fight yet—earn 40 flint & ◆3 and “evolve” into E0·T3.',
+    ],
+    flee: [
+      'A bold tactical sprint straight out of the dark. Kept half the loot, lost all of your tribal dignity.',
+      'Running away! Historically the oldest prehistoric survival strategy.',
+    ],
+    ko: [
+      'Spectacularly unhelpful. You collapsed, dropped every last shell and shard, AND bruised your ribs.',
+      'First-class dirt inspection. Enjoy waking up at 14:00 tomorrow with eight hours burned recovering.',
+    ],
+    wakeKo: [
+      '“Man, my head really hurts. Probably should drink more water.”',
+      '“Why does my knee hurt?”',
+      '“Where’d this bruise come from? Must’ve kicked the wall in my sleep.”',
+      '“Ugh… did I roll off the leaf pile again?”',
+      '“My ribs are killing me. Terrible sleeping posture.”',
+    ],
+    win: [
+      'Wait—you actually lived? Hold on, I have to scrape three mocking cave paintings off the wall.',
+      'Loot banked. Try not to let surviving a night-hyena go to your thick skull.',
+    ],
+    noHrs: [
+      'It’s 22:00. Even cavemen stop banging rocks together in the dark. Type “sleep”.',
+      'Out of daylight. Go to “sleep” before a sabertooth uses you as a chew toy.',
+    ],
+    noCash: [
+      'You check your loincloth. Just pebbles, dust, and ambitious poverty.',
+    ],
+  };
+
+  const ENEMIES = [
+    { name: 'Bone Gnawer', hp: 18, atk: 5 },
+    { name: 'Cave Stalker', hp: 24, atk: 6 },
+    { name: 'Ash Crawler', hp: 22, atk: 5 },
+    { name: 'Hollow Sabertooth', hp: 30, atk: 8 },
+  ];
+
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+  function freshState() {
+    return {
+      day: 1,
+      tier: 1, // 1..3
+      era0Cleared: false,
+      cash: 0,
+      shards: 0,
+      cred: 0,
+      hp: 40,
+      maxHp: 40,
+      hoursLeft: 16,
+      injured: false,
+      phase: 'day', // 'day' | 'night'
+      location: 'cave', // 'cave' | 'outside'
+      hasBranch: false,
+      boulderMoved: false,
+      sleptOutside: false,
+      caveSleepCount: 0,
+      lookCount: 0,
+      firstDeath: false,
+      run: null,
+      log: [],
+    };
+  }
+
+  let state = (() => {
+    try {
+      const r = localStorage.getItem(SAVE_KEY);
+      if (r) {
+        const d = Object.assign(freshState(), JSON.parse(r), { phase: 'day', run: null });
+        d.tier = Math.min(3, Math.max(1, d.tier));
+        return d;
+      }
+    } catch {}
+    return freshState();
+  })();
+  const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {} };
+
+  function maxHours() { return state.injured ? 8 : 16; }
+  function clockStr() {
+    const startH = state.injured ? 14 : 6;
+    const h = startH + Math.max(0, maxHours() - state.hoursLeft);
+    return `${String(h).padStart(2, '0')}:00`;
+  }
+
+  const termEl = document.getElementById('term');
+  const logEl = document.getElementById('log');
+  const statusEl = document.getElementById('status');
+  const cmdInput = document.getElementById('cmd-input');
+
+  function print(text, cls = 'text-slate-200') {
+    state.log.push({ text, cls });
+    if (state.log.length > 90) state.log.shift();
+    logEl.innerHTML = state.log.map(l => `<div class="${l.cls}">${l.text}</div>`).join('');
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function updateStatus() {
+    termEl.classList.toggle('dream', state.phase === 'night');
+    if (state.phase === 'night' && state.run) {
+      statusEl.textContent = `ALTER EGO | E0·T${state.tier}/3 | NIGHT ${state.day} | HP ${state.run.hp}/${state.maxHp} | ${state.run.cash} flint ◆${state.run.shards}`;
+    } else {
+      const inj = state.injured ? ' [INJ]' : '';
+      const loc = state.location === 'cave' ? 'CAVE' : 'OUTSIDE';
+      statusEl.textContent = `ALTER EGO | E0·T${state.tier}/3 | ${loc} | D${state.day} ${clockStr()} (${state.hoursLeft}h)${inj} | ${state.cash} flint ◆${state.shards} ★${state.cred}`;
+    }
+  }
+
+  function spendHours(h) {
+    if (state.hoursLeft < h) {
+      print(`[NARRATOR] ${pick(SNARK.noHrs)}`, 'text-indigo-300 italic');
+      return false;
+    }
+    state.hoursLeft -= h;
+    if (state.hoursLeft === 0) print('22:00 — Dusk hits like a brick. Time to “sleep”.', 'text-amber-300');
+    return true;
+  }
+
+  function helpText() {
+    if (state.phase === 'night') {
+      return state.run?.cleared
+        ? 'Night commands: deeper, wake (or extract)'
+        : 'Night commands: strike, dodge, flee';
+    }
+    if (state.location === 'cave' && !state.boulderMoved) {
+      return 'Commands: look, take branch, push/pry boulder, use branch, sleep, help';
+    }
+    const moveHint = state.location === 'cave' ? 'outside (or east)' : 'look';
+    if (state.tier === 1) return `Commands: ${moveHint}, sleep, evolve, help`;
+    if (state.tier === 2) return `Commands: ${moveHint}, work, sleep, evolve, help`;
+    return `Commands: ${moveHint}, work, sleep, help  (something feels off after dark…)`;
+  }
+
+  // --- NIGHT COMBAT (E0·T3) ---
+  function startNight() {
+    // Sleeping inside the cave: allowed forever, never unlocks evolve!
+    if (state.location === 'cave' && !state.sleptOutside) {
+      state.caveSleepCount = (state.caveSleepCount || 0) + 1;
+      const lines = [
+        'You curl up on the dry leaves inside the cave. Nothing happens—just warm stone and dead silence.',
+        'You sleep in the cave again. Bold strategy: becoming a permanent houseplant.',
+        'Still hibernating in the hole in the wall. You know there’s a whole sky outside, right?',
+        'At this point the moss is starting to claim you as a roommate. Try “outside” or “east” before sleeping.',
+      ];
+      print(`=== NIGHT ${state.day} · CAVE NAP ===`, 'text-white font-bold');
+      print(`[NARRATOR] ${lines[Math.min(lines.length - 1, state.caveSleepCount - 1)]}`, 'text-indigo-300 italic');
+      state.day++; state.hoursLeft = maxHours(); state.hp = state.maxHp;
+      print(`--- DAY ${state.day} (${clockStr()}) · CAVE ---`, 'text-sky-300 font-bold');
+      return;
+    }
+    if (state.tier === 1) {
+      state.sleptOutside = true;
+      print('=== NIGHT ' + state.day + ' · FIRST SLEEP ===', 'text-white font-bold');
+      print('Under the open stars, the sky melts into pitch-black smoke. You lift a sharp shadow-rock from the dark and feel strangely awake.', 'text-slate-200');
+      state.shards += 1;
+      print(SNARK.dream1[1], 'text-amber-300');
+      state.day++; state.hoursLeft = maxHours(); state.hp = state.maxHp;
+      print(`--- DAY ${state.day} (${clockStr()}) · ${state.location.toUpperCase()} ---`, 'text-sky-300 font-bold');
+      return;
+    }
+    if (state.tier === 2) {
+      print(`=== NIGHT ${state.day} ===`, 'text-white font-bold');
+      print(SNARK.dream2[0], 'text-slate-300 italic');
+      state.shards += 1;
+      print('You wake with another faint shard (◆1) clutched in your fist.', 'text-amber-300');
+      state.day++; state.hoursLeft = maxHours(); state.hp = state.maxHp;
+      print(`--- DAY ${state.day} (${clockStr()}) · ${state.location.toUpperCase()} ---`, 'text-sky-300 font-bold');
+      return;
+    }
+    // E0·T3: Real Night combat!
+    state.phase = 'night';
+    const startHp = state.injured ? Math.max(12, Math.floor(state.maxHp * 0.65)) : state.maxHp;
+    state.run = { hp: startHp, room: 1, maxRooms: 2, cash: 0, shards: 0, cred: 0, enemy: null, cleared: false, warden: false };
+    print(`=== NIGHT ${state.day} · AFTER FALLING ASLEEP ===`, 'text-indigo-200 font-bold');
+    print('Your eyelids grow heavy. The campfire turns to violet smoke, and the cave wall stretches outward into an endless painted dark.', 'text-slate-300 italic');
+    print('[NARRATOR] Eyes shut. Conscience off. You step out of the firelight.', 'text-indigo-300 italic');
+    spawnEnemy();
+  }
+
+  function spawnEnemy() {
+    const r = state.run;
+    r.cleared = false;
+    r.dodgeCd = 0;
+    const isBoss = r.room === r.maxRooms;
+    const isWarden = isBoss && !state.era0Cleared && state.day >= 2;
+    r.warden = isWarden;
+    if (isWarden) {
+      r.enemy = { name: 'THE FIRST SHADOW', hp: 58, maxHp: 58, atk: 10, tele: false };
+      print('> THE FIRST SHADOW — your own silhouette cast huge across the cave wall — blocks the way! (58 HP)', 'text-rose-400 font-bold');
+      print('[NARRATOR] Looks like the dark’s been saving something ugly for you.', 'text-indigo-300 italic');
+    } else {
+      const b = pick(ENEMIES);
+      const hp = isBoss ? Math.round(b.hp * 1.35) : b.hp;
+      const atk = isBoss ? b.atk + 2 : b.atk;
+      r.enemy = { name: isBoss ? `Lucid ${b.name}` : b.name, hp, maxHp: hp, atk, tele: false };
+      print(`> Night Depth ${r.room}/${r.maxRooms}: a ${r.enemy.name} flickers into focus! (${hp} HP)`, 'text-amber-300');
+    }
+    rollTele();
+    print('Type: strike, dodge, or flee', 'text-slate-400 italic');
+  }
+
+  function rollTele() {
+    const e = state.run?.enemy; if (!e) return;
+    e.tele = Math.random() < 0.4;
+    if (e.tele) print(`  [!] ${e.name} stretches unnaturally and winds up! (dodge counters!)`, 'text-rose-300');
+  }
+
+  function handleNight(verb) {
+    const r = state.run;
+    if (r.cleared) {
+      if (verb === 'deeper' || verb === 'push' || verb === 'next') {
+        if (r.room < r.maxRooms) { r.room++; spawnEnemy(); }
+        else print('The dark opens to a glowing doorway. Type “wake” to keep what you grabbed.', 'text-slate-400 italic');
+      } else if (verb === 'wake' || verb === 'extract' || verb === 'leave' || verb === 'home') {
+        endNight(true);
+      } else {
+        print('The night holds its breath. Type “deeper” or “wake”.', 'text-slate-400 italic');
+      }
+      return;
+    }
+
+    const e = r.enemy;
+    const baseAtk = 9;
+    let takeHit = true;
+
+    if (verb === 'strike' || verb === 'attack' || verb === 'hit' || verb === 'fight') {
+      r.dodgeCd = 0;
+      const dmg = baseAtk + Math.floor(Math.random() * 5) - 1;
+      e.hp -= dmg;
+      print(`You strike through ${e.name} for ${dmg} dmg — it ripples like ink in water.`, 'text-emerald-300');
+    } else if (verb === 'dodge' || verb === 'evade' || verb === 'duck') {
+      if (r.dodgeCd > 0) {
+        r.dodgeCd = 0;
+        print('You stumble trying to dodge twice in a row—caught wide open!', 'text-rose-300');
+        print('[NARRATOR] Nice try, twinkle-toes. You actually have to throw a punch between rolls.', 'text-indigo-300 italic');
+      } else {
+        r.dodgeCd = 1;
+        takeHit = false;
+        if (e.tele) {
+          const ctr = baseAtk + 4;
+          e.hp -= ctr;
+          print(`PERFECT DODGE! Time slows and you tear through ${e.name} for ${ctr}!`, 'text-sky-300');
+        } else {
+          print(`You slip aside from ${e.name}’s swing. (Dodge on cooldown next turn — strike!)`, 'text-sky-300');
+        }
+      }
+    } else if (verb === 'flee' || verb === 'run') {
+      r.cash = Math.floor(r.cash * 0.5);
+      r.shards = Math.floor(r.shards * 0.5);
+      print(`[NARRATOR] ${pick(SNARK.flee)}`, 'text-indigo-300 italic');
+      endNight(true);
+      return;
+    } else {
+      print('Your body refuses to improvise. Type: strike, dodge, or flee.', 'text-slate-400 italic');
+      return;
+    }
+
+    if (e.hp <= 0) {
+      const cash = r.warden ? 60 : (r.room === r.maxRooms ? 26 : 14);
+      const shards = r.warden ? 4 : (r.room === r.maxRooms ? 2 : 1);
+      const cred = r.warden ? 5 : 1;
+      r.cash += cash; r.shards += shards; r.cred += cred;
+      print(`${e.name} dissolves into bright static! Clutched in your fist: +${cash} flint, +◆${shards}, +★${cred}`, 'text-amber-300');
+      if (r.warden) {
+        state.era0Cleared = true;
+        print('=== GRAPHICAL UI CORE ACQUIRED ===', 'text-white font-bold');
+        print('[NARRATOR] You actually did it! Era 0 complete—Era 1: Graphical UI (E1·T1) awaits.', 'text-indigo-300 italic');
+        try { if (true) __rt.emit({ type: 'AE_ERA_COMPLETE', from: 'e0', to: 'e1' }, '*'); } catch {}
+      }
+      r.cleared = true;
+      print(r.room < r.maxRooms ? 'Type “deeper” (push farther) or “wake” (keep loot).' : 'The night goes quiet. Type “wake” to keep what’s in your fist.', 'text-emerald-300');
+      return;
+    }
+
+    if (takeHit) {
+      const ed = e.tele ? Math.round(e.atk * 1.4) : e.atk;
+      r.hp = Math.max(0, r.hp - ed);
+      print(`${e.name} strikes back for ${ed} dmg — the bruise somehow feels real! (${r.hp}/${state.maxHp} HP)`, 'text-rose-400');
+      if (r.hp <= 0) { endNight(false); return; }
+    }
+    rollTele();
+  }
+
+  function endNight(survived) {
+    const r = state.run;
+    if (survived) {
+      state.cash += r.cash; state.shards += r.shards; state.cred += r.cred;
+      state.injured = false;
+      print(`You jolt awake—impossible, yet +${r.cash} flint, +◆${r.shards}, +★${r.cred} sit right on your blanket.`, 'text-emerald-300');
+      print(`[NARRATOR] ${pick(SNARK.win)}`, 'text-indigo-300 italic');
+    } else {
+      state.injured = true;
+      print(`COLLAPSE! You wake in a cold sweat—empty-handed (-${r.cash} flint, -◆${r.shards}, -★${r.cred}).`, 'text-rose-400 font-bold');
+      if (!state.firstDeath) {
+        state.firstDeath = true;
+        print('[NARRATOR] First death! Keep this stamped on your forehead: KO = lose all night loot + wake up at 14:00 (8 hours burned).', 'text-indigo-300 italic');
+      } else {
+        print(`[NARRATOR] ${pick(SNARK.ko)}`, 'text-indigo-300 italic');
+      }
+    }
+    state.run = null;
+    state.phase = 'day';
+    state.day++;
+    state.hoursLeft = maxHours();
+    state.hp = state.injured ? Math.floor(state.maxHp * 0.7) : state.maxHp;
+    print(`--- DAY ${state.day} (${clockStr()})${state.injured ? ' · INJURED (-8h)' : ''} ---`, 'text-sky-300 font-bold');
+    if (state.injured) print(pick(SNARK.wakeKo), 'text-slate-200 italic');
+  }
+
+  // --- COMMAND PARSER ---
+  function exec(raw) {
+    const input = raw.trim().toLowerCase();
+    if (!input) return;
+    print(`> ${raw}`, 'text-amber-200/80');
+
+    const parts = input.split(/\s+/);
+    const verb = parts[0];
+
+    // Hidden playtest parser commands (no visible buttons in Era 0!)
+    if (verb === 'cheat') {
+      state.cash += 999; state.shards += 20; state.cred += 10;
+      print('[DEV] +999 flint, +◆20, +★10 added.', 'text-amber-300');
+      save(); updateStatus(); return;
+    }
+    if (verb === 'nexttier') {
+      if (state.tier < 3) { state.tier++; announceTier(); }
+      else { print('[DEV] Already at E0·T3 (final Era 0 tier).', 'text-slate-400 italic'); try { if (true) __rt.emit({ type: 'AE_ERA_COMPLETE', from: 'e0', to: 'e1' }, '*'); } catch {} }
+      save(); updateStatus(); return;
+    }
+    if (verb === 'reset') {
+      try { localStorage.removeItem(SAVE_KEY); } catch {}
+      state = freshState();
+      logEl.innerHTML = '';
+      bootPrint();
+      save(); updateStatus(); return;
+    }
+
+    if (verb === 'help' || verb === '?') {
+      print(helpText(), 'text-sky-300');
+      save(); updateStatus(); return;
+    }
+
+    // Thy Dungeonman Easter eggs ("get ye flask" / "go dennis")
+    if (input.includes('flask')) {
+      state.flaskCount = (state.flaskCount || 0) + 1;
+      const lines = [
+        'You can’t get ye flask! (And you must sit here in the dark imagining why on earth you can’t get ye flask.)',
+        'Still can’t get ye flask. It’s the Stone Age—flasks aren’t invented yet. Neither is “ye”.',
+        'Look, the parser is legally prohibited from letting you get ye flask. Stop asking.',
+        'You reach for ye flask. Your hand passes through pure disappointment. No flask for you.',
+        'You dig under the leaf pile for ye flask. There is only a judgmental pebble. No flask.',
+        'If you ask about ye flask one more time, I’m confiscating your campfire.',
+        '…Okay, fine. You got ye invisible flask. It holds 0 water and infinite regret. Happy?',
+      ];
+      const msg = state.flaskCount <= lines.length
+        ? lines[state.flaskCount - 1]
+        : pick([
+            'No. Ye flask has filed a restraining order.',
+            'Even in your sleep you refuse to get ye flask.',
+            'Ye flask remains tragically un-gettable.',
+          ]);
+      print(msg, 'text-amber-300 italic');
+      save(); updateStatus(); return;
+    }
+    if (input.includes('dennis')) {
+      print(pick([
+        'Obvious exits are LOOK, SLEEP, and DENNIS. (You cannot go DENNIS. Nobody knows who Dennis is.)',
+        'You shout “DENNIS!” into the cave. Even the echo refuses to say it back.',
+      ]), 'text-amber-300 italic');
+      save(); updateStatus(); return;
+    }
+
+    if (state.phase === 'night') {
+      handleNight(verb);
+      save(); updateStatus(); return;
+    }
+
+    const NO_REENTRY = [
+      'A very territorial badger has already changed the locks.',
+      'The boulder rolled right back behind you. Classic comedy timing.',
+      'Too smoky in there. Your sinuses filed an official complaint.',
+      'A family of bats just hung a “NO CAVEMEN” sign across the entrance.',
+      'You catch a whiff of wet skunk drifting out. Hard pass.',
+      'You’re legally classified as an outdoor creature now. Go back inside and the tribe revokes your fire privileges.',
+      'No. You spent all that effort moving a rock. Own your choices.',
+      'The cave looks suspiciously smaller from out here. Probably shrinkage.',
+      'You hear ominous dripping. Definitely cave-ghosts. Not worth it.',
+      'The entrance is blocked by pure narrative momentum.',
+    ];
+
+    // Day commands
+    const restArg = parts.slice(1).join(' ');
+    const goingOut = ['outside', 'out', 'exit', 'leave', 'east', 'e'].includes(verb) || (verb === 'go' && ['outside', 'out', 'east', 'e'].includes(restArg));
+    const goingIn = ['cave', 'inside', 'in', 'enter', 'west', 'w'].includes(verb) || (verb === 'go' && ['cave', 'inside', 'in', 'west', 'w'].includes(restArg));
+    const takingItem = ['take', 'get', 'grab', 'pick'].includes(verb);
+    const prying = ['push', 'move', 'shove', 'pry', 'lever', 'use'].includes(verb);
+
+    if (verb === 'look' || verb === 'l') {
+      state.lookCount++;
+      if (state.location === 'cave') {
+        if (!state.boulderMoved) {
+          print('You are inside a damp prehistoric cave. Dry leaves sit beside a dying campfire' + (state.hasBranch ? '.' : ', where a thick, sturdy BRANCH lies in the ash.') + ' A narrow crack of daylight peeks to the EAST—blocked by a heavy mossy BOULDER.', 'text-slate-200');
+          if (!state.hasBranch) print('[NARRATOR] Good luck squeezing through that rock. Maybe look at what’s lying around first.', 'text-indigo-300 italic');
+          else print('[NARRATOR] You’re holding a sturdy branch. Wonder what happens if you use it on that boulder…', 'text-indigo-300 italic');
+        } else {
+          print('You are inside the cave. The mossy boulder sits shoved aside, leaving the EAST exit wide open to bright daylight.', 'text-slate-200');
+        }
+      } else if (state.tier === 1) {
+        print('Outside the cave, wide grass and towering pines stretch toward a bright sky. Your old cave mouth sits to the WEST. ' + (state.sleptOutside ? 'A faint hum hangs in the air—try “evolve”.' : 'The open air feels strangely sharp. Try “sleep” under the stars.'), 'text-slate-200');
+      } else if (state.tier === 2) {
+        print(pick(SNARK.look2), 'text-slate-200');
+      } else {
+        print(SNARK.look3[0], 'text-slate-200');
+      }
+    } else if (takingItem && state.location === 'cave') {
+      if (restArg.includes('branch') || restArg.includes('stick') || restArg.includes('wood') || restArg.includes('log')) {
+        if (state.hasBranch) print('You’re already carrying the branch. One giant stick is plenty.', 'text-slate-400 italic');
+        else {
+          state.hasBranch = true;
+          print('You pick up the thick, sturdy branch from beside the fire. Solid leverage!', 'text-amber-300');
+        }
+      } else if (restArg.includes('boulder') || restArg.includes('rock')) {
+        print('It weighs roughly four mammoths. You are not putting a boulder in your loincloth.', 'text-slate-400 italic');
+      } else {
+        print('Nothing worth taking called that. Try “take branch”.', 'text-slate-400 italic');
+      }
+    } else if (prying && state.location === 'cave' && !state.boulderMoved) {
+      if (restArg.includes('branch') || restArg.includes('stick') || restArg.includes('boulder') || restArg.includes('rock') || verb === 'push' || verb === 'shove' || verb === 'pry' || verb === 'lever') {
+        if (!state.hasBranch) {
+          print('You throw your shoulder into the boulder. It moves zero millimeters. Your ego takes 1 emotional damage.', 'text-rose-300');
+          print('[NARRATOR] Pure caveman brainpower. Maybe “take branch” by the fire for some leverage?', 'text-indigo-300 italic');
+        } else {
+          state.boulderMoved = true;
+          print('You wedge the branch under the boulder and heave! With a loud rumble, it rolls aside—daylight floods the cave!', 'text-emerald-300 font-bold');
+          print('[NARRATOR] Physics! You basically just invented engineering. Head “outside” (or “east”).', 'text-indigo-300 italic');
+        }
+      } else {
+        print('Use that on what? Try “use branch” or “pry boulder”.', 'text-slate-400 italic');
+      }
+    } else if (goingOut) {
+      if (state.location === 'outside') print('You’re already outside. There’s nowhere more outside than outside.', 'text-slate-400 italic');
+      else if (!state.boulderMoved) {
+        print('A heavy mossy boulder blocks the cave mouth to the EAST. You can’t squeeze past it yet.', 'text-rose-300');
+        print(state.hasBranch ? '[NARRATOR] Try “use branch” or “pry boulder”.' : '[NARRATOR] Maybe try “take branch” from near the campfire first.', 'text-indigo-300 italic');
+      } else {
+        state.location = 'outside';
+        print('You squint and step out of the cave into bright open daylight. A cool breeze hits your face.', 'text-emerald-300');
+        print(state.sleptOutside ? '[NARRATOR] Fresh air. Plenty of flint and roots to “work” here.' : '[NARRATOR] Look at that—actual sky. Try “sleep” out here tonight and see what crawls out of your head.', 'text-indigo-300 italic');
+      }
+    } else if (goingIn) {
+      if (state.location === 'cave') print('You are already inside the cave. Congrats on achieving maximum rock.', 'text-slate-400 italic');
+      else {
+        print(pick(NO_REENTRY), 'text-amber-300 italic');
+      }
+    } else if (verb === 'sleep') {
+      startNight();
+    } else if (verb === 'work') {
+      if (state.location !== 'outside') {
+        print('[NARRATOR] Nothing to work on in a dark hole in the wall. Go “outside” (or “east”) first.', 'text-indigo-300 italic');
+      } else if (state.tier < 2) {
+        print(`[NARRATOR] ${SNARK.earlyWork[0]}`, 'text-indigo-300 italic');
+      } else if (spendHours(4)) {
+        const pay = 20;
+        state.cash += pay;
+        print(`You hauled flint and dug roots for 4 hours. +${pay} flint.`, 'text-emerald-300');
+        print(`[NARRATOR] ${pick(SNARK.work)}`, 'text-indigo-300 italic');
+      }
+    } else if (verb === 'rest' || verb === 'nap' || verb === 'heal') {
+      print('[NARRATOR] Rest? On a clock this tight? Go to “sleep” like a real caveman.', 'text-indigo-300 italic');
+    } else if (verb === 'evolve' || verb === 'upgrade') {
+      if (!state.sleptOutside) {
+        print('[NARRATOR] You haven’t even slept outside the cave yet. Go “outside” and “sleep” under the stars first.', 'text-indigo-300 italic');
+      } else if (state.tier >= 3) {
+        print('Already at E0·T3! Type “sleep” and push deep into the night—something heavy is waiting.', 'text-amber-300');
+      } else {
+        const nt = TIERS[state.tier + 1];
+        if (state.cash < nt.cash || state.shards < nt.shards) {
+          print(`E0·T${state.tier + 1} (${nt.name}) costs ${nt.cash} flint & ◆${nt.shards}. You have ${state.cash} flint & ◆${state.shards}.`, 'text-rose-400');
+        } else {
+          state.cash -= nt.cash; state.shards -= nt.shards;
+          state.tier++;
+          announceTier();
+        }
+      }
+    } else if (['strike', 'attack', 'fight', 'hit'].includes(verb)) {
+      print(`[NARRATOR] ${SNARK.earlyFight[0]}`, 'text-indigo-300 italic');
+    } else {
+      print(`[NARRATOR] ${pick(SNARK.unknown)}`, 'text-indigo-300 italic');
+    }
+
+    save(); updateStatus();
+  }
+
+  function announceTier() {
+    if (state.tier === 2) {
+      print('=== EVOLVED TO E0·T2: DAY LABOR ===', 'text-white font-bold');
+      print('Unlocked: “work” (4h for 20 flint) outside the cave on the 16-hour Daylight Clock.', 'text-amber-300');
+      print('[NARRATOR] Congratulations—you invented foraging for pay. Truly a curse.', 'text-indigo-300 italic');
+      print('Next upgrade: E0·T3 costs 40 flint & ◆3.', 'text-slate-400 italic');
+    } else if (state.tier === 3) {
+      print('=== EVOLVED TO E0·T3: FIRST BLOOD ===', 'text-white font-bold');
+      print('Unlocked: Night Combat! Type “sleep” and see what waits after dark (strike, dodge, flee).', 'text-amber-300');
+      print('[NARRATOR] Finally, violence. Remember: get KO’d and you lose the night’s loot + 8 hours of tomorrow.', 'text-indigo-300 italic');
+    }
+  }
+
+  function bootPrint() {
+    print('ALTER EGO — Era 0: Prehistoric (Text Only)', 'text-white font-bold');
+    print(`[NARRATOR] ${pick(SNARK.boot)}`, 'text-indigo-300 italic');
+    print('You wake up inside a damp cave. Daylight glints to the EAST. Try “look”, “outside”, “sleep”, or “help”.', 'text-slate-400 italic');
+  }
+
+  document.getElementById('cmd-form').onsubmit = (e) => {
+    e.preventDefault();
+    const val = cmdInput.value;
+    cmdInput.value = '';
+    exec(val);
+    cmdInput.focus();
+  };
+  document.getElementById('btn-test').onclick = () => {
+    state.cash += 999; state.shards += 20; state.cred += 10;
+    print('[DEV] +999 flint, +◆20, +★10 added.', 'text-amber-300');
+    save(); updateStatus();
+  };
+  document.getElementById('btn-next-tier').onclick = () => {
+    if (state.tier < 3) { state.tier++; announceTier(); }
+    else { print('[DEV] Already at E0·T3 (final Era 0 tier).', 'text-slate-400 italic'); try { if (true) __rt.emit({ type: 'AE_ERA_COMPLETE', from: 'e0', to: 'e1' }, '*'); } catch {} }
+    save(); updateStatus();
+  };
+  document.getElementById('btn-reset').onclick = () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch {}
+    state = freshState();
+    logEl.innerHTML = '';
+    bootPrint();
+    save(); updateStatus();
+  };
+
+  // Dynamically fit log height when the mobile on-screen keyboard opens/closes
+  function fitLogToViewport() {
+    if (!logEl || !document.getElementById('log')) return;
+    const vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : (window.innerHeight || 520);
+    const ids = ['status', 'cmd-form'];
+    let chrome = 0;
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.offsetHeight) chrome += el.offsetHeight;
+    });
+    const devRow = document.getElementById('btn-reset')?.closest('.flex.items-center.justify-between');
+    if (devRow && devRow.offsetHeight) chrome += devRow.offsetHeight;
+    // Account for outer combined-build header/footer if present
+    ['.ae-topbar', '.ae-meta', '.ae-devbar'].forEach(sel => {
+      const el = document.querySelector(sel);
+      if (el && el.offsetHeight) chrome += el.offsetHeight;
+    });
+    const target = Math.max(96, Math.min(292, Math.floor(vh - chrome - 14)));
+    logEl.style.height = target + 'px';
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  __rt.onWin('resize', fitLogToViewport);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', fitLogToViewport);
+    window.visualViewport.addEventListener('scroll', fitLogToViewport);
+  }
+  cmdInput.addEventListener('focus', () => {
+    __rt.timeout(() => { fitLogToViewport(); try { cmdInput.scrollIntoView({ block: 'nearest' }); } catch {} }, 120);
+    __rt.timeout(fitLogToViewport, 320);
+  });
+  cmdInput.addEventListener('blur', () => {
+    __rt.timeout(fitLogToViewport, 180);
+  });
+
+  if (state.log.length === 0) {
+    bootPrint();
+    save();
+  } else {
+    logEl.innerHTML = state.log.map(l => `<div class="${l.cls}">${l.text}</div>`).join('');
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  updateStatus();
+  fitLogToViewport();
+
+      },
+      e1: function(__rt) {
+
+  'use strict';
+  const SAVE_KEY = 'alter_ego_e1_ui_v5';
+
+  // --- ERA 1: GRAPHICAL UI (E1·T1–T8) ---
+  const E1_TIERS = [
+    null,
+    {
+      tier: 1, name: 'Buttons Arrive',
+      cash: 0, shards: 0, cred: 0,
+      unlock: 'Tappable buttons, EVOLVE progress bar, Work Tier 1 & simple Night combat.',
+      quip: 'Look at that—clickable buttons! No more typing like a caveman.',
+    },
+    {
+      tier: 2, name: 'Visual Meters',
+      cash: 30, shards: 2, cred: 0,
+      unlock: 'Live HP bar, Daylight Clock bar (06:00 → 22:00) & Enemy HP bar!',
+      quip: 'Progress bars! Humans will grind forever if a rectangle fills up.',
+    },
+    {
+      tier: 3, name: 'Tabbed Dashboard',
+      cash: 65, shards: 5, cred: 2,
+      unlock: 'Full tabs (Day, Shop, Evolve, Log) + Work Tier 2 (Haul Timber).',
+      quip: 'Tabs unlocked. Keep evolving—this is how you escape the flat UI void.',
+    },
+    {
+      tier: 4, name: 'Shop',
+      cash: 115, shards: 9, cred: 5,
+      unlock: 'Shop unlocked! Weapons, Armor & usable Consumables (exclusive to Daytime!).',
+      quip: 'Day-only shopping is open. Anything you pack stays with you when you drift off.',
+    },
+    {
+      tier: 5, name: 'Craft & Audio',
+      cash: 180, shards: 14, cred: 9,
+      unlock: 'Work Tier 3 (Carve Spears) + Web Audio UI & Combat SFX + Icons!',
+      quip: 'Beeps and boops online! Also, carving spears pays way better than berries.',
+    },
+    {
+      tier: 6, name: 'Deeper Nights',
+      cash: 265, shards: 20, cred: 14,
+      unlock: '3-Room Night Runs (Push Deeper vs. Wake), Work Tier 4 (Stone Mason) & Supply Crates!',
+      quip: 'The dark just got a third room. More risk, more shards, faster evolution.',
+    },
+    {
+      tier: 7, name: 'Tribal Masterwork',
+      cash: 375, shards: 28, cred: 20,
+      unlock: 'Work Tier 5 (Tribal Scribe, ★ cred!) + top E1 Gear & Night Tonic!',
+      quip: 'One tier left in Era 1. Evolve once more and the blank page opens.',
+    },
+    {
+      tier: 8, name: 'The First Canvas',
+      cash: 520, shards: 38, cred: 28,
+      unlock: 'Something cold presses against the edge of the screen. Go to sleep and find out what.',
+      quip: 'Huh. The borders feel strangely restless tonight…',
+    },
+  ];
+
+  // --- WORK TIERS (Unlocked progressively through E1!) ---
+  const JOBS = [
+    { id: 'berries', name: 'Gather Berries', icon: '🫐', hrs: 4, cash: 20, cred: 0, reqTier: 1 },
+    { id: 'timber',  name: 'Haul Timber',    icon: '🪵', hrs: 4, cash: 36, cred: 1, reqTier: 3 },
+    { id: 'spears',  name: 'Carve Spears',   icon: '🗡️', hrs: 4, cash: 56, cred: 1, reqTier: 5 },
+    { id: 'mason',   name: 'Stone Mason',    icon: '🪨', hrs: 6, cash: 98, cred: 2, reqTier: 6 },
+    { id: 'scribe',  name: 'Tribal Scribe',  icon: '📜', hrs: 6, cash: 145, cred: 4, reqTier: 7 },
+  ];
+
+  // --- DAY-ONLY GEAR & CONSUMABLE ITEMS ---
+  const GEAR = [
+    { id: 'w1', slot: 'weapon', icon: '🪵', name: 'Sharpened Club', cost: 40, atk: 5,  desc: '+5 ATK',  reqTier: 4 },
+    { id: 'w2', slot: 'weapon', icon: '🪨', name: 'Flint Axe',      cost: 110, atk: 12, desc: '+12 ATK', reqTier: 4 },
+    { id: 'w3', slot: 'weapon', icon: '⚔️', name: 'Bronze Blade',   cost: 220, atk: 22, desc: '+22 ATK', reqTier: 7 },
+    { id: 'a1', slot: 'armor',  icon: '🧥', name: 'Woven Hide',     cost: 45, hp: 18,  desc: '+18 HP',  reqTier: 4 },
+    { id: 'a2', slot: 'armor',  icon: '🛡️', name: 'Leather Jerkin', cost: 120, hp: 38, desc: '+38 HP',  reqTier: 4 },
+    { id: 'a3', slot: 'armor',  icon: '🥋', name: 'Hide Mail',      cost: 235, hp: 65, desc: '+65 HP',  reqTier: 7 },
+  ];
+
+  const CONSUMABLES = [
+    { id: 'herb',  icon: '🌿', name: 'Herbal Wrap',  cost: 18, heal: 18, desc: 'Heal 18 HP at night', reqTier: 4 },
+    { id: 'tonic', icon: '🧪', name: 'Night Tonic',  cost: 42, heal: 42, desc: 'Heal 42 HP at night', reqTier: 7 },
+  ];
+
+  const ENEMIES = [
+    { name: 'Bone Gnawer', hp: 20, atk: 5 },
+    { name: 'Static Shade', hp: 24, atk: 6 },
+    { name: 'Cave Stalker', hp: 28, atk: 7 },
+    { name: 'Hollow Hound', hp: 34, atk: 8 },
+  ];
+
+  const WAKE_KO = [
+    '“Man, my head really hurts. Probably should drink more water.”',
+    '“Why does my knee hurt?”',
+    '“Where’d this bruise come from? Must’ve kicked the wall in my sleep.”',
+    '“Ugh… terrible sleeping posture.”',
+  ];
+  const QUIPS = {
+    work: ['Honest labor. Spend it on better gear—or save up to EVOLVE.', 'Coins earned! Evolving unlocks way better pay.'],
+    buy: ['Shiny gear packed. Handy if tonight gets weird.', 'Day-only prep paid off.'],
+    sleep: ['Eyelids heavy. You drift down into the dark…'],
+    win: ['Night loot kept! Now check your EVOLVE bar.', 'Still alive? Impressive. Spend those shards to EVOLVE.'],
+    ko: ['Collapsed in the dark. Loot gone + 8h burned recovering.'],
+    flee: ['Bold sprint out of the dark. Half the loot, zero dignity.'],
+    noHrs: ['It’s 22:00. Out of daylight—go to SLEEP.'],
+  };
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+  // --- Audio (unlocks at E1·T5!) ---
+  let audioCtx = null, muted = false;
+  function ensureAudio() {
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function beep(f, d, type = 'triangle', vol = 0.05, slide = null) {
+    if (muted || !audioCtx || state.tier < 5) return;
+    const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, now);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + d);
+    g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + d);
+    o.connect(g).connect(audioCtx.destination); o.start(now); o.stop(now + d);
+  }
+  const sfx = {
+    click: () => beep(440, 0.05, 'triangle', 0.04),
+    hit: () => beep(160, 0.09, 'sawtooth', 0.06, 80),
+    dodge: () => beep(520, 0.1, 'sine', 0.05, 760),
+    buy: () => { beep(640, 0.08); __rt.timeout(() => beep(880, 0.12), 55); },
+    evolve: () => [440, 554, 659, 880].forEach((f, i) => __rt.timeout(() => beep(f, 0.18), i * 65)),
+  };
+
+  // --- State ---
+  function freshState() {
+    return {
+      day: 1,
+      tier: 1, // 1..8
+      e1Cleared: false,
+      cash: 20,
+      shards: 0,
+      cred: 0,
+      hp: 45,
+      hoursLeft: 16,
+      injured: false,
+      phase: 'day', // 'day' | 'night'
+      tab: 'day',   // 'day' | 'items' | 'evolve' | 'log'
+      owned: [],
+      equipped: { weapon: null, armor: null },
+      bag: { herb: 1, tonic: 0 },
+      narrator: E1_TIERS[1].quip,
+      log: ['[E1·T1] Buttons unlocked! Work, gear up, Sleep, and keep EVOLVING.'],
+      run: null,
+    };
+  }
+  let state = (() => {
+    try {
+      const r = localStorage.getItem(SAVE_KEY);
+      if (r) {
+        const d = Object.assign(freshState(), JSON.parse(r), { phase: 'day', run: null });
+        d.tier = Math.min(8, Math.max(1, d.tier));
+        return d;
+      }
+    } catch {}
+    return freshState();
+  })();
+  const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {} };
+
+  // Currency changes era-to-era (all of Era 1 uses Shells!)
+  function curSym() { return '🐚'; }
+  function curName() { return 'Shells'; }
+  function fmtCur(n) { return `${n}${curSym()}`; }
+  function findGear(id) { return GEAR.find(g => g.id === id) || null; }
+  function maxHP() { const a = findGear(state.equipped.armor); return 45 + (a?.hp || 0); }
+  function atkDmg() { const w = findGear(state.equipped.weapon); return 10 + (w?.atk || 0); }
+  function maxHours() { return state.injured ? 8 : 16; }
+  function clockStr() {
+    const startH = state.injured ? 14 : 6;
+    return `${String(startH + Math.max(0, maxHours() - state.hoursLeft)).padStart(2, '0')}:00`;
+  }
+  function say(txt, pushLog = true) {
+    state.narrator = txt;
+    if (pushLog) {
+      state.log.unshift(`[D${state.day}] ${txt}`);
+      if (state.log.length > 40) state.log.pop();
+    }
+  }
+  function spendHours(h) {
+    if (state.hoursLeft < h) {
+      say(state.hoursLeft <= 0 ? pick(QUIPS.noHrs) : `Only ${state.hoursLeft}h left (needs ${h}h). Tap SLEEP.`);
+      return false;
+    }
+    state.hoursLeft -= h;
+    if (state.hoursLeft === 0) say('22:00 — out of daylight! Time to SLEEP.');
+    return true;
+  }
+
+  // --- DOM Refs ---
+  const shellEl = document.getElementById('shell');
+  const bodyEl = document.getElementById('body');
+  const liveLogEl = document.getElementById('live-log');
+  const tabsEl = document.getElementById('tabs');
+  const muteBtn = document.getElementById('btn-mute');
+
+  function updateChrome() {
+    shellEl.classList.toggle('t1', state.tier === 1);
+    shellEl.classList.toggle('dream', state.phase === 'night');
+    document.getElementById('hud-tier').textContent = `E1·T${state.tier}`;
+    document.getElementById('hud-phase').textContent = state.phase === 'night' ? 'NIGHT' : `D${state.day} · ${clockStr()}`;
+    document.getElementById('hud-cash').textContent = fmtCur(state.cash);
+    document.getElementById('hud-shards').textContent = `◆${state.shards}`;
+    document.getElementById('hud-cred').textContent = `★${state.cred}`;
+    muteBtn.classList.toggle('hidden', state.tier < 5);
+
+    // Visual meters unlock at E1·T2!
+    const meters = document.getElementById('meters');
+    meters.classList.toggle('hidden', state.tier < 2);
+    const curHp = state.phase === 'night' && state.run ? state.run.hp : state.hp;
+    document.getElementById('bar-hp').style.width = `${Math.max(0, Math.min(100, (curHp / maxHP()) * 100))}%`;
+    document.getElementById('txt-hp').textContent = `${curHp}/${maxHP()}`;
+    document.getElementById('lbl-clock').textContent = clockStr();
+    document.getElementById('bar-clock').style.width = `${Math.max(0, Math.min(100, (state.hoursLeft / 16) * 100))}%`;
+    document.getElementById('txt-hrs').textContent = state.injured ? `${state.hoursLeft}h INJ` : `${state.hoursLeft}h`;
+
+    // Mini EVOLVE progress strip unlocks at E1·T3 (keeps E1·T1 ultra simple!)
+    const strip = document.getElementById('evolve-strip');
+    const nt = E1_TIERS[state.tier + 1];
+    strip.classList.toggle('hidden', state.phase === 'night' || state.tier < 3);
+    if (nt) {
+      const pCash = Math.min(1, state.cash / Math.max(1, nt.cash));
+      const pSh = Math.min(1, state.shards / Math.max(1, nt.shards));
+      const pCr = nt.cred ? Math.min(1, state.cred / nt.cred) : 1;
+      const pct = Math.round(((pCash + pSh + pCr) / 3) * 100);
+      const can = state.cash >= nt.cash && state.shards >= nt.shards && state.cred >= nt.cred;
+      document.getElementById('ev-label').textContent = `NEXT E1·T${nt.tier} (${pct}%)`;
+      document.getElementById('ev-bar').style.width = `${pct}%`;
+      const eq = document.getElementById('ev-quick');
+      eq.textContent = can ? `EVOLVE!` : `${fmtCur(nt.cash)} ◆${nt.shards}`;
+      eq.className = `btn px-2 py-0.5 rounded font-bold mono whitespace-nowrap ${can ? 'bg-indigo-500 text-white animate-pulse' : 'bg-white/10 text-indigo-200 border border-indigo-400/30'}`;
+    } else {
+      document.getElementById('ev-label').textContent = state.e1Cleared ? 'E1 COMPLETE → E2 PAPER' : 'E1·T8: SOMETHING WAITS…';
+      document.getElementById('ev-bar').style.width = '100%';
+      const eq = document.getElementById('ev-quick');
+      eq.textContent = state.e1Cleared ? 'DONE' : 'SLEEP';
+      eq.className = 'btn px-2 py-0.5 rounded font-bold mono whitespace-nowrap bg-amber-500 text-slate-950';
+    }
+
+    // Always-visible scrolling commentary log (oldest → newest, auto-scrolled to latest)
+    const recent = state.log.slice(0, 18).reverse();
+    const isT1 = state.tier === 1;
+    liveLogEl.innerHTML = recent.map((line, i) => {
+      const latest = i === recent.length - 1;
+      const cls = isT1
+        ? (latest ? 'text-slate-100' : 'text-slate-400')
+        : (latest ? 'text-indigo-200' : 'text-slate-400');
+      return `<div class="${cls}">${line}</div>`;
+    }).join('');
+    liveLogEl.scrollTop = liveLogEl.scrollHeight;
+  }
+
+  function renderTabs() {
+    if (state.phase === 'night') {
+      tabsEl.className = 'hidden';
+      return;
+    }
+    tabsEl.classList.remove('hidden');
+    if (state.tier === 1) {
+      // Barebones square monochrome tabs at E1·T1 (only Day, Evolve, Sleep available!)
+      tabsEl.className = 'grid grid-cols-3 gap-1 px-2 py-1.5 border-t border-white/20 bg-black text-xs mono';
+      tabsEl.innerHTML = `
+        <button data-tab="day" class="btn py-1.5 border ${state.tab === 'day' ? 'border-white bg-white/15 text-white font-bold' : 'border-white/25 text-slate-400'}">[Day]</button>
+        <button data-tab="evolve" class="btn py-1.5 border ${state.tab === 'evolve' ? 'border-white bg-white/15 text-white font-bold' : 'border-white/25 text-slate-400'}">[Evolve]</button>
+        <button id="tab-sleep" class="btn py-1.5 border border-white/30 bg-white/5 text-slate-200">[Sleep]</button>`;
+    } else if (state.tier < 4) {
+      // E1·T2–T3: Adds Log tab (Shop unlocks at E1·T4)
+      tabsEl.className = 'grid grid-cols-4 gap-1 px-2 py-1.5 border-t border-white/10 bg-white/[0.03] text-xs';
+      const mk = (id, label) => `<button data-tab="${id}" class="btn py-1.5 rounded-lg font-semibold border ${state.tab === id ? 'border-amber-400 bg-amber-500/20 text-amber-200 font-bold' : 'border-white/15 bg-white/5 text-slate-300'}">${label}</button>`;
+      tabsEl.innerHTML = `${mk('day', 'Day')}${mk('evolve', 'Evolve')}${mk('log', 'Log')}<button id="tab-sleep" class="btn py-1.5 rounded-lg font-bold bg-rose-500 text-white">Sleep</button>`;
+    } else {
+      // E1·T4+: Full 5 tabs including Shop!
+      tabsEl.className = 'grid grid-cols-5 gap-1 px-2 py-1.5 border-t border-white/10 bg-white/[0.03] text-xs';
+      const mk = (id, label) => `<button data-tab="${id}" class="btn py-1.5 rounded-lg font-semibold border ${state.tab === id ? 'border-amber-400 bg-amber-500/20 text-amber-200 font-bold' : 'border-white/15 bg-white/5 text-slate-300'}">${label}</button>`;
+      tabsEl.innerHTML = `${mk('day', 'Day')}${mk('items', 'Shop')}${mk('evolve', 'Evolve')}${mk('log', 'Log')}<button id="tab-sleep" class="btn py-1.5 rounded-lg font-bold bg-rose-500 text-white">Sleep</button>`;
+    }
+    tabsEl.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => {
+      ensureAudio(); sfx.click(); state.tab = b.dataset.tab; render();
+    });
+    document.getElementById('tab-sleep').onclick = () => { ensureAudio(); sfx.click(); startNight(); };
+  }
+
+  function render() {
+    updateChrome();
+    renderTabs();
+    if (state.phase === 'night') { renderNight(); return; }
+
+    // Ultra-simple barebones E1·T1 screen with functional [Day] and [Evolve] tabs
+    if (state.tier === 1) {
+      const nt = E1_TIERS[2];
+      const can = state.cash >= nt.cash && state.shards >= nt.shards;
+      if (state.tab === 'evolve') {
+        bodyEl.innerHTML = `
+          <div class="text-xs text-slate-400 pb-2">EVOLVE · E1·T1 → E1·T2 (${curName()})</div>
+          <div class="p-2 border border-white/25 space-y-1.5">
+            <div>Next: ${nt.name}</div>
+            <div class="text-slate-400">${nt.unlock}</div>
+            <div>Cost: ${fmtCur(nt.cash)}, ◆${nt.shards}</div>
+            <button id="t1-ev" class="btn w-full py-2 border ${can ? 'border-white bg-white/20 text-white font-bold' : 'border-white/25 text-slate-400'}">[ EVOLVE → E1·T2 ]</button>
+          </div>`;
+        document.getElementById('t1-ev').onclick = () => doEvolve();
+      } else {
+        bodyEl.innerHTML = `
+          <div class="text-xs text-slate-400 pb-2">DAY ${state.day} · ${clockStr()} · ${state.hoursLeft}h left${state.injured ? ' [INJURED]' : ''} · HP ${state.hp}/${maxHP()}</div>
+          <button id="t1-work" class="btn w-full py-3 border border-white/30 bg-white/5 text-left px-3">[ WORK ] Gather Berries (4h → +${fmtCur(20)})</button>`;
+        document.getElementById('t1-work').onclick = () => {
+          if (!spendHours(4)) { render(); return; }
+          state.cash += 20; say(`${pick(QUIPS.work)} (+${fmtCur(20)})`); save(); render();
+        };
+      }
+      return;
+    }
+
+    if (state.tab === 'day') {
+      const availJobs = JOBS.filter(j => state.tier >= j.reqTier);
+      const nextJob = JOBS.find(j => state.tier < j.reqTier);
+      let h = `<div class="flex items-center justify-between text-slate-400 mono"><span>WORK TIERS (${availJobs.length}/${JOBS.length})</span><span>${state.injured ? 'INJURED · woke 14:00' : '16h Daylight'}</span></div>`;
+      h += `<div class="space-y-1.5">`;
+      availJobs.forEach(j => {
+        h += `<button data-job="${j.id}" class="btn w-full flex items-center justify-between px-2.5 py-2 rounded-lg border border-white/15 bg-white/[0.05]">
+          <div class="text-left font-semibold">${state.tier >= 5 ? j.icon + ' ' : ''}${j.name} <span class="text-slate-400 font-normal">(${j.hrs}h)</span></div>
+          <div class="mono text-emerald-300">+${fmtCur(j.cash)}${j.cred ? ` +★${j.cred}` : ''}</div>
+        </button>`;
+      });
+      if (nextJob) {
+        h += `<div class="px-2.5 py-1.5 rounded-lg border border-dashed border-white/15 text-slate-400 flex justify-between mono">
+          <span>🔒 ${nextJob.name}</span><span>Unlocks at E1·T${nextJob.reqTier}</span>
+        </div>`;
+      }
+      h += `</div>`;
+      bodyEl.innerHTML = h;
+      bodyEl.querySelectorAll('[data-job]').forEach(b => b.onclick = () => {
+        ensureAudio();
+        const j = JOBS.find(x => x.id === b.dataset.job);
+        if (!spendHours(j.hrs)) { render(); return; }
+        state.cash += j.cash; state.cred += j.cred;
+        sfx.buy(); say(`${pick(QUIPS.work)} (+${fmtCur(j.cash)}${j.cred ? `, +★${j.cred}` : ''})`);
+        save(); render();
+      });
+    } else if (state.tab === 'items') {
+      if (state.tier < 4) {
+        bodyEl.innerHTML = `<div class="p-3 rounded-lg border border-dashed border-white/20 text-center space-y-1 text-slate-300">
+          <div class="font-bold text-amber-300">Shop Locked</div>
+          <div>Evolve to <b>E1·T4</b> to unlock the Shop (Weapons, Armor & Consumables)!</div>
+        </div>`;
+        return;
+      }
+      let h = `<div class="mono text-slate-400">GEAR (Day-Only · Equip before Sleep)</div><div class="space-y-1">`;
+      GEAR.filter(g => state.tier >= g.reqTier).forEach(g => {
+        const own = state.owned.includes(g.id), eq = state.equipped[g.slot] === g.id;
+        h += `<button data-gear="${g.id}" class="btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border ${eq ? 'border-emerald-400/60 bg-emerald-500/15' : 'border-white/15 bg-white/[0.05]'}">
+          <div class="text-left"><b>${state.tier >= 5 ? g.icon + ' ' : ''}${g.name}</b> <span class="text-slate-400">${g.desc}</span></div>
+          <span class="mono ${eq ? 'text-emerald-300 font-bold' : (own ? 'text-sky-300' : 'text-amber-300')}">${eq ? 'ON' : (own ? 'EQUIP' : `${fmtCur(g.cost)}`)}</span>
+        </button>`;
+      });
+      h += `</div><div class="mono text-slate-400 pt-1">CONSUMABLES (Used at Night)</div><div class="space-y-1">`;
+      CONSUMABLES.filter(c => state.tier >= c.reqTier).forEach(c => {
+        const qty = state.bag[c.id] || 0;
+        h += `<button data-con="${c.id}" class="btn w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-white/15 bg-white/[0.05]">
+          <div class="text-left"><b>${state.tier >= 5 ? c.icon + ' ' : ''}${c.name}</b> <span class="text-slate-400">(x${qty}) ${c.desc}</span></div>
+          <span class="mono text-amber-300">${fmtCur(c.cost)}</span>
+        </button>`;
+      });
+      h += `</div>`;
+      bodyEl.innerHTML = h;
+      bodyEl.querySelectorAll('[data-gear]').forEach(b => b.onclick = () => {
+        ensureAudio(); const g = findGear(b.dataset.gear);
+        if (state.owned.includes(g.id)) { state.equipped[g.slot] = g.id; sfx.click(); say(`Equipped ${g.name}.`); }
+        else if (state.cash < g.cost) say(`Need ${fmtCur(g.cost)} for ${g.name}.`);
+        else { state.cash -= g.cost; state.owned.push(g.id); state.equipped[g.slot] = g.id; if (g.hp) state.hp = maxHP(); sfx.buy(); say(`${pick(QUIPS.buy)} (${g.name})`); }
+        save(); render();
+      });
+      bodyEl.querySelectorAll('[data-con]').forEach(b => b.onclick = () => {
+        ensureAudio(); const c = CONSUMABLES.find(x => x.id === b.dataset.con);
+        if (state.cash < c.cost) say(`Need ${fmtCur(c.cost)} for ${c.name}.`);
+        else { state.cash -= c.cost; state.bag[c.id] = (state.bag[c.id] || 0) + 1; sfx.buy(); say(`Packed 1 ${c.name} for tonight.`); }
+        save(); render();
+      });
+    } else if (state.tab === 'evolve') {
+      const nt = E1_TIERS[state.tier + 1];
+      let h = `<div class="p-2 rounded-lg border border-white/15 bg-white/[0.04]">
+        <div class="font-bold text-amber-300">Current: E1·T${state.tier} · ${E1_TIERS[state.tier].name}</div>
+        <div class="text-slate-300 mt-0.5">${E1_TIERS[state.tier].unlock}</div>
+      </div>`;
+      if (nt) {
+        const can = state.cash >= nt.cash && state.shards >= nt.shards && state.cred >= nt.cred;
+        h += `<div class="p-2.5 rounded-lg border ${can ? 'border-indigo-400 bg-indigo-500/20' : 'border-indigo-400/40 bg-indigo-500/10'} space-y-1.5">
+          <div class="flex justify-between font-bold text-indigo-200"><span>Next: E1·T${nt.tier} · ${nt.name}</span><span class="mono">EVOLVE</span></div>
+          <div>${nt.unlock}</div>
+          <div class="mono text-amber-300">Cost: ${fmtCur(nt.cash)} · ◆${nt.shards}${nt.cred ? ` · req ★${nt.cred}` : ''}</div>
+          <button id="btn-do-ev" class="btn w-full py-2 rounded-lg font-bold ${can ? 'bg-indigo-500 text-white' : 'bg-white/10 text-slate-300'}">${can ? `EVOLVE TO E1·T${nt.tier} →` : 'Keep working & pushing!'}</button>
+        </div>`;
+      } else {
+        h += `<div class="p-2.5 rounded-lg border border-amber-400/50 bg-amber-500/10 text-center space-y-1">
+          <div class="font-bold text-amber-300">${state.e1Cleared ? '★ ERA 1 COMPLETE! ★' : 'E1·T8 READY'}</div>
+          <div>${state.e1Cleared ? 'Paper Engine Core unlocked — ready for Era 2: Paper!' : 'The night feels heavier than usual. Go to SLEEP and see what lies at the end of it.'}</div>
+        </div>`;
+      }
+      bodyEl.innerHTML = h;
+      const ev = document.getElementById('btn-do-ev');
+      if (ev) ev.onclick = () => { ensureAudio(); doEvolve(); };
+    } else if (state.tab === 'log') {
+      bodyEl.innerHTML = state.log.map(l => `<div class="px-2 py-1 rounded bg-white/[0.04] border border-white/10 mono">${l}</div>`).join('');
+    }
+  }
+
+  function doEvolve() {
+    const nt = E1_TIERS[state.tier + 1];
+    if (!nt) { state.tab = 'evolve'; render(); return; }
+    if (state.cash < nt.cash || state.shards < nt.shards || state.cred < nt.cred) {
+      say(`Need ${fmtCur(nt.cash)}, ◆${nt.shards}${nt.cred ? `, ★${nt.cred}` : ''} to evolve to E1·T${nt.tier}.`);
+      state.tab = 'evolve'; render(); return;
+    }
+    state.cash -= nt.cash; state.shards -= nt.shards;
+    state.tier++;
+    sfx.evolve(); say(nt.quip);
+    save(); render();
+  }
+
+  // --- SIMPLE NIGHT COMBAT (STRIKE, Anti-spam DODGE w/ cooldown, Item, FLEE) ---
+  function startNight() {
+    state.phase = 'night';
+    const startHp = state.injured ? Math.max(14, Math.floor(maxHP() * 0.65)) : maxHP();
+    state.run = {
+      hp: startHp, maxHp: maxHP(),
+      room: 1, maxRooms: state.tier >= 6 ? 3 : 2,
+      cash: 0, shards: 0, cred: 0,
+      dodgeCd: 0, cleared: false, enemy: null, boss: false,
+      msg: 'Your eyelids fall shut. The flat UI goes dark around you…',
+    };
+    say(pick(QUIPS.sleep), true);
+    spawnEnemy();
+    render();
+  }
+
+  function spawnEnemy() {
+    const r = state.run;
+    r.cleared = false; r.dodgeCd = 0;
+    const isLast = r.room === r.maxRooms;
+    const isBorder = isLast && state.tier >= 8 && !state.e1Cleared;
+    r.boss = isBorder;
+    if (isBorder) {
+      r.enemy = { name: 'THE BORDER WARDEN', hp: 140, maxHp: 140, atk: 16, tele: false };
+      r.msg = 'A living wireframe rectangle blocks the doorway ahead!';
+    } else {
+      const b = pick(ENEMIES);
+      const scale = 1 + (state.tier - 1) * 0.22;
+      const hp = Math.round(b.hp * (isLast ? 1.35 : 1) * scale);
+      const atk = Math.round(b.atk * (isLast ? 1.2 : 1) * (1 + (state.tier - 1) * 0.1));
+      r.enemy = { name: isLast ? `Lucid ${b.name}` : b.name, hp, maxHp: hp, atk, tele: false };
+      r.msg = `Night Room ${r.room}/${r.maxRooms}: ${r.enemy.name} flickers into focus.`;
+    }
+    if (state.tier >= 6 && !isBorder && Math.random() < 0.45) {
+      const bonus = 14 + state.tier * 4;
+      r.cash += bonus;
+      r.msg += ` (Smashed crate: +${fmtCur(bonus)})`;
+    }
+    rollTele();
+  }
+  function rollTele() {
+    if (!state.run?.enemy) return;
+    state.run.enemy.tele = Math.random() < 0.38;
+  }
+
+  function renderNight() {
+    const r = state.run, e = r.enemy;
+
+    // Barebones monochrome square-button combat UI for E1·T1 (consistent with Day!)
+    if (state.tier === 1) {
+      let h = `<div class="flex items-center justify-between text-slate-400 pb-1">
+        <span>NIGHT ${r.room}/${r.maxRooms} · HP ${r.hp}/${r.maxHp}</span>
+        <span>+${fmtCur(r.cash)} ◆${r.shards}</span>
+      </div>`;
+      if (r.cleared) {
+        h += `<div class="p-2 border border-white/25 space-y-2">
+          <div>${r.msg}</div>
+          <div class="grid ${r.room < r.maxRooms ? 'grid-cols-2' : 'grid-cols-1'} gap-1.5">
+            ${r.room < r.maxRooms ? `<button id="n-deep" class="btn py-2 border border-white/30 bg-white/5">[ DEEPER ]</button>` : ''}
+            <button id="n-wake" class="btn py-2 border border-white bg-white/15 text-white font-bold">[ WAKE &amp; BANK ]</button>
+          </div>
+        </div>`;
+        bodyEl.innerHTML = h;
+        const dp = document.getElementById('n-deep');
+        if (dp) dp.onclick = () => { sfx.click(); r.room++; spawnEnemy(); render(); };
+        document.getElementById('n-wake').onclick = () => endNight(true);
+        return;
+      }
+      h += `<div class="p-2 border ${e.tele ? 'border-white' : 'border-white/25'} space-y-1">
+        <div class="flex justify-between"><span>${e.name}${e.tele ? ' [!]' : ''}</span><span>${e.hp}/${e.maxHp}</span></div>
+        <div class="text-slate-400 italic">${r.msg}</div>
+      </div>`;
+      h += `<div class="grid grid-cols-3 gap-1.5">
+        <button id="n-atk" class="btn py-2.5 border border-white/30 bg-white/5">[ STRIKE ]</button>
+        <button id="n-dge" class="btn py-2.5 border ${r.dodgeCd > 0 ? 'border-white/15 text-slate-500' : 'border-white/30 bg-white/5'}">${r.dodgeCd > 0 ? '[ CD:1 ]' : '[ DODGE ]'}</button>
+        <button id="n-flee" class="btn py-2.5 border border-white/20 text-slate-400">[ FLEE ]</button>
+      </div>`;
+      const ownedCons = CONSUMABLES.filter(c => (state.bag[c.id] || 0) > 0);
+      if (ownedCons.length > 0) {
+        h += `<div class="flex gap-1.5">` + ownedCons.map(c =>
+          `<button data-use="${c.id}" class="btn flex-1 py-1.5 border border-white/25 text-slate-300">[ USE ${c.name} x${state.bag[c.id]} ]</button>`
+        ).join('') + `</div>`;
+      }
+      bodyEl.innerHTML = h;
+      document.getElementById('n-atk').onclick = () => nightTurn('strike');
+      document.getElementById('n-dge').onclick = () => nightTurn('dodge');
+      document.getElementById('n-flee').onclick = () => {
+        r.cash = Math.floor(r.cash * 0.5); r.shards = Math.floor(r.shards * 0.5);
+        say(pick(QUIPS.flee)); endNight(true);
+      };
+      bodyEl.querySelectorAll('[data-use]').forEach(b => b.onclick = () => {
+        ensureAudio(); const c = CONSUMABLES.find(x => x.id === b.dataset.use);
+        if ((state.bag[c.id] || 0) <= 0) return;
+        state.bag[c.id]--;
+        r.hp = Math.min(r.maxHp, r.hp + c.heal);
+        r.msg = `Used ${c.name}! Restored +${c.heal} HP.`;
+        sfx.buy(); render();
+      });
+      return;
+    }
+
+    let h = `<div class="flex items-center justify-between mono text-slate-300">
+      <span>NIGHT ${r.room}/${r.maxRooms}</span>
+      <span class="text-amber-300">+${fmtCur(r.cash)} ◆${r.shards} ★${r.cred}</span>
+    </div>`;
+
+    if (r.cleared) {
+      h += `<div class="p-3 rounded-lg border border-emerald-400/40 bg-emerald-500/10 text-center space-y-1.5">
+        <div class="font-bold text-emerald-300">${r.msg}</div>
+        <div class="flex gap-1.5 pt-1">
+          ${r.room < r.maxRooms ? `<button id="n-deep" class="btn flex-1 py-2.5 rounded-lg font-bold bg-amber-400 text-slate-950">Push Deeper →</button>` : ''}
+          <button id="n-wake" class="btn flex-1 py-2.5 rounded-lg font-bold bg-emerald-400 text-slate-950">Wake & Bank Loot</button>
+        </div>
+      </div>`;
+      bodyEl.innerHTML = h;
+      const dp = document.getElementById('n-deep');
+      if (dp) dp.onclick = () => { sfx.click(); r.room++; spawnEnemy(); render(); };
+      document.getElementById('n-wake').onclick = () => endNight(true);
+      return;
+    }
+
+    h += `<div class="p-2.5 rounded-lg border ${e.tele ? 'border-rose-400 bg-rose-500/15' : 'border-white/15 bg-white/[0.05]'} space-y-1.5">
+      <div class="flex items-center justify-between font-bold">
+        <span>${e.name} ${e.tele ? '<span class="text-rose-300">[! HEAVY]</span>' : ''}</span>
+        <span class="mono">${e.hp}/${e.maxHp}</span>
+      </div>
+      ${state.tier >= 2 ? `<div class="w-full h-2 rounded-full bg-white/10 overflow-hidden"><div class="h-full bg-rose-500 transition-all duration-150" style="width:${Math.max(0, (e.hp / e.maxHp) * 100)}%"></div></div>` : ''}
+      <div class="text-slate-200 italic">${r.msg}</div>
+    </div>`;
+
+    h += `<div class="grid grid-cols-3 gap-1.5">
+      <button id="n-atk" class="btn py-2.5 rounded-lg font-bold bg-rose-500 text-white">STRIKE<br><span class="font-normal opacity-80">~${atkDmg()}</span></button>
+      <button id="n-dge" class="btn py-2.5 rounded-lg font-bold ${r.dodgeCd > 0 ? 'bg-slate-700 text-slate-400 border border-white/10' : 'bg-sky-400 text-slate-950'}">${r.dodgeCd > 0 ? 'RECOVER' : 'DODGE'}<br><span class="font-normal opacity-80">${r.dodgeCd > 0 ? '1t cd!' : (e.tele ? 'COUNTER!' : 'Evade')}</span></button>
+      <button id="n-flee" class="btn py-2.5 rounded-lg font-bold border border-white/20 bg-white/5 text-slate-200">FLEE<br><span class="font-normal opacity-70">½ loot</span></button>
+    </div>`;
+
+    // Quick consumable row if player packed any during the Day!
+    const ownedCons = CONSUMABLES.filter(c => (state.bag[c.id] || 0) > 0);
+    if (ownedCons.length > 0) {
+      h += `<div class="flex gap-1.5">`;
+      ownedCons.forEach(c => {
+        h += `<button data-use="${c.id}" class="btn flex-1 py-1.5 rounded-lg border border-emerald-400/40 bg-emerald-500/10 text-emerald-200 font-semibold">${state.tier >= 5 ? c.icon + ' ' : ''}Use ${c.name} (x${state.bag[c.id]})</button>`;
+      });
+      h += `</div>`;
+    }
+
+    bodyEl.innerHTML = h;
+    document.getElementById('n-atk').onclick = () => nightTurn('strike');
+    document.getElementById('n-dge').onclick = () => nightTurn('dodge');
+    document.getElementById('n-flee').onclick = () => {
+      r.cash = Math.floor(r.cash * 0.5); r.shards = Math.floor(r.shards * 0.5);
+      say(pick(QUIPS.flee)); endNight(true);
+    };
+    bodyEl.querySelectorAll('[data-use]').forEach(b => b.onclick = () => {
+      ensureAudio(); const c = CONSUMABLES.find(x => x.id === b.dataset.use);
+      if ((state.bag[c.id] || 0) <= 0) return;
+      state.bag[c.id]--;
+      r.hp = Math.min(r.maxHp, r.hp + c.heal);
+      r.msg = `Used ${c.name}! Restored +${c.heal} HP.`;
+      sfx.buy(); render();
+    });
+  }
+
+  function nightTurn(act) {
+    ensureAudio();
+    const r = state.run, e = r.enemy;
+    let takeHit = true;
+
+    if (act === 'strike') {
+      r.dodgeCd = 0;
+      const dmg = atkDmg() + Math.floor(Math.random() * 5) - 1;
+      e.hp -= dmg; sfx.hit();
+      r.msg = `Struck ${e.name} for ${dmg} dmg.`;
+    } else if (act === 'dodge') {
+      if (r.dodgeCd > 0) {
+        r.dodgeCd = 0;
+        r.msg = 'Tried to dodge twice in a row—stumbled wide open!';
+        say('Nice try, twinkle-toes. Throw a strike between dodges.', false);
+      } else {
+        r.dodgeCd = 1; takeHit = false; sfx.dodge();
+        if (e.tele) {
+          const ctr = atkDmg() + 5;
+          e.hp -= ctr;
+          r.msg = `PERFECT DODGE! Countered for ${ctr} dmg!`;
+        } else {
+          r.msg = `Slipped aside cleanly! (Dodge on cooldown next turn.)`;
+        }
+      }
+    }
+
+    if (e.hp <= 0) {
+      const cash = r.boss ? 120 : (22 + state.tier * 14);
+      const shards = r.boss ? 6 : (2 + Math.floor(state.tier * 0.7));
+      const cred = r.boss ? 6 : (1 + (state.tier >= 5 ? 1 : 0));
+      r.cash += cash; r.shards += shards; r.cred += cred;
+      r.cleared = true; sfx.buy();
+      if (r.boss) {
+        state.e1Cleared = true;
+        r.msg = 'THE BORDER WARDEN shatters! Paper Engine Core unlocked → Era 2: Paper!';
+        try { if (true) __rt.emit({ type: 'AE_ERA_COMPLETE', from: 'e1', to: 'e2' }, '*'); } catch {}
+        say('You actually broke out of the UI void. Era 2: Paper awaits!');
+      } else {
+        r.msg = `${e.name} dissolved! +${fmtCur(cash)}, +◆${shards}, +★${cred}`;
+      }
+      render(); return;
+    }
+
+    if (takeHit) {
+      const ed = e.tele ? Math.round(e.atk * 1.4) : e.atk;
+      r.hp = Math.max(0, r.hp - ed);
+      r.msg += ` Took ${ed} dmg!`;
+      if (r.hp <= 0) { endNight(false); return; }
+    }
+    rollTele();
+    render();
+  }
+
+  function endNight(survived) {
+    const r = state.run;
+    if (survived) {
+      state.cash += r.cash; state.shards += r.shards; state.cred += r.cred;
+      state.injured = false;
+      say(`${pick(QUIPS.win)} (+${fmtCur(r.cash)}, +◆${r.shards}, +★${r.cred})`);
+    } else {
+      state.injured = true;
+      say(`KO! Lost night loot. ${pick(WAKE_KO)}`);
+    }
+    state.run = null;
+    state.phase = 'day';
+    state.day++;
+    state.hoursLeft = maxHours();
+    state.hp = state.injured ? Math.floor(maxHP() * 0.7) : maxHP();
+    state.tab = 'day';
+    save(); render();
+  }
+
+  // --- Wire Static Controls ---
+  document.getElementById('ev-quick').onclick = () => {
+    ensureAudio();
+    if (state.tier < 8) doEvolve();
+    else startNight();
+  };
+  muteBtn.onclick = () => { ensureAudio(); muted = !muted; muteBtn.textContent = muted ? '🔇' : '🔊'; };
+
+  // Admin / Test Tools
+  document.getElementById('btn-test').onclick = () => {
+    state.cash += 999; state.shards += 20; state.cred += 10;
+    say('[DEV] +999, +◆20, +★10 added.');
+    save(); render();
+  };
+  document.getElementById('btn-next-tier').onclick = () => {
+    const nt = E1_TIERS[state.tier + 1];
+    if (!nt) { say('[DEV] Already at E1·T8 (top of Era 1).'); try { if (true) __rt.emit({ type: 'AE_ERA_COMPLETE', from: 'e1', to: 'e2' }, '*'); } catch {} render(); return; }
+    state.tier++; sfx.evolve(); say(nt.quip);
+    save(); render();
+  };
+  document.getElementById('btn-reset').onclick = () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch {}
+    state = freshState();
+    render();
+  };
+
+  render();
+
+      },
+      e2: function(__rt) {
+
+  'use strict';
+  const SAVE_KEY = 'alter_ego_e2_paper_v3';
+
+  // --- ERA 2: PAPER (E2·T1–T8) · Currency: copper ---
+  const E2_TIERS = [
+    null,
+    { tier: 1, name: 'First Line',     cost: 0,   shards: 0, cred: 0,  unlock: 'Blank page, single ink line & stick-figure movement.',       quip: 'A whole line! Look at you, walking across actual paper.' },
+    { tier: 2, name: 'Notebook Lines', cost: 40,  shards: 2, cred: 0,  unlock: 'Ruled notebook paper + walkable Day Village (HOME, JOB, EVOLVE).', quip: 'Blue lines, red margin, and actual neighbors.' },
+    { tier: 3, name: 'The Sketchpad',  cost: 85,  shards: 5, cred: 2,  unlock: 'Hand-drawn roofs, clouds & reachable platforms (+ roof stashes!).', quip: 'Whoever drew these rooftops left spare copper up there.' },
+    { tier: 4, name: 'Pencil Notes',   cost: 145, shards: 9, cred: 5,  unlock: 'Hatch shading, HP bars, damage numbers & Day-only SHOP!',    quip: 'Pencil shading! And a real shop—while the sun is up, anyway.' },
+    { tier: 5, name: 'Margin Doodles', cost: 220, shards: 14, cred: 9, unlock: 'Hit flash, footstep dust, hitstop, shake & pencil SFX!',     quip: 'Now every swing feels like slamming a sketchbook shut.' },
+    { tier: 6, name: 'Eraser Roll',    cost: 320, shards: 20, cred: 14, unlock: 'DASH (dodge w/ cooldown & i-frames) + enemy [!] telegraphs!', quip: 'Eraser dust and i-frames. Just don’t spam it.' },
+    { tier: 7, name: 'Bold Ink',       cost: 440, shards: 28, cred: 20, unlock: '3-Hit Melee Combo + thicker ink outlines + Supply Crates!',  quip: 'Bold ink strokes. That third swing really leaves a mark.' },
+    { tier: 8, name: 'Dark Margin',    cost: 600, shards: 38, cred: 28, unlock: 'The ink gets thick and restless near the edge of the page…', quip: 'Something smudged across the back margin. Sleep lightly tonight.' },
+  ];
+
+  const JOBS = [
+    { id: 'sketch', name: 'Carry Parchment', hrs: 4, pay: 28, cred: 0, reqTier: 1 },
+    { id: 'fence',  name: 'Mend Ink Fence',  hrs: 4, pay: 46, cred: 1, reqTier: 3 },
+    { id: 'press',  name: 'Turn Paper Mill', hrs: 6, pay: 84, cred: 2, reqTier: 5 },
+    { id: 'scribe', name: 'Draft Guild Map', hrs: 6, pay: 128, cred: 3, reqTier: 7 },
+  ];
+
+  const GEAR = [
+    { id: 'w1', slot: 'weapon', name: 'Charcoal Stick', cost: 55,  atk: 6,  desc: '+6 ATK',  reqTier: 4 },
+    { id: 'a1', slot: 'armor',  name: 'Origami Vest',   cost: 60,  hp: 20,  desc: '+20 HP',  reqTier: 4 },
+    { id: 'w2', slot: 'weapon', name: 'Quill Spear',    cost: 135, atk: 13, desc: '+13 ATK', reqTier: 5 },
+    { id: 'a2', slot: 'armor',  name: 'Cardstock Mail', cost: 150, hp: 44,  desc: '+44 HP',  reqTier: 6 },
+    { id: 'w3', slot: 'weapon', name: 'Inked Blade',    cost: 260, atk: 24, desc: '+24 ATK', reqTier: 7 },
+  ];
+
+  const ENEMIES = ['Scratchling', 'Doodle Bug', 'Paper Hound', 'Margin Wisp'];
+
+  // In-world NPC commentary lines (first step toward NPC-driven log!)
+  const NPC_CHAT = {
+    job: ['[Farmer] Not bad for someone drawn with six lines.', '[Farmer] Steady hands. Here’s your copper.', '[Millhand] Back already? Sunlight’s burning!'],
+    shop: ['[Smith] Pack it while it’s bright out. Things get blurry after dark.', '[Smith] Sharp ink, sharp edge.'],
+    home: ['[Neighbor] Rough night? You were muttering about triangles again.', '[Neighbor] Door’s right there when you’re ready to call it a day.'],
+    coin: ['[Doodler] Hey, someone left copper on that roof!'],
+    barks: {
+      neighbor: ['[Neighbor] You look tired—did you sleep at all?', '[Neighbor] Nice weather on this page today.'],
+      farmer:   ['[Farmer] Parchment won’t carry itself.', '[Farmer] Heard footsteps past midnight again…'],
+      smith:    ['[Smith] New stock unlocks as the village grows.', '[Smith] Bring copper while the sun’s up!'],
+      scribe:   ['[Scribe] The margins look wider than yesterday.', '[Scribe] Keep pushing forward.'],
+    },
+    wakeKo: [
+      '“Man, my head really hurts. Probably should drink more water.”',
+      '“Why does my knee hurt?”',
+      '“Where’d this bruise come from? Must’ve kicked the wall in my sleep.”',
+      '“Ugh… must’ve rolled off the edge of the bed.”',
+    ],
+  };
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+  // --- Audio (unlocks at E2·T5) ---
+  let audioCtx = null, muted = false;
+  function ensureAudio() {
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function beep(f, d, type = 'triangle', vol = 0.045, slide = null) {
+    if (muted || !audioCtx || state.tier < 5) return;
+    const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, now);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + d);
+    g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + d);
+    o.connect(g).connect(audioCtx.destination); o.start(now); o.stop(now + d);
+  }
+  const sfx = {
+    atk: (c = 1) => beep(260 + c * 65, 0.08, 'triangle', 0.05, 130),
+    hit: () => beep(140, 0.08, 'sawtooth', 0.05, 65),
+    jump: () => beep(310, 0.1, 'sine', 0.04, 520),
+    dash: () => beep(540, 0.09, 'sine', 0.04, 240),
+    coin: () => { beep(620, 0.07); __rt.timeout(() => beep(860, 0.11), 50); },
+    evolve: () => [420, 540, 660, 880].forEach((f, i) => __rt.timeout(() => beep(f, 0.16), i * 60)),
+  };
+
+  // --- Save State ---
+  function freshState() {
+    return {
+      day: 1,
+      tier: 1, // 1..8
+      e2Cleared: false,
+      cu: 25,
+      shards: 0,
+      cred: 0,
+      hp: 50,
+      hoursLeft: 16,
+      injured: false,
+      phase: 'day', // 'day' | 'night'
+      owned: [],
+      equipped: { weapon: null, armor: null },
+      herbs: 1,
+      log: ['[Narrator] A single ink line. Welcome to Era 2: Paper. Walk around, or tap JOB, SLEEP, or EVOLVE.'],
+      run: null,
+    };
+  }
+  let state = (() => {
+    try {
+      const r = localStorage.getItem(SAVE_KEY);
+      if (r) {
+        const d = Object.assign(freshState(), JSON.parse(r), { phase: 'day', run: null });
+        d.tier = Math.min(8, Math.max(1, d.tier));
+        return d;
+      }
+    } catch {}
+    return freshState();
+  })();
+  const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {} };
+
+  function findGear(id) { return GEAR.find(g => g.id === id) || null; }
+  function maxHP() { return 50 + (findGear(state.equipped.armor)?.hp || 0); }
+  function atkDmg() { return 11 + (findGear(state.equipped.weapon)?.atk || 0); }
+  function maxHours() { return state.injured ? 8 : 16; }
+  function clockStr() {
+    const startH = state.injured ? 14 : 6;
+    return `${String(startH + Math.max(0, maxHours() - state.hoursLeft)).padStart(2, '0')}:00`;
+  }
+  function logMsg(txt) {
+    state.log.push(txt);
+    if (state.log.length > 32) state.log.shift();
+    renderLog();
+  }
+  function spendHours(h) {
+    if (state.hoursLeft < h) {
+      logMsg(state.hoursLeft <= 0 ? '[Narrator] 22:00 — out of daylight. Head HOME and sleep.' : `[Narrator] Only ${state.hoursLeft}h left (needs ${h}h). Head HOME.`);
+      return false;
+    }
+    state.hoursLeft -= h;
+    if (state.hoursLeft === 0) logMsg('[Neighbor] Getting dark out! Better head HOME to sleep.');
+    return true;
+  }
+
+  // --- DOM ---
+  const shellEl = document.getElementById('shell');
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const liveLogEl = document.getElementById('live-log');
+  const btnFlee = document.getElementById('c-flee');
+  const btnExtract = document.getElementById('btn-extract');
+  const btnDash = document.getElementById('c-dash');
+  const btnHeal = document.getElementById('c-heal');
+  const btnMute = document.getElementById('btn-mute');
+  const drawer = document.getElementById('drawer');
+  const drTitle = document.getElementById('dr-title');
+  const drBody = document.getElementById('dr-body');
+
+  function renderLog() {
+    liveLogEl.innerHTML = state.log.slice(-14).map((l, i, arr) =>
+      `<div class="${i === arr.length - 1 ? 'font-bold opacity-100' : 'opacity-65'}">${l}</div>`
+    ).join('');
+    liveLogEl.scrollTop = liveLogEl.scrollHeight;
+  }
+
+  function updateHUD() {
+    shellEl.classList.toggle('dream', state.phase === 'night');
+    document.getElementById('hud-tier').textContent = `E2·T${state.tier}`;
+    document.getElementById('hud-phase').textContent = state.phase === 'night'
+      ? `NIGHT W${state.run?.wave || 1}/${state.run?.maxWaves || 2}`
+      : `DAY ${state.day}${state.injured ? ' [INJ]' : ''}`;
+    document.getElementById('hud-clock').textContent = clockStr();
+    document.getElementById('hud-cash').textContent = `${state.cu} copper`;
+    document.getElementById('hud-shards').textContent = `◆${state.shards}`;
+    document.getElementById('hud-cred').textContent = `★${state.cred}`;
+    btnMute.classList.toggle('hidden', state.tier < 5);
+    btnDash.classList.toggle('hidden', state.tier < 6 || state.phase !== 'night');
+    btnFlee.classList.toggle('hidden', state.phase !== 'night' || !state.run || state.run.cleared);
+    btnHeal.classList.toggle('hidden', state.phase !== 'night' || state.herbs <= 0);
+    btnHeal.textContent = `WRAP(${state.herbs})`;
+    document.getElementById('t1-actions').classList.toggle('hidden', !(state.phase === 'day' && state.tier === 1));
+    const atkBtn = document.getElementById('c-atk');
+    if (state.phase === 'day') {
+      atkBtn.textContent = 'USE';
+      atkBtn.classList.toggle('hidden', state.tier === 1);
+    } else {
+      atkBtn.textContent = 'ATK';
+      atkBtn.classList.remove('hidden');
+    }
+
+    const curHp = state.phase === 'night' && state.run ? state.run.hp : state.hp;
+    document.getElementById('cv-left').textContent = `HP ${curHp}/${maxHP()}`;
+    document.getElementById('cv-right').textContent = state.phase === 'night' && state.run
+      ? `+${state.run.cu} copper ◆${state.run.shards}`
+      : `${state.hoursLeft}h`;
+  }
+
+  // --- World Layout (Page 1: 0..1, Page 2: 1..2 for SHOP at E2·T4+) ---
+  const STATIONS = [
+    { id: 'home',   x: 0.18, label: 'HOME',   w: 44, h: 42, reqTier: 2, npc: 'neighbor' },
+    { id: 'job',    x: 0.50, label: 'JOB',    w: 46, h: 48, reqTier: 2, npc: 'farmer' },
+    { id: 'evolve', x: 0.82, label: 'EVOLVE', w: 48, h: 52, reqTier: 2, npc: 'scribe' },
+    { id: 'shop',   x: 1.42, label: 'SHOP',   w: 46, h: 44, reqTier: 4, npc: 'smith' },
+  ];
+
+  // Easily reachable platforms (GRAVITY 2.6, JUMP_V 1.28 -> apex ~0.315!)
+  const GRAVITY = 2.6, JUMP_V = 1.28;
+  let platforms = [], coins = [], crates = [], enemies = [], particles = [], floats = [];
+  let npcBarkCd = {}, npcBubbles = [], npcWasNear = {}, camX = 0;
+  let nearStation = null, drawerOpen = false, hitstop = 0, shake = 0, gTime = 0, lastTs = 0;
+  const ctrl = { left: false, right: false, jumpBuf: 0, atkCd: 0, dashCd: 0, combo: 0, comboT: 0 };
+  let pl = { x: 0.16, y: 0, vx: 0, vy: 0, facing: 1, grounded: true, atkT: 0, dashT: 0, inv: 0, walk: 0, comboVis: 0 };
+
+  function setupDay() {
+    state.phase = 'day';
+    state.run = null;
+    camX = 0;
+    btnExtract.classList.add('hidden');
+    pl = { x: 0.16, y: 0, vx: 0, vy: 0, facing: 1, grounded: true, atkT: 0, dashT: 0, inv: 0, walk: 0, comboVis: 0 };
+    enemies = []; crates = []; particles = []; floats = []; npcBubbles = []; npcWasNear = {};
+    if (state.tier >= 3) {
+      platforms = [
+        { x: 0.24, w: 0.18, y: 0.18 },
+        { x: 0.56, w: 0.20, y: 0.22 },
+      ];
+      coins = [
+        { x: 0.33, y: 0.23, got: false },
+        { x: 0.66, y: 0.27, got: false },
+      ];
+      if (state.tier >= 4) {
+        platforms.push({ x: 1.12, w: 0.20, y: 0.20 });
+        coins.push({ x: 1.22, y: 0.25, got: false });
+      }
+    } else {
+      platforms = []; coins = [];
+    }
+    updateHUD();
+  }
+
+  function startNight() {
+    ensureAudio();
+    drawer.classList.add('hidden'); drawerOpen = false;
+    
+    btnExtract.classList.add('hidden');
+    state.phase = 'night';
+    const startHp = state.injured ? Math.max(15, Math.floor(maxHP() * 0.65)) : maxHP();
+    state.run = { hp: startHp, wave: 1, maxWaves: 2, cu: 0, shards: 0, cred: 0, cleared: false };
+    pl = { x: 0.16, y: 0, vx: 0, vy: 0, facing: 1, grounded: true, atkT: 0, dashT: 0, inv: 0, walk: 0, comboVis: 0 };
+    particles = []; floats = []; npcBubbles = [];
+    platforms = state.tier >= 3
+      ? [{ x: 0.14, w: 0.24, y: 0.18 }, { x: 0.60, w: 0.24, y: 0.18 }, { x: 0.38, w: 0.22, y: 0.26 }]
+      : [];
+    logMsg('[Narrator] Your eyelids drop. The notebook flips to a dark page…');
+    spawnWave();
+    updateHUD();
+  }
+
+  function spawnWave() {
+    enemies = [];
+    const r = state.run;
+    const isFinal = r.wave === r.maxWaves;
+    const isInkBlot = isFinal && state.tier >= 8 && !state.e2Cleared;
+    const scale = 1 + (state.tier - 1) * 0.2;
+
+    if (isInkBlot) {
+      enemies.push({
+        x: 0.72, y: 0, vy: 0, grounded: true, hp: Math.round(130), maxHp: 130, atk: 14,
+        dir: -1, flash: 0, st: 'chase', t: 0.9, blot: true, name: 'THE INK BLOT',
+      });
+      logMsg('[???] Something thick and wet rises out of the margin!');
+    } else {
+      const defs = r.wave === 1
+        ? [{ x: 0.66, y: 0, plat: -1 }, { x: state.tier >= 3 ? 0.49 : 0.80, y: state.tier >= 3 ? 0.26 : 0, plat: state.tier >= 3 ? 2 : -1 }]
+        : [{ x: state.tier >= 3 ? 0.24 : 0.58, y: state.tier >= 3 ? 0.18 : 0, plat: state.tier >= 3 ? 0 : -1 }, { x: 0.74, y: 0, plat: -1 }];
+      defs.forEach(d => {
+        const hp = Math.round((isFinal ? 34 : 24) * scale);
+        enemies.push({
+          x: d.x, y: d.y, vy: 0, grounded: d.y === 0, hp, maxHp: hp, atk: Math.round((isFinal ? 9 : 6) * (1 + (state.tier - 1) * 0.1)),
+          dir: -1, flash: 0, st: 'chase', t: 0.8 + Math.random() * 0.5, blot: false, name: pick(ENEMIES),
+        });
+      });
+      crates = [];
+      if (state.tier >= 7) {
+        const cx = 0.25 + Math.random() * 0.55;
+        crates.push({ x: cx, y: 0, hp: 1, val: 18 + state.tier * 4 });
+      }
+      logMsg(`[Night] Wave ${r.wave}/${r.maxWaves}: ${enemies.map(e => e.name).join(' & ')}.`);
+    }
+  }
+
+  function finishNight(survived) {
+    const r = state.run;
+    if (!r) return;
+    if (survived) {
+      state.cu += r.cu; state.shards += r.shards; state.cred += r.cred;
+      state.injured = false;
+      logMsg(`[Wake] Morning! Kept +${r.cu} copper, +◆${r.shards}, +★${r.cred}.`);
+    } else {
+      state.injured = true;
+      logMsg(`[KO] Lost ${r.cu} copper & ◆${r.shards}. ${pick(NPC_CHAT.wakeKo)}`);
+    }
+    state.day++;
+    state.hoursLeft = maxHours();
+    state.hp = state.injured ? Math.floor(maxHP() * 0.7) : maxHP();
+    save();
+    setupDay();
+  }
+
+  // --- Drawer Menus (Day) ---
+  document.getElementById('dr-close').onclick = () => { drawer.classList.add('hidden'); drawerOpen = false; };
+  function openDrawer(id) {
+    drawerOpen = true; drawer.classList.remove('hidden');
+    if (id === 'home') {
+      drTitle.textContent = `HOME · Day ${state.day} (${clockStr()})`;
+      drBody.innerHTML = `
+        <div class="p-1.5 border border-slate-900/25 bg-black/5">HP: <b>${state.hp}/${maxHP()}</b> · Daylight: <b>${state.hoursLeft}h left</b>${state.injured ? ' · <b class="text-rose-700">INJURED</b>' : ''}</div>
+        <button id="d-sleep" class="w-full py-2 border-2 border-slate-900 bg-slate-900 text-white font-bold">SLEEP → Go to Sleep</button>
+        <div class="text-slate-600 italic">${pick(NPC_CHAT.home)}</div>`;
+      document.getElementById('d-sleep').onclick = () => startNight();
+    } else if (id === 'job') {
+      const avail = JOBS.filter(j => state.tier >= j.reqTier);
+      drTitle.textContent = `JOB · Work Tiers (${avail.length}/${JOBS.length})`;
+      drBody.innerHTML = avail.map(j => `
+        <button data-j="${j.id}" class="w-full flex justify-between items-center px-2 py-1.5 border border-slate-900 bg-white">
+          <span><b>${j.name}</b> (${j.hrs}h)</span>
+          <span class="font-bold text-emerald-800">+${j.pay} copper${j.cred ? ` +★${j.cred}` : ''}</span>
+        </button>`).join('');
+      drBody.querySelectorAll('[data-j]').forEach(b => b.onclick = () => {
+        ensureAudio(); const j = JOBS.find(x => x.id === b.dataset.j);
+        if (!spendHours(j.hrs)) { openDrawer('job'); return; }
+        state.cu += j.pay; state.cred += j.cred;
+        sfx.coin(); logMsg(`${pick(NPC_CHAT.job)} (+${j.pay} copper)`);
+        save(); updateHUD(); openDrawer('job');
+      });
+    } else if (id === 'shop') {
+      drTitle.textContent = 'SHOP (Day-Only · copper)';
+      drBody.innerHTML = GEAR.map(g => {
+        if (state.tier < g.reqTier) {
+          return `<div class="w-full flex justify-between items-center px-2 py-1.5 border border-dashed border-slate-900/35 text-slate-500">
+            <span>🔒 <b>${g.name}</b> ${g.desc}</span><span class="font-bold">E2·T${g.reqTier}</span>
+          </div>`;
+        }
+        const own = state.owned.includes(g.id), eq = state.equipped[g.slot] === g.id;
+        return `<button data-g="${g.id}" class="w-full flex justify-between items-center px-2 py-1.5 border ${eq ? 'border-emerald-700 bg-emerald-50' : 'border-slate-900 bg-white'}">
+          <span><b>${g.name}</b> ${g.desc}</span>
+          <span class="font-bold">${eq ? 'ON' : (own ? 'EQUIP' : `${g.cost} copper`)}</span>
+        </button>`;
+      }).join('') + `
+        <button id="d-herb" class="w-full flex justify-between items-center px-2 py-1.5 border border-slate-900 bg-amber-50">
+          <span><b>Herbal Wrap</b> (x${state.herbs}) +22 HP</span><span class="font-bold">22 copper</span>
+        </button>`;
+      drBody.querySelectorAll('[data-g]').forEach(b => b.onclick = () => {
+        ensureAudio(); const g = findGear(b.dataset.g);
+        if (!g || state.tier < g.reqTier) return;
+        if (state.owned.includes(g.id)) { state.equipped[g.slot] = g.id; logMsg(`[Smith] Equipped ${g.name}.`); }
+        else if (state.cu < g.cost) logMsg(`[Smith] Short on copper—need ${g.cost} copper.`);
+        else { state.cu -= g.cost; state.owned.push(g.id); state.equipped[g.slot] = g.id; if (g.hp) state.hp = maxHP(); sfx.coin(); logMsg(`${pick(NPC_CHAT.shop)} (${g.name})`); }
+        save(); updateHUD(); openDrawer('shop');
+      });
+      document.getElementById('d-herb').onclick = () => {
+        ensureAudio();
+        if (state.cu < 22) { logMsg('[Smith] Need 22 copper for a Herbal Wrap.'); return; }
+        state.cu -= 22; state.herbs++; sfx.coin(); logMsg('[Smith] Packed a Herbal Wrap for tonight.');
+        save(); updateHUD(); openDrawer('shop');
+      };
+    } else if (id === 'evolve') {
+      const nt = E2_TIERS[state.tier + 1];
+      drTitle.textContent = `EVOLVE · E2·T${state.tier}/8`;
+      if (nt) {
+        const can = state.cu >= nt.cost && state.shards >= nt.shards && state.cred >= nt.cred;
+        drBody.innerHTML = `
+          <div class="p-2 border border-slate-900 bg-white space-y-1">
+            <div class="font-bold">Next: E2·T${nt.tier} · ${nt.name}</div>
+            <div>${nt.unlock}</div>
+            <div class="font-bold">Cost: ${nt.cost} copper · ◆${nt.shards}${nt.cred ? ` · req ★${nt.cred}` : ''}</div>
+          </div>
+          <button id="d-ev" class="w-full py-2 border-2 border-slate-900 ${can ? 'bg-slate-900 text-white font-bold' : 'bg-black/10 text-slate-600'}">${can ? `EVOLVE → E2·T${nt.tier}` : 'Not enough yet'}</button>`;
+        document.getElementById('d-ev').onclick = () => doEvolve();
+      } else {
+        drBody.innerHTML = `<div class="p-2 border border-slate-900 bg-white text-center font-bold">${state.e2Cleared ? 'Era 2 Complete → Era 3: 8-Bit Retro!' : 'Something waits deeper in the dark margin tonight…'}</div>`;
+      }
+    }
+  }
+
+  function doEvolve() {
+    ensureAudio();
+    const nt = E2_TIERS[state.tier + 1]; if (!nt) return;
+    if (state.cu < nt.cost || state.shards < nt.shards || state.cred < nt.cred) {
+      logMsg(`[Narrator] Need ${nt.cost} copper, ◆${nt.shards}${nt.cred ? `, ★${nt.cred}` : ''}.`);
+      return;
+    }
+    state.cu -= nt.cost; state.shards -= nt.shards;
+    state.tier++; sfx.evolve(); logMsg(`[E2·T${nt.tier}] ${nt.quip}`);
+    save(); drawer.classList.add('hidden'); drawerOpen = false;
+    setupDay();
+  }
+
+  // --- Combat Actions ---
+  function addFloat(nx, ny, text, col = '#111827') { floats.push({ x: nx, y: ny, text, col, life: 0.65 }); }
+  function burst(nx, ny, col, n = 6) {
+    if (state.tier < 5) return;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, s = 0.08 + Math.random() * 0.25;
+      particles.push({ x: nx, y: ny, vx: Math.cos(a) * s, vy: Math.abs(Math.sin(a)) * s + 0.14, life: 0.35, col });
+    }
+  }
+  function triggerAttack() {
+    ensureAudio();
+    if (state.phase === 'day') {
+      if (nearStation && !drawerOpen) openDrawer(nearStation.id);
+      return;
+    }
+    if (!state.run || ctrl.atkCd > 0) return;
+    if (state.tier >= 7) {
+      ctrl.combo = ctrl.comboT > 0 ? (ctrl.combo % 3) + 1 : 1;
+      ctrl.comboT = 0.65;
+      ctrl.atkCd = ctrl.combo === 3 ? 0.32 : 0.19;
+    } else {
+      ctrl.combo = 1; ctrl.atkCd = 0.26;
+    }
+    pl.atkT = 0.15; pl.comboVis = ctrl.combo; sfx.atk(ctrl.combo);
+    const dmg = Math.round(atkDmg() * (ctrl.combo === 3 ? 1.5 : 1));
+    const reach = ctrl.combo === 3 ? 0.19 : 0.15;
+    enemies.forEach(e => {
+      const dx = e.x - pl.x;
+      if ((Math.sign(dx) === pl.facing || Math.abs(dx) < 0.05) && Math.abs(dx) < reach && Math.abs(e.y - pl.y) < 0.18) {
+        e.hp -= dmg; e.flash = 0.14;
+        e.x = Math.max(0.06, Math.min(0.94, e.x + pl.facing * (ctrl.combo === 3 ? 0.07 : 0.03)));
+        if (state.tier >= 4) addFloat(e.x, e.y + 0.15, `${dmg}`, state.tier >= 7 && ctrl.combo === 3 ? '#fbbf24' : '#f8fafc');
+        if (state.tier >= 5) { hitstop = 0.028; shake = 0.09; burst(e.x, e.y + 0.08, '#e2e8f0', 7); }
+        sfx.hit();
+        if (e.hp <= 0) {
+          const cu = e.blot ? 120 : 22 + state.tier * 10;
+          const sh = e.blot ? 6 : 2 + Math.floor(state.tier * 0.5);
+          const cr = e.blot ? 6 : 1 + (state.tier >= 5 ? 1 : 0);
+          state.run.cu += cu; state.run.shards += sh; state.run.cred += cr;
+          if (state.tier >= 4) addFloat(e.x, e.y + 0.22, `+${cu} copper ◆${sh}`, '#86efac');
+          if (e.blot) { state.e2Cleared = true; logMsg('[Night] The ink blot dissolves! Era 2 complete → Era 3: 8-Bit Retro.'); try { if (true) __rt.emit({ type: 'AE_ERA_COMPLETE', from: 'e2', to: 'e3' }, '*'); } catch {} }
+        }
+      }
+    });
+    enemies = enemies.filter(e => e.hp > 0);
+    // Smash Supply Crates (E2·T7+)
+    crates.forEach(c => {
+      const dx = c.x - pl.x;
+      if ((Math.sign(dx) === pl.facing || Math.abs(dx) < 0.06) && Math.abs(dx) < reach && Math.abs(c.y - pl.y) < 0.16) {
+        c.hp = 0; state.run.cu += c.val; sfx.coin();
+        addFloat(c.x, c.y + 0.14, `+${c.val} copper`, '#86efac');
+        burst(c.x, c.y + 0.08, '#fbbf24', 8);
+        logMsg(`[Night] Smashed a supply crate (+${c.val} copper).`);
+      }
+    });
+    crates = crates.filter(c => c.hp > 0);
+    if (enemies.length === 0 && !state.run.cleared) {
+      if (state.run.wave < state.run.maxWaves) { state.run.wave++; spawnWave(); }
+      else {
+        state.run.cleared = true;
+        btnExtract.classList.remove('hidden');
+        logMsg('[Night] The page falls quiet. Tap WAKE & BANK to keep your loot.');
+      }
+    }
+    updateHUD();
+  }
+  function triggerDash() {
+    if (state.tier < 6 || ctrl.dashCd > 0 || drawerOpen) return;
+    ensureAudio();
+    ctrl.dashCd = 0.72; pl.dashT = 0.16; pl.inv = 0.28; sfx.dash();
+    burst(pl.x, pl.y + 0.06, '#94a3b8', 6);
+  }
+
+  // --- Loop & Physics ---
+  function step(dt) {
+    if (hitstop > 0) { hitstop -= dt; return; }
+    if (shake > 0) shake = Math.max(0, shake - dt * 0.6);
+    if (drawerOpen) return;
+
+    ctrl.atkCd = Math.max(0, ctrl.atkCd - dt);
+    ctrl.dashCd = Math.max(0, ctrl.dashCd - dt);
+    ctrl.jumpBuf = Math.max(0, ctrl.jumpBuf - dt);
+    ctrl.comboT = Math.max(0, ctrl.comboT - dt);
+    pl.atkT = Math.max(0, pl.atkT - dt);
+    pl.dashT = Math.max(0, pl.dashT - dt);
+    pl.inv = Math.max(0, pl.inv - dt);
+
+    const move = (ctrl.right ? 1 : 0) - (ctrl.left ? 1 : 0);
+    const spd = 0.36;
+    if (pl.dashT > 0) pl.vx = pl.facing * spd * 2.25;
+    else { pl.vx = move * spd; if (move !== 0) {
+        pl.facing = move; pl.walk += dt * 11;
+        if (state.tier >= 5 && pl.grounded && Math.random() < dt * 14) {
+          particles.push({ x: pl.x - pl.facing * 0.015, y: pl.y + 0.01, vx: -pl.facing * 0.06, vy: 0.04, life: 0.25, col: state.phase === 'night' ? '#94a3b8' : '#64748b' });
+        }
+      } }
+
+    const prevY = pl.y;
+    const maxCam = (state.phase === 'day' && state.tier >= 4) ? 1.0 : 0;
+    const maxWorldX = maxCam > 0 ? 1.95 : 0.95;
+    pl.x = Math.max(0.05, Math.min(maxWorldX, pl.x + pl.vx * dt));
+    const targetCam = Math.max(0, Math.min(maxCam, pl.x - 0.5));
+    camX += (targetCam - camX) * Math.min(1, dt * 8);
+    if (ctrl.jumpBuf > 0 && pl.grounded) { pl.vy = JUMP_V; pl.grounded = false; ctrl.jumpBuf = 0; sfx.jump(); }
+    pl.vy -= GRAVITY * dt;
+    pl.y += pl.vy * dt;
+    pl.grounded = false;
+    for (const p of platforms) {
+      if (pl.vy <= 0 && pl.x > p.x - 0.02 && pl.x < p.x + p.w + 0.02 && prevY >= p.y - 0.04 && pl.y <= p.y) {
+        pl.y = p.y; pl.vy = 0; pl.grounded = true;
+      }
+    }
+    const wasG = prevY <= 0.005 || pl.grounded;
+    if (pl.y <= 0) { pl.y = 0; pl.vy = 0; pl.grounded = true; }
+    if (state.tier >= 5 && pl.grounded && !wasG && Math.abs(prevY - pl.y) > 0.01) {
+      burst(pl.x, pl.y + 0.01, state.phase === 'night' ? '#cbd5e1' : '#64748b', 4);
+    }
+
+    // Dash button visual cooldown cue
+    btnDash.style.opacity = ctrl.dashCd > 0 ? '0.45' : '1';
+
+    if (state.phase === 'day') {
+      coins.forEach(c => {
+        if (!c.got && Math.abs(c.x - pl.x) < 0.06 && Math.abs(c.y - (pl.y + 0.08)) < 0.1) {
+          c.got = true; state.cu += 10; sfx.coin();
+          addFloat(c.x, c.y + 0.05, '+10 copper', '#0f766e'); logMsg(pick(NPC_CHAT.coin));
+          save(); updateHUD();
+        }
+      });
+      nearStation = null;
+      for (const s of STATIONS) {
+        if (state.tier < s.reqTier) continue;
+        if (Math.abs(pl.x - s.x) < 0.08 && pl.y < 0.1) { nearStation = s; break; }
+      }
+      const atkBtn = document.getElementById('c-atk');
+      atkBtn.style.opacity = nearStation ? '1' : '0.4';
+      const moving = Math.abs(pl.vx) > 0.01 && pl.y < 0.1;
+      for (const s of STATIONS) {
+        if (state.tier < s.reqTier || !s.npc) continue;
+        const nearNpc = Math.abs(pl.x - (s.x + 0.06)) < 0.085 && pl.y < 0.1;
+        if (nearNpc && !npcWasNear[s.npc] && moving && gTime >= (npcBarkCd[s.npc] || 0)) {
+          npcBarkCd[s.npc] = gTime + 30;
+          const lines = NPC_CHAT.barks[s.npc];
+          if (lines) {
+            const raw = pick(lines);
+            const clean = raw.replace(/^\[[^\]]+\]\s*/, '');
+            npcBubbles = npcBubbles.filter(b => b.npc !== s.npc);
+            npcBubbles.push({ npc: s.npc, s, text: clean, life: 3.4, maxLife: 3.4 });
+          }
+        }
+        npcWasNear[s.npc] = nearNpc;
+      }
+    } else if (state.run && !state.run.cleared) {
+      document.getElementById('c-atk').style.opacity = '1';
+      for (const e of enemies) {
+        e.flash = Math.max(0, e.flash - dt);
+        e.t -= dt;
+        const dx = pl.x - e.x;
+        e.dir = dx >= 0 ? 1 : -1;
+        const ePrevY = e.y;
+        e.vy = (e.vy || 0) - GRAVITY * dt;
+        e.y += e.vy * dt;
+        e.grounded = false;
+        const dropDown = pl.y < e.y - 0.08;
+        if (!dropDown) {
+          for (const p of platforms) {
+            if (e.vy <= 0 && e.x > p.x - 0.02 && e.x < p.x + p.w + 0.02 && ePrevY >= p.y - 0.04 && e.y <= p.y) {
+              e.y = p.y; e.vy = 0; e.grounded = true;
+            }
+          }
+        }
+        if (e.y <= 0) { e.y = 0; e.vy = 0; e.grounded = true; }
+        if (e.grounded && pl.y > e.y + 0.1 && Math.abs(dx) < 0.34 && e.st === 'chase' && Math.random() < dt * 2.4) {
+          e.vy = JUMP_V * 0.96; e.grounded = false;
+        }
+        if (e.st === 'tele') {
+          if (e.t <= 0) {
+            if (Math.abs(dx) < 0.12 && Math.abs(pl.y - e.y) < 0.14 && pl.inv <= 0) {
+              state.run.hp = Math.max(0, state.run.hp - e.atk); pl.inv = 0.55;
+              if (state.tier >= 4) addFloat(pl.x, pl.y + 0.15, `-${e.atk}`, '#f87171');
+              shake = state.tier >= 5 ? 0.14 : 0; sfx.hit(); updateHUD();
+              if (state.run.hp <= 0) { finishNight(false); return; }
+            }
+            e.st = 'chase'; e.t = 0.9;
+          }
+        } else {
+          if (Math.abs(dx) > 0.085) e.x = Math.max(0.06, Math.min(0.94, e.x + e.dir * (e.blot ? 0.11 : 0.14) * dt));
+          else if (Math.abs(pl.y - e.y) < 0.14 && e.t <= 0) {
+            e.st = 'tele'; e.t = state.tier >= 6 ? 0.48 : 0.28;
+          }
+        }
+      }
+    }
+
+    particles = particles.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 1.5 * dt; p.life -= dt; return p.life > 0; });
+    floats = floats.filter(f => { f.y += 0.24 * dt; f.life -= dt; return f.life > 0; });
+    npcBubbles = npcBubbles.filter(b => { b.life -= dt; return b.life > 0; });
+  }
+
+  function resize() {
+    const r = document.getElementById('stage').getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(r.width * dpr));
+    canvas.height = Math.max(1, Math.floor(r.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function draw() {
+    const r = document.getElementById('stage').getBoundingClientRect();
+    const W = r.width, H = r.height; if (W <= 0 || H <= 0) return;
+    const gY = H * 0.80, t = state.tier, isNight = state.phase === 'night';
+    const ink = isNight ? '#e2e8f0' : '#1e293b';
+
+    // Static hand-drawn wobble (no boil animation)
+    function jitter(seed) {
+      const x = Math.sin(seed * 127.1) * 43758.5453;
+      return (x - Math.floor(x)) * 2 - 1;
+    }
+    function sketchLine(x1, y1, x2, y2, seed, wob = 2.4, doubleStroke = false) {
+      const dist = Math.hypot(x2 - x1, y2 - y1);
+      const steps = Math.max(3, Math.floor(dist / 14));
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps;
+        const jx = jitter(seed + i * 3.1) * wob;
+        const jy = jitter(seed + i * 7.3) * wob;
+        const px = x1 + (x2 - x1) * u + jx;
+        const py = y1 + (y2 - y1) * u + jy;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+      if (doubleStroke) {
+        ctx.save(); ctx.globalAlpha *= 0.4;
+        ctx.beginPath();
+        ctx.moveTo(x1 + jitter(seed + 91) * 2, y1 + jitter(seed + 92) * 2);
+        ctx.lineTo(x2 + jitter(seed + 93) * 2, y2 + jitter(seed + 94) * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+    function sketchRect(x, y, w, h, seed, wob = 2.4) {
+      const ov = 2.5; // slight kid-doodle corner overshoot
+      sketchLine(x - ov, y, x + w + ov, y + jitter(seed + 1) * 2, seed + 2, wob, true);
+      sketchLine(x + w, y - ov, x + w + jitter(seed + 3) * 2, y + h + ov, seed + 4, wob);
+      sketchLine(x + w + ov, y + h, x - ov, y + h + jitter(seed + 5) * 2, seed + 6, wob);
+      sketchLine(x, y + h + ov, x + jitter(seed + 7) * 2, y - ov, seed + 8, wob);
+    }
+    function sketchOval(cx, cy, rx, ry, seed, wob = 1.6) {
+      const segs = 11;
+      ctx.beginPath();
+      for (let i = 0; i <= segs + 1; i++) {
+        const a = (i / segs) * Math.PI * 2;
+        const rr = 1 + jitter(seed + i * 4.3) * (wob * 0.12);
+        const px = cx + Math.cos(a) * rx * rr;
+        const py = cy + Math.sin(a) * ry * rr;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (shake > 0) ctx.translate((Math.random() - 0.5) * shake * 18, (Math.random() - 0.5) * shake * 18);
+
+    // Paper background
+    ctx.fillStyle = isNight ? (t >= 8 ? '#111018' : '#1d1c28') : '#faf6eb';
+    ctx.fillRect(0, 0, W, H);
+
+    // Notebook lines + 3-hole punch (E2·T2+)
+    if (t >= 2) {
+      ctx.strokeStyle = isNight ? 'rgba(148,163,184,0.14)' : 'rgba(59,130,246,0.22)';
+      ctx.lineWidth = 1;
+      for (let y = 18; y < H; y += 18) {
+        sketchLine(0, y, W, y, y * 1.3, 0.7);
+      }
+      ctx.strokeStyle = isNight ? 'rgba(248,113,113,0.18)' : 'rgba(239,68,68,0.32)';
+      sketchLine(30, 0, 29, H, 777, 1.0);
+      // 3-hole punches
+      if (!isNight) {
+        ctx.fillStyle = 'rgba(148,163,184,0.25)';
+        ctx.strokeStyle = 'rgba(71,85,105,0.28)';
+        [34, H * 0.5, H - 34].forEach((hy, idx) => {
+          ctx.beginPath(); ctx.arc(13, hy, 5.5, 0, Math.PI * 2); ctx.fill();
+          sketchOval(13, hy, 5.5, 5.5, 800 + idx * 10, 0.8);
+        });
+      }
+    }
+
+    // Hand-drawn rainbow in the Day sky after beating the Tier 8 boss
+    if (!isNight && state.e2Cleared) {
+      const rCols = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#a855f7'];
+      const rcx = W * 0.50, rcy = gY * 0.46;
+      const baseR = Math.min(W * 0.16, gY * 0.36);
+      ctx.save();
+      ctx.globalAlpha = 0.56;
+      ctx.lineWidth = 2.6;
+      rCols.forEach((col, bi) => {
+        const rad = baseR - bi * 3.1;
+        if (rad < 8) return;
+        ctx.strokeStyle = col;
+        ctx.beginPath();
+        const steps = 18;
+        for (let si = 0; si <= steps; si++) {
+          const ang = Math.PI + (si / steps) * Math.PI;
+          const jx = jitter(2400 + bi * 50 + si * 3) * 1.4;
+          const jy = jitter(2401 + bi * 50 + si * 3) * 1.4;
+          const rx = rcx + Math.cos(ang) * rad + jx;
+          const ry = rcy + Math.sin(ang) * rad + jy;
+          if (si === 0) ctx.moveTo(rx, ry);
+          else ctx.lineTo(rx, ry);
+        }
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    // Kid-doodle corner sun & bumpy clouds (E2·T3+)
+    if (t >= 3 && !isNight) {
+      // Goofy corner sun
+      ctx.strokeStyle = '#d97706'; ctx.lineWidth = 1.6;
+      const sx = W - 26, sy = 22;
+      sketchOval(sx, sy, 12, 11, 901, 1.5);
+      for (let i = 0; i < 6; i++) {
+        const a = Math.PI * 0.55 + i * 0.28;
+        const r1 = 15, r2 = 22 + (i % 2) * 5;
+        sketchLine(sx + Math.cos(a) * r1, sy + Math.sin(a) * r1, sx + Math.cos(a) * r2, sy + Math.sin(a) * r2, 920 + i * 5, 1.1);
+      }
+      // Bumpy scribble clouds
+      ctx.strokeStyle = 'rgba(30,41,59,0.32)'; ctx.lineWidth = 1.5;
+      for (let i = 0; i < 3; i++) {
+        const cx = ((i * W * 0.34 + gTime * 5) % (W + 70)) - 35, cy = 30 + (i % 2) * 18;
+        sketchOval(cx - 10, cy + 2, 10, 7, 300 + i * 20, 1.6);
+        sketchOval(cx + 2, cy - 3, 12, 9, 305 + i * 20, 1.6);
+        sketchOval(cx + 14, cy + 2, 9, 6, 310 + i * 20, 1.6);
+      }
+    }
+
+    // World-space side-scrolling camera (Day T4+ scrolls onto page 2 for SHOP)
+    const worldW = (!isNight && t >= 4) ? W * 2 : W;
+    ctx.save();
+    ctx.translate(-camX * W, 0);
+
+    // Notebook page seam/fold + margin arrows between Town (Page 1) and Shop (Page 2)
+    if (!isNight && t >= 4) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(71,85,105,0.42)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(W, 0); ctx.lineTo(W, H); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = 'rgba(30,41,59,0.68)';
+      ctx.font = 'bold 9px monospace';
+      ctx.textAlign = 'right'; ctx.fillText('SHOP →', W - 8, gY - 8);
+      ctx.textAlign = 'left';  ctx.fillText('← TOWN', W + 8, gY - 8);
+      ctx.restore();
+    }
+
+    // Day Village poorly hand-drawn shacks
+    if (!isNight) {
+      STATIONS.filter(s => t >= s.reqTier).forEach((s, idx) => {
+        const bx = s.x * W - s.w / 2, by = gY - s.h;
+        const seed = 400 + idx * 50;
+        ctx.strokeStyle = ink; ctx.lineWidth = t >= 7 ? 2.5 : 1.7;
+        sketchRect(bx, by, s.w, s.h, seed, 2.2);
+        // Lopsided door
+        sketchRect(bx + s.w * 0.34, by + s.h - 18, 12, 18, seed + 15, 1.3);
+        if (t >= 3) {
+          // Crooked triangle roof + uneven window
+          sketchLine(bx - 7, by + 2, bx + s.w * 0.5 + jitter(seed + 20) * 4, by - 16, seed + 21, 2.0, true);
+          sketchLine(bx + s.w * 0.5 + jitter(seed + 20) * 4, by - 16, bx + s.w + 6, by + 1, seed + 22, 2.0, true);
+          sketchRect(bx + 7, by + 9, 9, 9, seed + 25, 1.2);
+          // Chimney doodle on HOME
+          if (s.id === 'home') {
+            sketchRect(bx + s.w - 13, by - 18, 7, 11, seed + 30, 1.1);
+            ctx.strokeStyle = 'rgba(30,41,59,0.28)'; ctx.lineWidth = 1.2;
+            sketchOval(bx + s.w - 9, by - 25 - Math.sin(gTime * 2) * 2, 4, 3, seed + 33, 1.5);
+            sketchOval(bx + s.w - 4, by - 32 - Math.cos(gTime * 2) * 2, 5, 3, seed + 36, 1.5);
+            ctx.strokeStyle = ink;
+          }
+        }
+        if (t >= 4) {
+          // Messy kid cross-hatch scribble shading
+          ctx.strokeStyle = 'rgba(30,41,59,0.22)'; ctx.lineWidth = 1;
+          for (let i = 6; i < s.h; i += 6) {
+            sketchLine(bx + s.w - 12, by + i, bx + s.w - 1, by + i - 5, seed + 60 + i, 1.2);
+          }
+        }
+        ctx.fillStyle = ink; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(nearStation === s ? `[${s.id === 'home' ? 'HOME/SLEEP' : 'USE ' + s.label}]` : s.label, s.x * W + jitter(seed + 40) * 1.2, by - (t >= 3 ? 20 : 6));
+
+        // Rough static stick-figure NPC beside each building (E2·T2+)
+        const nx = s.x * W + s.w * 0.5 + 11;
+        const nDir = pl.x * W < nx ? -1 : 1;
+        const nSeed = 1600 + idx * 30;
+        const nh = 22;
+        ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
+        sketchOval(nx, gY - nh + 4, 4, 4.3, nSeed + 1, 0.9);
+        ctx.fillStyle = ink;
+        ctx.fillRect(nx + nDir * 1 - 1, gY - nh + 3, 1.5, 1.5);
+        sketchLine(nx, gY - nh + 8, nx, gY - 7, nSeed + 2, 0.8);
+        sketchLine(nx, gY - 7, nx - 4, gY, nSeed + 3, 0.8);
+        sketchLine(nx, gY - 7, nx + 4, gY, nSeed + 4, 0.8);
+        sketchLine(nx, gY - nh + 11, nx + nDir * 6, gY - nh + 13, nSeed + 5, 0.8);
+        // Tiny character props (crooked hat / hammer / feather)
+        if (s.npc === 'farmer') {
+          sketchLine(nx - 6, gY - nh, nx + 6, gY - nh, nSeed + 6, 0.6);
+          sketchLine(nx - 3, gY - nh, nx, gY - nh - 5, nSeed + 7, 0.6);
+          sketchLine(nx, gY - nh - 5, nx + 3, gY - nh, nSeed + 8, 0.6);
+        } else if (s.npc === 'smith') {
+          sketchLine(nx + nDir * 6, gY - nh + 13, nx + nDir * 8, gY - nh + 6, nSeed + 9, 0.6);
+          sketchLine(nx + nDir * 5, gY - nh + 6, nx + nDir * 11, gY - nh + 6, nSeed + 10, 0.6);
+        } else if (s.npc === 'scribe') {
+          sketchLine(nx + 2, gY - nh, nx + 6, gY - nh - 7, nSeed + 11, 0.6);
+        }
+      });
+    }
+
+    // Bumpy uneven hand-drawn ground line
+    ctx.strokeStyle = ink; ctx.lineWidth = t >= 7 ? 2.8 : 2.0;
+    sketchLine(-4, gY, worldW + 4, gY, 50, 2.8, t >= 7);
+    // Scribbled grass tufts along ground (T3+)
+    if (t >= 3 && !isNight) {
+      ctx.lineWidth = 1.3; ctx.strokeStyle = 'rgba(22,101,52,0.45)';
+      for (let gx = 18; gx < worldW; gx += 34) {
+        sketchLine(gx, gY, gx - 4, gY - 7, 100 + gx, 0.9);
+        sketchLine(gx, gY, gx + 1, gY - 9, 105 + gx, 0.9);
+        sketchLine(gx, gY, gx + 5, gY - 6, 110 + gx, 0.9);
+      }
+    }
+
+    // Wobbly platforms
+    ctx.strokeStyle = ink; ctx.lineWidth = t >= 7 ? 2.8 : 2.0;
+    platforms.forEach((p, idx) => {
+      const px = p.x * W, py = gY - p.y * H * 0.78, pw = p.w * W;
+      sketchLine(px - 2, py, px + pw + 2, py, 200 + idx * 30, 2.2, true);
+      if (t >= 4) {
+        ctx.lineWidth = 1; ctx.strokeStyle = isNight ? 'rgba(226,232,240,0.35)' : 'rgba(30,41,59,0.32)';
+        for (let x = px + 5; x < px + pw; x += 9) {
+          sketchLine(x, py, x - 5, py + 8, 220 + idx * 30 + x, 1.1);
+        }
+        ctx.strokeStyle = ink; ctx.lineWidth = t >= 7 ? 2.8 : 2.0;
+      }
+    });
+
+    // Goofy hand-scrawled roof copper coins (Day T3+)
+    if (!isNight) {
+      coins.forEach((c, idx) => {
+        if (c.got) return;
+        const cx = c.x * W, cy = gY - c.y * H * 0.78 + Math.sin(gTime * 4) * 2.5;
+        ctx.strokeStyle = '#b45309'; ctx.lineWidth = 1.8;
+        sketchOval(cx, cy, 6, 5.5, 600 + idx * 15, 1.4);
+      });
+    }
+
+    // Goofy rough stick-figure doodle helper
+    function drawStick(x, y, dir, isE, blot, flash, tele, atkT, seedBase) {
+      const sz = blot ? 1.45 : 1, h = 30 * sz;
+      ctx.strokeStyle = flash > 0 ? '#fbbf24' : (isE ? (blot ? '#a78bfa' : '#ef4444') : ink);
+      ctx.lineWidth = t >= 7 ? 2.9 : 2.0;
+
+      if (blot) {
+        // Chaotic scribbled ink monster!
+        ctx.fillStyle = '#09090b';
+        ctx.beginPath();
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          const rr = 20 + jitter(seedBase + i * 9) * 8;
+          const bx = x + Math.cos(a) * rr, by = y - h * 0.52 + Math.sin(a) * (rr * 1.1);
+          if (i === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Scribbled angry eyes
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(x - 8, y - h * 0.65, 4, 4);
+        ctx.fillRect(x + 4, y - h * 0.65, 4, 4);
+      } else {
+        const hx = x + jitter(seedBase + 1) * 1.2, hy = y - h + 6 * sz;
+        // Lopsided oval head
+        sketchOval(hx, hy, 5.8 * sz, 6.2 * sz, seedBase + 2, 1.5);
+        // Dot eyes + crooked expression
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.fillRect(hx + dir * 1.2 - 1, hy - 1.5, 2, 2);
+        ctx.fillRect(hx + dir * 4 - 1, hy - 1.5, 2, 2);
+        if (isE) {
+          // Angry unibrow scribble
+          sketchLine(hx - 4, hy - 5, hx + 4, hy - 3, seedBase + 4, 0.8);
+        }
+        // Crooked torso
+        sketchLine(x, hy + 5.5 * sz, x + jitter(seedBase + 5) * 1.8, y - 9 * sz, seedBase + 6, 1.4);
+        // Two goofy stick arms
+        const wave = atkT > 0 ? -7 : (isE ? Math.sin(gTime * 5) * 3 : 0);
+        sketchLine(x, hy + 9 * sz, x + dir * 10 * sz, hy + 13 * sz + wave, seedBase + 7, 1.2);
+        sketchLine(x, hy + 9 * sz, x - dir * 7 * sz, hy + 14 * sz, seedBase + 8, 1.2);
+        // Wobbly walking legs
+        const leg = Math.sin(pl.walk) * 4.5 * (isE ? 0 : (Math.abs(pl.vx) > 0.05 ? 1 : 0));
+        sketchLine(x, y - 9 * sz, x - 6 * sz + leg, y, seedBase + 9, 1.3);
+        sketchLine(x, y - 9 * sz, x + 6 * sz - leg, y, seedBase + 10, 1.3);
+      }
+      if (tele && t >= 6) {
+        ctx.fillStyle = '#ef4444'; ctx.font = 'bold 14px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('!', x + jitter(seedBase + 20) * 1.5, y - h - 9);
+      }
+      if (atkT > 0) {
+        // Rough jagged scribble slash swipe
+        ctx.strokeStyle = pl.comboVis === 3 ? '#f59e0b' : ink;
+        ctx.lineWidth = pl.comboVis === 3 ? 3.5 : 2.0;
+        const reach = pl.comboVis === 3 ? 25 : 18;
+        sketchLine(x + dir * 5, y - h * 0.82, x + dir * reach, y - h * 0.45, seedBase + 30, 3.2, true);
+        sketchLine(x + dir * reach, y - h * 0.45, x + dir * 4, y - h * 0.18, seedBase + 35, 3.2);
+      }
+    }
+
+    if (isNight) {
+      crates.forEach((c, idx) => {
+        const cx = c.x * W - 9, cy = gY - c.y * H * 0.78 - 18;
+        ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
+        sketchRect(cx, cy, 18, 18, 1900 + idx * 10, 1.4);
+        sketchLine(cx, cy, cx + 18, cy + 18, 1910 + idx * 10, 1.0);
+        sketchLine(cx + 18, cy, cx, cy + 18, 1920 + idx * 10, 1.0);
+      });
+      enemies.forEach((e, idx) => {
+        const lean = e.st === 'tele' ? -e.dir * 5 : 0;
+        const ex = e.x * W + lean, ey = gY - e.y * H * 0.78;
+        drawStick(ex, ey, e.dir, true, e.blot, e.flash, e.st === 'tele', 0, 1000 + idx * 40);
+        if (t >= 4) {
+          const bw = e.blot ? 44 : 26;
+          ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(ex - bw / 2, ey - (e.blot ? 56 : 38), bw, 3.5);
+          ctx.fillStyle = '#ef4444'; ctx.fillRect(ex - bw / 2, ey - (e.blot ? 56 : 38), bw * Math.max(0, e.hp / e.maxHp), 3.5);
+        }
+      });
+    }
+
+    const px = pl.x * W, py = gY - pl.y * H * 0.78;
+    if (pl.inv <= 0 || Math.floor(gTime * 18) % 2 === 0) drawStick(px, py, pl.facing, false, false, 0, false, pl.atkT, 700);
+
+    // Pencil flecks / squiggles
+    particles.forEach((p, idx) => {
+      ctx.globalAlpha = Math.max(0, p.life / 0.35);
+      ctx.strokeStyle = p.col; ctx.lineWidth = 1.6;
+      const fx = p.x * W, fy = gY - p.y * H * 0.78;
+      sketchLine(fx - 2, fy - 2, fx + 3, fy + 2, 1400 + idx * 7, 1.0);
+      ctx.globalAlpha = 1;
+    });
+    floats.forEach(f => { ctx.globalAlpha = Math.max(0, f.life / 0.65); ctx.fillStyle = f.col; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.fillText(f.text, f.x * W, gY - f.y * H * 0.78); ctx.globalAlpha = 1; });
+
+    ctx.restore(); // End world-space side-scrolling camera
+
+    // Hand-drawn villager speech bubbles (Day only, static rough doodle style, screen-clamped)
+    if (!isNight && npcBubbles.length) {
+      ctx.font = '10px monospace';
+      npcBubbles.forEach((b, bi) => {
+        const nx = (b.s.x * W + b.s.w * 0.5 + 11) - camX * W;
+        if (nx < -40 || nx > W + 40) return;
+        const alpha = b.life < 0.45 ? Math.max(0, b.life / 0.45) : 1;
+        ctx.globalAlpha = alpha;
+        const maxW = Math.min(138, W - 24);
+        const words = b.text.split(' ');
+        const lines = [];
+        let cur = '';
+        for (const w of words) {
+          const test = cur ? cur + ' ' + w : w;
+          if (ctx.measureText(test).width > maxW - 12 && cur) { lines.push(cur); cur = w; }
+          else cur = test;
+        }
+        if (cur) lines.push(cur);
+        const lh = 12;
+        const bw = Math.min(maxW, Math.max(54, Math.max(...lines.map(l => ctx.measureText(l).width)) + 14));
+        const bh = lines.length * lh + 9;
+        const bx = Math.max(6, Math.min(W - bw - 6, nx - bw * 0.5));
+        const tailX = Math.max(bx + 10, Math.min(bx + bw - 10, nx));
+        const by = Math.max(6, gY - 36 - bh);
+
+        ctx.fillStyle = 'rgba(255,253,246,0.97)';
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(bx + 4, by);
+        ctx.lineTo(bx + bw - 4, by);
+        ctx.lineTo(bx + bw, by + 4);
+        ctx.lineTo(bx + bw, by + bh - 4);
+        ctx.lineTo(bx + bw - 4, by + bh);
+        ctx.lineTo(tailX + 5, by + bh);
+        ctx.lineTo(tailX, by + bh + 7);
+        ctx.lineTo(tailX - 5, by + bh);
+        ctx.lineTo(bx + 4, by + bh);
+        ctx.lineTo(bx, by + bh - 4);
+        ctx.lineTo(bx, by + 4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Slight double-stroke doodle edge
+        sketchLine(bx + 2, by + 1, bx + bw - 2, by + 1, 2100 + bi, 0.7);
+        ctx.fillStyle = ink;
+        ctx.textAlign = 'left';
+        lines.forEach((l, li) => ctx.fillText(l, bx + 7, by + 13 + li * lh));
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    ctx.restore();
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts; gTime += dt;
+    step(dt); draw();
+    __rt.raf(loop);
+  }
+
+  // --- Controls ---
+  function bindHold(id, onD, onU) {
+    const el = document.getElementById(id), ids = new Set();
+    el.addEventListener('pointerdown', e => { e.preventDefault(); ensureAudio(); ids.add(e.pointerId); el.setPointerCapture?.(e.pointerId); el.classList.add('pressed'); if (ids.size === 1) onD(); });
+    const end = e => { ids.delete(e.pointerId); if (ids.size === 0) { el.classList.remove('pressed'); onU(); } };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+  }
+  bindHold('c-left', () => { ctrl.left = true; }, () => { ctrl.left = false; });
+  bindHold('c-right', () => { ctrl.right = true; }, () => { ctrl.right = false; });
+  document.getElementById('c-jump').addEventListener('pointerdown', e => { e.preventDefault(); ensureAudio(); ctrl.jumpBuf = 0.14; });
+  document.getElementById('c-dash').addEventListener('pointerdown', e => { e.preventDefault(); triggerDash(); });
+  document.getElementById('c-atk').addEventListener('pointerdown', e => { e.preventDefault(); triggerAttack(); });
+  btnHeal.addEventListener('pointerdown', e => {
+    e.preventDefault(); ensureAudio();
+    if (state.phase === 'night' && state.run && state.herbs > 0) {
+      state.herbs--; state.run.hp = Math.min(maxHP(), state.run.hp + 22);
+      sfx.coin(); logMsg('[Night] Used a Herbal Wrap (+22 HP).'); updateHUD();
+    }
+  });
+  
+  document.getElementById('t1-job').onclick = () => openDrawer('job');
+  document.getElementById('t1-sleep').onclick = () => startNight();
+  document.getElementById('t1-ev').onclick = () => openDrawer('evolve');
+  btnExtract.onclick = () => finishNight(true);
+  btnFlee.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (state.phase === 'night' && state.run && !state.run.cleared) {
+      state.run.cu = Math.floor(state.run.cu * 0.5);
+      state.run.shards = Math.floor(state.run.shards * 0.5);
+      logMsg('[Night] You bolted out early. Kept half of what you grabbed.');
+      finishNight(true);
+    }
+  });
+  btnMute.onclick = () => { ensureAudio(); muted = !muted; btnMute.textContent = muted ? '🔇' : '🔊'; };
+
+  // Test tools
+  document.getElementById('btn-test').onclick = () => { state.cu += 999; state.shards += 20; state.cred += 10; logMsg('[DEV] +999 copper, +◆20, +★10 added.'); save(); updateHUD(); };
+  document.getElementById('btn-next-tier').onclick = () => {
+    const nt = E2_TIERS[state.tier + 1]; if (!nt) { logMsg('[DEV] Already at E2·T8.'); try { if (true) __rt.emit({ type: 'AE_ERA_COMPLETE', from: 'e2', to: 'e3' }, '*'); } catch {} return; }
+    state.tier++; sfx.evolve(); logMsg(`[DEV → E2·T${nt.tier}] ${nt.quip}`); save(); setupDay();
+  };
+  document.getElementById('btn-reset').onclick = () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch {}
+    drawer.classList.add('hidden'); drawerOpen = false;
+     btnExtract.classList.add('hidden');
+    ctrl.left = false; ctrl.right = false; ctrl.jumpBuf = 0;
+    ctrl.atkCd = 0; ctrl.dashCd = 0; ctrl.combo = 0; ctrl.comboT = 0;
+    hitstop = 0; shake = 0; camX = 0; npcBarkCd = {}; npcBubbles = []; npcWasNear = {};
+    state = freshState();
+    save(); renderLog(); setupDay();
+  };
+
+  __rt.onWin('keydown', e => {
+    if (e.repeat) return; ensureAudio();
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') ctrl.left = true;
+    else if (e.code === 'ArrowRight' || e.code === 'KeyD') ctrl.right = true;
+    else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); ctrl.jumpBuf = 0.14; }
+    else if (e.code === 'KeyJ' || e.code === 'KeyE' || e.code === 'KeyF') triggerAttack();
+    else if (e.code === 'KeyK' || e.code === 'ShiftLeft') triggerDash();
+  });
+  __rt.onWin('keyup', e => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') ctrl.left = false;
+    else if (e.code === 'ArrowRight' || e.code === 'KeyD') ctrl.right = false;
+  });
+  __rt.onWin('resize', resize);
+
+  resize(); renderLog(); setupDay(); __rt.raf(loop);
+
+      },
+      e3: function(__rt) {
+
+  const SAVE_KEY = 'alter_ego_e3_8bit_v2';
+
+  // --- Era 3 Tiers (8-Bit Retro, Iron Age) ---
+  const E3_TIERS = [
+    null,
+    { tier: 1, name: 'Classic 8-Bit',   cost: 0,    shards: 0,  cred: 0,  quip: 'Warm sandstone and crisp pixels. Welcome to the Iron Age.' },
+    { tier: 2, name: 'Pixel Masonry',   cost: 55,   shards: 2,  cred: 1,  quip: 'Stone blocks and brick walls snap onto the grid.' },
+    { tier: 3, name: 'Color & Chiptune',cost: 95,   shards: 4,  cred: 2,  quip: 'Full NES color unlocked! Square waves hum in the distance.' },
+    { tier: 4, name: 'Double Jump + Shop',cost: 150, shards: 6,  cred: 3,  quip: 'Double Jump unlocked! Scroll right across the town road for SHOP.' },
+    { tier: 5, name: 'Hitstop & Dust',  cost: 220,  shards: 9,  cred: 4,  quip: 'Crisper pixels, floating numbers, footsteps, and heavy hit impact.' },
+    { tier: 6, name: 'Dash & Crates',   cost: 300,  shards: 12, cred: 5,  quip: 'DASH unlocked for Night runs. Smash wooden Supply Crates for coins!' },
+    { tier: 7, name: '3-Wave & Combo',  cost: 410,  shards: 16, cred: 7,  quip: '3-hit sword combo and deeper Night runs. Something stirs past wave 2.' },
+    { tier: 8, name: 'High Citadel',    cost: 540,  shards: 22, cred: 9,  quip: 'Torchlit walls and full 8-bit polish. Wait until nightfall.' },
+  ];
+
+  // --- Iron Age Work Tiers ---
+  const JOBS = [
+    { id: 'ore',    name: 'Haul Iron Ore',    hrs: 4, pay: 30, cred: 1, reqTier: 1 },
+    { id: 'brick',  name: 'Stack Mud Bricks', hrs: 4, pay: 48, cred: 1, reqTier: 2 },
+    { id: 'forge',  name: 'Pump Bellows',     hrs: 4, pay: 70, cred: 2, reqTier: 4 },
+    { id: 'guard',  name: 'Gate Watch',       hrs: 6, pay: 115, cred: 3, reqTier: 6 },
+  ];
+
+  // --- Day-Only Shop Gear (staggered unlocks T4–T7) ---
+  const SHOP = [
+    { id: 'w_shiv',  slot: 'weapon', name: 'Iron Shiv',     cost: 65,  dmg: 6,  reqTier: 4 },
+    { id: 'w_spear', slot: 'weapon', name: 'Bronze Spear',  cost: 150, dmg: 12, reqTier: 5 },
+    { id: 'w_glav',  slot: 'weapon', name: 'Legion Blade',  cost: 290, dmg: 20, reqTier: 7 },
+    { id: 'a_tunic', slot: 'armor',  name: 'Padded Tunic',  cost: 75,  hp: 22,  reqTier: 4 },
+    { id: 'a_mail',  slot: 'armor',  name: 'Ring Mail',     cost: 195, hp: 45,  reqTier: 6 },
+    { id: 'c_wrap',  slot: 'item',   name: 'Herbal Wrap',   cost: 30,  heal: 26,reqTier: 4 },
+  ];
+
+  // --- In-world Iron Age Villager Speech Bubbles (passing remarks, 30s cd) ---
+  const NPC_CHAT = {
+    barks: {
+      elder:  ['You look wiped out. Sleep rough?', 'Town feels bigger every morning.', 'Keep an eye on the clock!'],
+      mason:  ['These bricks won’t stack themselves.', 'Heard clanging out past midnight…', 'Good stone keeps the roof up.'],
+      smith:  ['Fresh gear past the signpost!', 'Spend your coins before dusk.', 'Sharp blade, quiet night.'],
+      oracle: ['Every brick snaps right to the grid.', 'Something keeps watching from the dark.', 'Every upgrade shifts the grid.'],
+    },
+    home: [
+      '[Elder] Door’s open whenever you’re ready to turn in.',
+      '[Elder] You were muttering about stone walls in your sleep.',
+    ],
+    job: [
+      '[Mason] Solid shift. Here’s your coins.',
+      '[Mason] Hands dusty, purse heavier.',
+    ],
+    shop: [
+      '[Smith] Fine craft. Don’t lose it.',
+      '[Smith] Tested on real slag. Mostly.',
+    ],
+    coin: ['[Scout] Nice! Loose coins on the ledge.'],
+    wakeKo: [
+      '“Man, my head really hurts. Probably should drink more water.”',
+      '“Why does my knee hurt?”',
+      '“Where’d this bruise come from? Must’ve kicked the wall in my sleep.”',
+      '“Ugh… must’ve rolled off the cot again.”',
+    ],
+  };
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  // --- Chiptune Web Audio (unlocks at E3·T3) ---
+  let audioCtx = null, muted = false;
+  function ensureAudio() {
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function chip(f, d, type = 'square', vol = 0.04, slide = null) {
+    if (muted || !audioCtx || state.tier < 3) return;
+    const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, now);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + d);
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + d);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now); o.stop(now + d);
+  }
+  const sfx = {
+    jump:   (dbl) => chip(dbl ? 390 : 260, 0.1, 'square', 0.032, dbl ? 620 : 420),
+    atk:    (c)   => chip(c === 3 ? 190 : 240, 0.08, 'sawtooth', 0.035, 95),
+    hit:    ()    => chip(125, 0.09, 'square', 0.045, 58),
+    dash:   ()    => chip(480, 0.08, 'triangle', 0.035, 190),
+    coin:   ()    => { chip(660, 0.07, 'square', 0.035); __rt.timeout(() => chip(990, 0.11, 'square', 0.035), 55); },
+    evolve: ()    => [330, 440, 554, 659, 880].forEach((f, i) => __rt.timeout(() => chip(f, 0.13, 'square', 0.035), i * 60)),
+  };
+
+  // --- Save State ---
+  function freshState() {
+    return {
+      day: 1,
+      tier: 1,
+      e3Cleared: false,
+      cu: 30,
+      shards: 0,
+      cred: 0,
+      hoursLeft: 16,
+      injured: false,
+      phase: 'day',
+      owned: [],
+      equipped: { weapon: null, armor: null },
+      herbs: 1,
+      log: ['[Narrator] Warm sandstone and crisp pixels. Welcome to Era 3: 8-Bit Retro.'],
+      run: null,
+    };
+  }
+  let state = (() => {
+    try { const s = JSON.parse(localStorage.getItem(SAVE_KEY)); return s && s.tier ? { ...freshState(), ...s } : freshState(); }
+    catch { return freshState(); }
+  })();
+  const save = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch {} };
+
+  const maxHP = () => {
+    const a = SHOP.find(g => g.id === state.equipped.armor);
+    return 60 + (state.tier - 1) * 7 + (a ? a.hp : 0);
+  };
+  const atkDmg = () => {
+    const w = SHOP.find(g => g.id === state.equipped.weapon);
+    return 11 + (state.tier - 1) * 3 + (w ? w.dmg : 0);
+  };
+  const maxHours = () => state.injured ? 8 : 16;
+  const fmtClock = () => {
+    const h = Math.min(22, 6 + (16 - state.hoursLeft));
+    return `D${state.day} · ${String(h).padStart(2, '0')}:00`;
+  };
+
+  // --- DOM ---
+  const shellEl = document.getElementById('shell');
+  const hudTier = document.getElementById('hud-tier');
+  const hudClock = document.getElementById('hud-clock');
+  const hudCu = document.getElementById('hud-cu');
+  const hudSh = document.getElementById('hud-sh');
+  const hudHp = document.getElementById('hud-hp');
+  const nightHud = document.getElementById('night-hud');
+  const nightWave = document.getElementById('night-wave');
+  const nightLoot = document.getElementById('night-loot');
+  const btnExtract = document.getElementById('btn-extract');
+  const btnFlee = document.getElementById('btn-flee');
+  const btnDash = document.getElementById('c-dash');
+  const btnHeal = document.getElementById('c-heal');
+  const btnAtk = document.getElementById('c-atk');
+  const btnMute = document.getElementById('btn-mute');
+  const drawer = document.getElementById('drawer');
+  const drTitle = document.getElementById('dr-title');
+  const drBody = document.getElementById('dr-body');
+  const logEl = document.getElementById('live-log');
+
+  function logMsg(txt) {
+    state.log.push(txt);
+    if (state.log.length > 40) state.log.shift();
+    renderLog();
+    save();
+  }
+  function renderLog() {
+    logEl.innerHTML = state.log.slice(-14).map(l => `<div>${l}</div>`).join('');
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function updateHUD() {
+    const isNight = state.phase === 'night';
+    shellEl.classList.toggle('night', isNight);
+    shellEl.classList.toggle('nes', !isNight && state.tier >= 3);
+    hudTier.textContent = `E3·T${state.tier}`;
+    hudClock.textContent = isNight ? 'NIGHT' : fmtClock() + (state.injured ? '!' : '');
+    hudCu.textContent = `${state.cu} coins`;
+    hudSh.textContent = `◆${state.shards}`;
+    const hp = isNight && state.run ? Math.max(0, state.run.hp) : maxHP();
+    hudHp.textContent = `HP ${hp}`;
+
+    nightHud.classList.toggle('hidden', !isNight);
+    if (isNight && state.run) {
+      nightWave.textContent = `NIGHT W${state.run.wave}/${state.run.maxWaves}`;
+      nightLoot.textContent = `${state.run.cu} coins · ◆${state.run.shards}`;
+    }
+    btnAtk.textContent = isNight ? 'ATK' : 'USE';
+    btnDash.classList.toggle('hidden', state.tier < 6 || !isNight);
+    btnHeal.classList.toggle('hidden', !isNight || state.herbs <= 0);
+    btnHeal.textContent = `WRAP(${state.herbs})`;
+    btnFlee.classList.toggle('hidden', !isNight || !state.run || state.run.cleared);
+  }
+
+  // --- World Layout (2 screens during Day at T4+: SHOP on screen 2) ---
+  const STATIONS = [
+    { id: 'home',   x: 0.18, label: 'HOME',   w: 44, h: 40, reqTier: 1, npc: 'elder' },
+    { id: 'job',    x: 0.50, label: 'JOB',    w: 46, h: 44, reqTier: 1, npc: 'mason' },
+    { id: 'evolve', x: 0.82, label: 'EVOLVE', w: 46, h: 52, reqTier: 1, npc: 'oracle' },
+    { id: 'shop',   x: 1.44, label: 'SHOP',   w: 48, h: 42, reqTier: 4, npc: 'smith' },
+  ];
+
+  const GRAVITY = 2.6, JUMP_V = 1.28;
+  let platforms = [], coins = [], crates = [], enemies = [], particles = [], floats = [];
+  let npcBarkCd = {}, npcBubbles = [], npcWasNear = {}, camX = 0;
+  let nearStation = null, drawerOpen = false, hitstop = 0, shake = 0, gTime = 0, lastTs = 0;
+  const ctrl = { left: false, right: false, jumpBuf: 0, atkCd: 0, dashCd: 0, combo: 0, comboT: 0 };
+  let pl = { x: 0.16, y: 0, vx: 0, vy: 0, facing: 1, grounded: true, jumpsLeft: 1, atkT: 0, dashT: 0, inv: 0, walk: 0, comboVis: 0 };
+
+  function maxJumps() { return state.tier >= 4 ? 2 : 1; }
+
+  function setupDay() {
+    state.phase = 'day';
+    state.run = null;
+    camX = 0;
+    btnExtract.classList.add('hidden');
+    pl = { x: 0.16, y: 0, vx: 0, vy: 0, facing: 1, grounded: true, jumpsLeft: maxJumps(), atkT: 0, dashT: 0, inv: 0, walk: 0, comboVis: 0 };
+    enemies = []; crates = []; particles = []; floats = []; npcBubbles = []; npcWasNear = {};
+    if (state.tier >= 2) {
+      platforms = [
+        { x: 0.24, w: 0.18, y: 0.18 },
+        { x: 0.56, w: 0.20, y: 0.24 },
+      ];
+      coins = [
+        { x: 0.33, y: 0.23, got: false },
+        { x: 0.66, y: 0.29, got: false },
+      ];
+      if (state.tier >= 4) {
+        platforms.push({ x: 1.12, w: 0.20, y: 0.20 });
+        coins.push({ x: 1.22, y: 0.25, got: false });
+      }
+    } else {
+      platforms = []; coins = [];
+    }
+    updateHUD();
+  }
+
+  function startNight() {
+    drawer.classList.add('hidden'); drawerOpen = false;
+    state.phase = 'night';
+    const startHp = state.injured ? Math.max(18, Math.floor(maxHP() * 0.65)) : maxHP();
+    const maxW = state.tier >= 7 ? 3 : 2;
+    state.run = { hp: startHp, wave: 1, maxWaves: maxW, cu: 0, shards: 0, cred: 0, cleared: false };
+    pl = { x: 0.16, y: 0, vx: 0, vy: 0, facing: 1, grounded: true, jumpsLeft: maxJumps(), atkT: 0, dashT: 0, inv: 0, walk: 0, comboVis: 0 };
+    particles = []; floats = []; npcBubbles = []; camX = 0;
+    platforms = state.tier >= 2
+      ? [{ x: 0.14, w: 0.24, y: 0.19 }, { x: 0.62, w: 0.24, y: 0.19 }, { x: 0.39, w: 0.22, y: 0.29 }]
+      : [];
+    crates = state.tier >= 6
+      ? [{ x: 0.26, y: 0.19, hp: 1, val: 20 + state.tier * 6 }, { x: 0.78, y: 0, hp: 1, val: 24 + state.tier * 6 }]
+      : [];
+    btnExtract.classList.add('hidden');
+    spawnWave();
+    logMsg('[Night] The torches flicker out. You step into the stone yard.');
+    updateHUD();
+  }
+
+  function spawnWave() {
+    const w = state.run.wave;
+    const isFinal = w >= state.run.maxWaves;
+    const isBoss = isFinal && state.tier >= 8 && !state.e3Cleared;
+    const count = isBoss ? 1 : 2 + w + (state.tier >= 5 ? 1 : 0);
+    enemies = [];
+    for (let i = 0; i < count; i++) {
+      const hp = isBoss ? 165 : 26 + state.tier * 8 + w * 9;
+      enemies.push({
+        x: Math.min(0.92, 0.56 + i * 0.13),
+        y: 0, vy: 0, grounded: true,
+        hp, maxHp: hp,
+        dir: -1, flash: 0, t: 0.6 + i * 0.35,
+        boss: isBoss,
+        tele: false,
+      });
+    }
+    if (isBoss) logMsg('[Night] The iron gate slams shut. A colossal sentinel rises.');
+  }
+
+  function finishNight(survived) {
+    const r = state.run;
+    if (!r) return;
+    if (survived) {
+      state.cu += r.cu; state.shards += r.shards; state.cred += r.cred;
+      state.injured = false;
+      logMsg(`[Wake] Morning! Kept +${r.cu} coins, +◆${r.shards}, +★${r.cred}.`);
+    } else {
+      state.injured = true;
+      logMsg(`[KO] Lost ${r.cu} coins & ◆${r.shards}. ${pick(NPC_CHAT.wakeKo)}`);
+    }
+    state.day++;
+    state.hoursLeft = maxHours();
+    save();
+    setupDay();
+  }
+
+  // --- Drawer ---
+  document.getElementById('dr-close').onclick = () => { drawer.classList.add('hidden'); drawerOpen = false; };
+  function openDrawer(id) {
+    drawerOpen = true;
+    ctrl.left = false; ctrl.right = false;
+    drawer.classList.remove('hidden');
+    drBody.innerHTML = '';
+
+    if (id === 'home') {
+      drTitle.textContent = 'HOME — CALL IT A DAY';
+      drBody.innerHTML = `
+        <div class="text-slate-300 italic mb-1">${pick(NPC_CHAT.home)}</div>
+        <div class="text-[9px] text-amber-200/90 mb-2">Clock: ${fmtClock()} (${state.hoursLeft}h left)${state.injured ? ' · INJURED (8h morning)' : ''}</div>
+        <button id="act-sleep" type="button" class="px-btn w-full py-1.5 bg-indigo-700 text-white">Go to Sleep</button>`;
+      document.getElementById('act-sleep').onclick = () => startNight();
+    } else if (id === 'job') {
+      drTitle.textContent = `JOB BOARD (${state.hoursLeft}h left)`;
+      JOBS.forEach(j => {
+        const unlocked = state.tier >= j.reqTier;
+        const canAfford = unlocked && state.hoursLeft >= j.hrs;
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.disabled = !canAfford;
+        row.className = `px-btn w-full p-1.5 text-left flex justify-between items-center ${canAfford ? 'bg-slate-800 text-white' : 'bg-slate-900 text-slate-500 opacity-70'}`;
+        row.innerHTML = `<span>${j.name} (${j.hrs}h)</span><span>${unlocked ? `+${j.pay} coins` : `T${j.reqTier}`}</span>`;
+        if (canAfford) row.onclick = () => {
+          state.hoursLeft -= j.hrs; state.cu += j.pay; state.cred += j.cred;
+          sfx.coin(); logMsg(`${pick(NPC_CHAT.job)} (+${j.pay} coins)`);
+          save(); updateHUD();
+          if (state.hoursLeft <= 0) startNight(); else openDrawer('job');
+        };
+        drBody.appendChild(row);
+      });
+    } else if (id === 'shop') {
+      drTitle.textContent = `IRON SMITH (${state.cu} coins)`;
+      SHOP.forEach(g => {
+        const unlocked = state.tier >= g.reqTier;
+        const owned = g.slot !== 'item' && state.owned.includes(g.id);
+        const canBuy = unlocked && !owned && state.cu >= g.cost;
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.disabled = !canBuy;
+        row.className = `px-btn w-full p-1.5 text-left flex justify-between items-center ${canBuy ? 'bg-slate-800 text-white' : 'bg-slate-900 text-slate-500 opacity-75'}`;
+        const stat = g.dmg ? `+${g.dmg} ATK` : (g.hp ? `+${g.hp} HP` : `+${g.heal} HP`);
+        row.innerHTML = `<span>${g.name} (${stat})</span><span>${!unlocked ? `T${g.reqTier}` : (owned ? 'OWNED' : `${g.cost} coins`)}</span>`;
+        if (canBuy) row.onclick = () => {
+          state.cu -= g.cost;
+          if (g.slot === 'item') state.herbs++;
+          else { state.owned.push(g.id); state.equipped[g.slot] = g.id; }
+          sfx.coin(); logMsg(`${pick(NPC_CHAT.shop)} (${g.name})`);
+          save(); updateHUD(); openDrawer('shop');
+        };
+        drBody.appendChild(row);
+      });
+    } else if (id === 'evolve') {
+      drTitle.textContent = `EVOLVE — ERA 3 · TIER ${state.tier}/8`;
+      const nt = E3_TIERS[state.tier + 1];
+      if (!nt) {
+        drBody.innerHTML = `<div class="p-2 border border-amber-300 bg-slate-800 text-center font-bold">${state.e3Cleared ? 'Era 3 Complete → Era 4: 16-Bit Kingdom!' : 'Something ancient waits deeper in the night…'}</div>`;
+      } else {
+        const ok = state.cu >= nt.cost && state.shards >= nt.shards && state.cred >= nt.cred;
+        drBody.innerHTML = `
+          <div class="font-bold text-amber-200">Next: E3·T${nt.tier} — ${nt.name}</div>
+          <div class="text-[9px] text-slate-300 mb-1">Need: ${nt.cost} coins · ◆${nt.shards} · ★${nt.cred} (Have: ${state.cu} · ◆${state.shards} · ★${state.cred})</div>
+          <button id="act-ev" type="button" ${ok ? '' : 'disabled'} class="px-btn w-full py-1.5 ${ok ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-500'}">EVOLVE → T${nt.tier}</button>`;
+        if (ok) document.getElementById('act-ev').onclick = () => {
+          state.cu -= nt.cost; state.shards -= nt.shards; state.cred -= nt.cred;
+          state.tier++; sfx.evolve(); logMsg(`[E3·T${nt.tier}] ${nt.quip}`);
+          drawer.classList.add('hidden'); drawerOpen = false;
+          save(); setupDay();
+        };
+      }
+    }
+  }
+
+  // --- Combat & Actions ---
+  function addFloat(x, y, text, col = '#fff') { floats.push({ x, y, text, col, life: 0.65 }); }
+  function burst(x, y, col, n = 6) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, s = 0.08 + Math.random() * 0.24;
+      particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.abs(Math.sin(a)) * s + 0.14, life: 0.34, col });
+    }
+  }
+
+  function triggerAttack() {
+    ensureAudio();
+    if (state.phase === 'day') {
+      if (nearStation && !drawerOpen) openDrawer(nearStation.id);
+      return;
+    }
+    if (!state.run || ctrl.atkCd > 0) return;
+    if (state.tier >= 7) {
+      ctrl.combo = ctrl.comboT > 0 ? (ctrl.combo % 3) + 1 : 1;
+      ctrl.comboT = 0.65;
+      ctrl.atkCd = ctrl.combo === 3 ? 0.3 : 0.18;
+    } else {
+      ctrl.combo = 1; ctrl.atkCd = 0.25;
+    }
+    pl.atkT = 0.14; pl.comboVis = ctrl.combo; sfx.atk(ctrl.combo);
+    const dmg = Math.round(atkDmg() * (ctrl.combo === 3 ? 1.5 : 1));
+    const reach = ctrl.combo === 3 ? 0.19 : 0.15;
+
+    enemies.forEach(e => {
+      const dx = e.x - pl.x;
+      if ((Math.sign(dx) === pl.facing || Math.abs(dx) < 0.05) && Math.abs(dx) < reach && Math.abs(e.y - pl.y) < 0.18) {
+        e.hp -= dmg; e.flash = 0.14;
+        e.x = Math.max(0.06, Math.min(0.94, e.x + pl.facing * (ctrl.combo === 3 ? 0.06 : 0.03)));
+        if (state.tier >= 5) { addFloat(e.x, e.y + 0.16, `${dmg}`, ctrl.combo === 3 ? '#fde047' : '#fff'); hitstop = 0.026; shake = 0.08; burst(e.x, e.y + 0.08, '#fde047', 6); }
+        sfx.hit();
+        if (e.hp <= 0) {
+          const cu = e.boss ? 160 : 28 + state.tier * 12;
+          const sh = e.boss ? 8 : 2 + Math.floor(state.tier * 0.6);
+          const cr = e.boss ? 8 : 1 + (state.tier >= 5 ? 1 : 0);
+          state.run.cu += cu; state.run.shards += sh; state.run.cred += cr;
+          if (state.tier >= 5) addFloat(e.x, e.y + 0.23, `+${cu} coins ◆${sh}`, '#86efac');
+          if (e.boss) { state.e3Cleared = true; logMsg('[Night] The sentinel shatters! Era 3 complete → Era 4: 16-Bit Kingdom.'); try { if (true) __rt.emit({ type: 'AE_ERA_COMPLETE', from: 'e3', to: 'done' }, '*'); } catch {} }
+        }
+      }
+    });
+    enemies = enemies.filter(e => e.hp > 0);
+
+    // Supply Crates (smashable even after clearing final wave/boss!)
+    crates.forEach(c => {
+      const dx = c.x - pl.x;
+      if ((Math.sign(dx) === pl.facing || Math.abs(dx) < 0.06) && Math.abs(dx) < reach && Math.abs(c.y - pl.y) < 0.17) {
+        c.hp = 0; state.run.cu += c.val; sfx.coin();
+        addFloat(c.x, c.y + 0.15, `+${c.val} coins`, '#86efac');
+        burst(c.x, c.y + 0.08, '#fbbf24', 8);
+        logMsg(`[Night] Smashed a supply crate (+${c.val} coins).`);
+      }
+    });
+    crates = crates.filter(c => c.hp > 0);
+
+    if (enemies.length === 0 && !state.run.cleared) {
+      if (state.run.wave < state.run.maxWaves) { state.run.wave++; spawnWave(); }
+      else {
+        state.run.cleared = true;
+        btnExtract.classList.remove('hidden');
+        logMsg('[Night] The yard falls quiet. Tap WAKE & BANK to keep your loot.');
+      }
+    }
+    updateHUD();
+  }
+
+  function triggerDash() {
+    if (state.phase !== 'night' || state.tier < 6 || ctrl.dashCd > 0 || drawerOpen) return;
+    ensureAudio();
+    ctrl.dashCd = 0.72; pl.dashT = 0.16; pl.inv = 0.28; sfx.dash();
+    burst(pl.x, pl.y + 0.06, '#e2e8f0', 5);
+  }
+
+  // --- Loop ---
+  function step(dt) {
+    if (hitstop > 0) { hitstop -= dt; return; }
+    if (shake > 0) shake = Math.max(0, shake - dt * 0.6);
+    if (drawerOpen) return;
+
+    ctrl.atkCd = Math.max(0, ctrl.atkCd - dt);
+    ctrl.dashCd = Math.max(0, ctrl.dashCd - dt);
+    ctrl.jumpBuf = Math.max(0, ctrl.jumpBuf - dt);
+    ctrl.comboT = Math.max(0, ctrl.comboT - dt);
+    pl.atkT = Math.max(0, pl.atkT - dt);
+    pl.dashT = Math.max(0, pl.dashT - dt);
+    pl.inv = Math.max(0, pl.inv - dt);
+
+    const move = (ctrl.right ? 1 : 0) - (ctrl.left ? 1 : 0);
+    const spd = 0.37;
+    if (pl.dashT > 0) pl.vx = pl.facing * spd * 2.25;
+    else {
+      pl.vx = move * spd;
+      if (move !== 0) {
+        pl.facing = move; pl.walk += dt * 12;
+        if (state.tier >= 5 && pl.grounded && Math.random() < dt * 12) {
+          particles.push({ x: pl.x - pl.facing * 0.015, y: pl.y + 0.01, vx: -pl.facing * 0.05, vy: 0.04, life: 0.24, col: state.phase === 'night' ? '#94a3b8' : '#cbd5e1' });
+        }
+      }
+    }
+
+    const prevY = pl.y;
+    const maxCam = (state.phase === 'day' && state.tier >= 4) ? 1.0 : 0;
+    const maxWorldX = maxCam > 0 ? 1.95 : 0.95;
+    pl.x = Math.max(0.05, Math.min(maxWorldX, pl.x + pl.vx * dt));
+    const targetCam = Math.max(0, Math.min(maxCam, pl.x - 0.5));
+    camX += (targetCam - camX) * Math.min(1, dt * 8);
+
+    if (ctrl.jumpBuf > 0 && (pl.grounded || pl.jumpsLeft > 0)) {
+      const isDbl = !pl.grounded;
+      pl.vy = isDbl ? JUMP_V * 0.94 : JUMP_V;
+      pl.grounded = false;
+      pl.jumpsLeft = Math.max(0, (isDbl ? pl.jumpsLeft : maxJumps()) - 1);
+      ctrl.jumpBuf = 0;
+      sfx.jump(isDbl);
+      if (isDbl) burst(pl.x, pl.y + 0.01, '#fff', 4);
+    }
+
+    pl.vy -= GRAVITY * dt;
+    pl.y += pl.vy * dt;
+    const wasG = prevY <= 0.005 || pl.grounded;
+    pl.grounded = false;
+    for (const p of platforms) {
+      if (pl.vy <= 0 && pl.x > p.x - 0.02 && pl.x < p.x + p.w + 0.02 && prevY >= p.y - 0.04 && pl.y <= p.y) {
+        pl.y = p.y; pl.vy = 0; pl.grounded = true; pl.jumpsLeft = maxJumps();
+      }
+    }
+    if (pl.y <= 0) { pl.y = 0; pl.vy = 0; pl.grounded = true; pl.jumpsLeft = maxJumps(); }
+    if (state.tier >= 5 && pl.grounded && !wasG && Math.abs(prevY - pl.y) > 0.01) {
+      burst(pl.x, pl.y + 0.01, '#cbd5e1', 4);
+    }
+
+    btnDash.style.opacity = ctrl.dashCd > 0 ? '0.45' : '1';
+
+    if (state.phase === 'day') {
+      coins.forEach(c => {
+        if (!c.got && Math.abs(c.x - pl.x) < 0.06 && Math.abs(c.y - (pl.y + 0.08)) < 0.1) {
+          c.got = true; state.cu += 15; sfx.coin();
+          addFloat(c.x, c.y + 0.05, '+15 coins', '#fde047'); logMsg(pick(NPC_CHAT.coin));
+          save(); updateHUD();
+        }
+      });
+      nearStation = null;
+      for (const s of STATIONS) {
+        if (state.tier < s.reqTier) continue;
+        if (Math.abs(pl.x - s.x) < 0.085 && pl.y < 0.1) { nearStation = s; break; }
+      }
+      btnAtk.style.opacity = nearStation ? '1' : '0.45';
+
+      // Passing villager speech bubbles — ONLY on active movement, 30s cooldown
+      const moving = Math.abs(pl.vx) > 0.01 && pl.y < 0.1;
+      for (const s of STATIONS) {
+        if (state.tier < s.reqTier || !s.npc) continue;
+        const nearNpc = Math.abs(pl.x - (s.x + 0.06)) < 0.085 && pl.y < 0.1;
+        if (nearNpc && !npcWasNear[s.npc] && moving && gTime >= (npcBarkCd[s.npc] || 0)) {
+          npcBarkCd[s.npc] = gTime + 30;
+          const lines = NPC_CHAT.barks[s.npc];
+          if (lines) {
+            npcBubbles = npcBubbles.filter(b => b.npc !== s.npc);
+            npcBubbles.push({ npc: s.npc, s, text: pick(lines), life: 3.4 });
+          }
+        }
+        npcWasNear[s.npc] = nearNpc;
+      }
+    } else if (state.run && !state.run.cleared) {
+      btnAtk.style.opacity = '1';
+      for (const e of enemies) {
+        e.flash = Math.max(0, e.flash - dt);
+        e.t -= dt;
+        const dx = pl.x - e.x;
+        e.dir = dx >= 0 ? 1 : -1;
+        const ePrevY = e.y;
+        e.vy = (e.vy || 0) - GRAVITY * dt;
+        e.y += e.vy * dt;
+        e.grounded = false;
+        const dropDown = pl.y < e.y - 0.08;
+        if (!dropDown) {
+          for (const p of platforms) {
+            if (e.vy <= 0 && e.x > p.x - 0.02 && e.x < p.x + p.w + 0.02 && ePrevY >= p.y - 0.04 && e.y <= p.y) {
+              e.y = p.y; e.vy = 0; e.grounded = true;
+            }
+          }
+        }
+        if (e.y <= 0) { e.y = 0; e.vy = 0; e.grounded = true; }
+        if (e.grounded && pl.y > e.y + 0.08 && Math.abs(dx) < 0.36) { e.vy = JUMP_V * 0.9; e.grounded = false; }
+
+        if (e.tele) {
+          if (e.t <= 0) {
+            e.tele = false; e.t = e.boss ? 1.15 : 1.35;
+            e.x = Math.max(0.06, Math.min(0.94, e.x + e.dir * 0.08));
+            if (Math.abs(pl.x - e.x) < 0.13 && Math.abs(pl.y - e.y) < 0.15 && pl.inv <= 0) {
+              const ed = e.boss ? 16 : 8 + state.tier;
+              state.run.hp -= ed; pl.inv = 0.6; shake = 0.12; sfx.hit();
+              addFloat(pl.x, pl.y + 0.18, `-${ed}`, '#fb7185');
+              updateHUD();
+              if (state.run.hp <= 0) { finishNight(false); return; }
+            }
+          }
+        } else {
+          if (Math.abs(dx) > 0.11) e.x = Math.max(0.06, Math.min(0.94, e.x + e.dir * (e.boss ? 0.12 : 0.145) * dt));
+          else if (e.t <= 0) { e.tele = true; e.t = 0.42; }
+        }
+      }
+    } else {
+      btnAtk.style.opacity = '1';
+    }
+
+    particles = particles.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 1.5 * dt; p.life -= dt; return p.life > 0; });
+    floats = floats.filter(f => { f.y += 0.24 * dt; f.life -= dt; return f.life > 0; });
+    npcBubbles = npcBubbles.filter(b => { b.life -= dt; return b.life > 0; });
+  }
+
+  // --- Pixel-Art Renderer ---
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0;
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    W = Math.max(240, Math.round(r.width));
+    H = Math.max(140, Math.round(r.height));
+    canvas.width = W; canvas.height = H;
+    ctx.imageSmoothingEnabled = false;
+  }
+  __rt.onWin('resize', resize);
+
+  function palette(isNight) {
+    const t = state.tier;
+    if (isNight) {
+      return {
+        sky: t >= 8 ? '#0e1124' : '#141830',
+        skyMid: '#1e2444',
+        ground: '#2b334c',
+        turf: '#465275',
+        brick: '#262d42',
+        wall: '#3c4560',
+        roof: '#5a3a4a',
+        roofHi: '#754b5e',
+        hi: '#64748b',
+        ink: '#e5e7eb',
+        outline: '#0b0e18',
+        pl: '#5bb5f2',
+        en: '#e1496a',
+        sun: '#f3e7c4',
+        hill: '#19203a',
+      };
+    }
+    return {
+      sky: t >= 3 ? '#6ca6d9' : '#78abd6',
+      skyMid: t >= 3 ? '#a9d0ec' : '#9cc4e2',
+      skyLow: t >= 3 ? '#efe5c8' : '#78abd6',
+      ground: '#7f6d58',
+      turf: '#4f8c4a',
+      brick: '#94816b',
+      wall: '#d6c3a5',
+      roof: '#b84a39',
+      roofHi: '#d1624e',
+      hi: '#e6d8be',
+      ink: '#241e26',
+      outline: '#1f1921',
+      pl: '#c83e3b',
+      en: '#7e3ca6',
+      sun: '#f7d560',
+      hill: '#5b8a58',
+    };
+  }
+
+  function pxRect(x, y, w, h, col) {
+    ctx.fillStyle = col;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  }
+
+  function drawHero(x, y, dir, atkT, pal, walkPhase) {
+    const s = 2; // 2px pixel scale
+    const ox = Math.round(x), oy = Math.round(y);
+    const leg = Math.abs(pl.vx) > 0.05 ? Math.round(Math.sin(walkPhase) * 2) : 0;
+    // Boots / legs
+    pxRect(ox - 2 * s + leg, oy - 3 * s, 2 * s, 3 * s, pal.ink);
+    pxRect(ox + 1 * s - leg, oy - 3 * s, 2 * s, 3 * s, pal.ink);
+    // Tunic / torso
+    pxRect(ox - 3 * s, oy - 9 * s, 6 * s, 6 * s, pal.pl);
+    // Belt
+    pxRect(ox - 3 * s, oy - 5 * s, 6 * s, 1 * s, pal.sun);
+    // Head
+    pxRect(ox - 3 * s, oy - 14 * s, 6 * s, 5 * s, '#f2cca8');
+    // Hair / headband
+    pxRect(ox - 3 * s, oy - 15 * s, 6 * s, 2 * s, pal.ink);
+    // Eye
+    pxRect(ox + (dir > 0 ? 1 : -2) * s, oy - 12 * s, 1 * s, 1 * s, pal.ink);
+    // Iron sword
+    if (atkT > 0) {
+      const reach = pl.comboVis === 3 ? 13 : 9;
+      pxRect(ox + (dir > 0 ? 3 * s : -reach * s), oy - 8 * s, reach * s, 2 * s, pl.comboVis === 3 ? '#fde047' : '#e2e8f0');
+    } else {
+      pxRect(ox + (dir > 0 ? 3 * s : -4 * s), oy - 10 * s, 1 * s, 5 * s, '#cbd5e1');
+    }
+  }
+
+  function drawEnemy(x, y, e, pal) {
+    const s = e.boss ? 4 : 2;
+    const ox = Math.round(x), oy = Math.round(y);
+    const body = e.flash > 0 ? '#fde047' : (e.boss ? '#7c3aed' : pal.en);
+    const lean = e.tele ? -e.dir * 3 : 0;
+    pxRect(ox - 4 * s + lean, oy - 9 * s, 8 * s, 8 * s, body);
+    pxRect(ox - 3 * s + lean, oy - 1 * s, 2 * s, 1 * s, pal.ink);
+    pxRect(ox + 1 * s + lean, oy - 1 * s, 2 * s, 1 * s, pal.ink);
+    // Eyes
+    pxRect(ox - 2 * s + lean, oy - 6 * s, 1.5 * s, 1.5 * s, '#fde047');
+    pxRect(ox + 1 * s + lean, oy - 6 * s, 1.5 * s, 1.5 * s, '#fde047');
+    if (e.tele) {
+      ctx.fillStyle = '#fde047'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('!', ox, oy - 11 * s);
+    }
+    if (e.boss || e.hp < e.maxHp) {
+      const bw = e.boss ? 44 : 22;
+      pxRect(ox - bw / 2, oy - 10 * s - 6, bw, 4, '#000');
+      pxRect(ox - bw / 2 + 1, oy - 10 * s - 5, Math.max(0, (bw - 2) * (e.hp / e.maxHp)), 2, '#ef4444');
+    }
+  }
+
+  function draw() {
+    if (!W) resize();
+    const isNight = state.phase === 'night';
+    const t = state.tier;
+    const pal = palette(isNight);
+    const gY = Math.round(H - 28);
+
+    ctx.save();
+    if (shake > 0) ctx.translate(Math.round((Math.random() - 0.5) * shake * 16), Math.round((Math.random() - 0.5) * shake * 16));
+
+    // Layered classic 8-bit sky
+    pxRect(0, 0, W, H, pal.sky);
+    if (!isNight) {
+      pxRect(0, Math.round(gY * 0.45), W, Math.round(gY * 0.30), pal.skyMid);
+      if (t >= 3) pxRect(0, Math.round(gY * 0.72), W, Math.round(gY * 0.30), pal.skyLow);
+    } else {
+      pxRect(0, Math.round(gY * 0.52), W, Math.round(gY * 0.5), pal.skyMid);
+    }
+
+    // Subtle pixel stars at Night
+    if (isNight) {
+      ctx.fillStyle = '#f8fafc';
+      for (let i = 0; i < 18; i++) {
+        const sx = (i * 47 + 13) % W, sy = (i * 29 + 11) % (gY - 32);
+        if ((Math.floor(gTime * 2) + i) % 5 !== 0) ctx.fillRect(sx, sy, 2, 2);
+      }
+      // Pixel moon
+      pxRect(W - 38, 18, 14, 14, pal.sun);
+      pxRect(W - 32, 18, 8, 10, pal.sky);
+    } else {
+      // Warm glowing pixel sun
+      pxRect(W - 40, 14, 20, 20, '#f5b841');
+      pxRect(W - 38, 16, 16, 16, pal.sun);
+      // Small pixel rainbow after beating the T8 boss!
+      if (state.e3Cleared) {
+        const rc = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#a855f7'];
+        const cx = Math.round(W * 0.5), cy = Math.round(gY * 0.48);
+        rc.forEach((col, bi) => {
+          const r = 34 - bi * 3;
+          ctx.fillStyle = col;
+          for (let a = 0; a <= 18; a++) {
+            const ang = Math.PI + (a / 18) * Math.PI;
+            ctx.fillRect(Math.round(cx + Math.cos(ang) * r), Math.round(cy + Math.sin(ang) * r), 3, 3);
+          }
+        });
+      }
+      // Blocky clouds
+      if (t >= 2) {
+        const cl = '#fdf7ea';
+        for (let i = 0; i < 3; i++) {
+          const cx = Math.round(((i * 150 + gTime * 8) % (W + 60)) - 30), cy = 22 + (i % 2) * 18;
+          pxRect(cx, cy, 26, 8, cl);
+          pxRect(cx + 6, cy - 5, 14, 6, cl);
+        }
+      }
+    }
+
+    // Distant pixel hills (T3+)
+    if (t >= 3 && !isNight) {
+      for (let i = 0; i < 5; i++) {
+        const hx = Math.round(((i * 110 - camX * W * 0.25) % (W + 140)) - 40);
+        pxRect(hx, gY - 26, 68, 26, pal.hill);
+        pxRect(hx + 10, gY - 38, 48, 12, pal.hill);
+        pxRect(hx + 14, gY - 38, 40, 2, '#7aa874');
+      }
+    }
+
+    // --- World-space camera layer ---
+    const worldW = (!isNight && t >= 4) ? W * 2 : W;
+    ctx.save();
+    ctx.translate(-Math.round(camX * W), 0);
+
+    // Road signpost dividing Town (Screen 1) & Shop (Screen 2)
+    if (!isNight && t >= 4) {
+      pxRect(W - 3, gY - 28, 6, 28, '#5c4033');
+      pxRect(W - 14, gY - 24, 28, 8, '#a16207');
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 8px monospace';
+      ctx.textAlign = 'right'; ctx.fillText('SHOP→', W - 18, gY - 17);
+      ctx.textAlign = 'left';  ctx.fillText('←TOWN', W + 18, gY - 17);
+    }
+
+    // Ground tiles
+    pxRect(0, gY, worldW, H - gY, pal.ground);
+    for (let x = 0; x < worldW; x += 16) {
+      pxRect(x, gY, 15, 5, pal.turf); pxRect(x + 2, gY, 6, 2, isNight ? '#5c6b94' : '#73b868');
+      if (t >= 2) pxRect(x + 1, gY + 8, 13, 8, pal.brick);
+      if (t >= 2) pxRect(x + 8, gY + 18, 13, 8, pal.brick);
+    }
+
+    // Day Village Buildings + Pixel Villagers
+    if (!isNight) {
+      STATIONS.filter(s => t >= s.reqTier).forEach((s, idx) => {
+        const bx = Math.round(s.x * W - s.w / 2), by = gY - s.h;
+        pxRect(bx - 1, by - 1, s.w + 2, s.h + 2, pal.outline);
+        pxRect(bx, by, s.w, s.h, pal.wall);
+        pxRect(bx + 2, by + 2, s.w - 4, 3, pal.hi);
+        // Pitched terracotta pixel roof
+        pxRect(bx - 5, by - 7, s.w + 10, 8, pal.outline);
+        pxRect(bx - 4, by - 6, s.w + 8, 6, pal.roof);
+        pxRect(bx + 3, by - 13, s.w - 6, 7, pal.outline);
+        pxRect(bx + 4, by - 12, s.w - 8, 6, pal.roofHi);
+        // Door
+        pxRect(bx + s.w / 2 - 7, gY - 17, 14, 17, pal.outline);
+        pxRect(bx + s.w / 2 - 6, gY - 16, 12, 16, '#4a3225');
+        // Window / Torch (T8+)
+        if (t >= 2) {
+          pxRect(bx + 5, by + 9, 10, 10, pal.outline);
+          pxRect(bx + 6, by + 10, 8, 8, t >= 8 ? '#fde047' : '#f6d57a');
+        }
+        if (t >= 8) pxRect(bx + s.w - 10, by + 14, 4, 6, Math.floor(gTime * 8) % 2 === 0 ? '#f97316' : '#fde047');
+
+        ctx.fillStyle = pal.ink; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
+        ctx.fillText(nearStation === s ? `[${s.id === 'home' ? 'SLEEP' : 'USE ' + s.label}]` : s.label, Math.round(s.x * W), by - 16);
+
+        // Pixel Villager beside building
+        const nx = Math.round(s.x * W + s.w / 2 + 12);
+        const nCol = ['#3f7cb8', '#c88032', '#7e57a6', '#b84a39'][idx % 4];
+        pxRect(nx - 3, gY - 12, 6, 8, nCol);
+        pxRect(nx - 3, gY - 18, 6, 6, '#f2cca8');
+        pxRect(nx + (pl.x * W < nx ? -2 : 1), gY - 16, 2, 2, pal.ink);
+        pxRect(nx - 3, gY - 4, 2, 4, pal.ink);
+        pxRect(nx + 1, gY - 4, 2, 4, pal.ink);
+      });
+    }
+
+    // Platforms
+    platforms.forEach(p => {
+      const px = Math.round(p.x * W), py = Math.round(gY - p.y * H * 0.78), pw = Math.round(p.w * W);
+      pxRect(px, py, pw, 8, pal.brick);
+      pxRect(px, py, pw, 2, pal.hi);
+    });
+
+    // Rooftop iron coins (Day)
+    if (!isNight) {
+      coins.forEach(c => {
+        if (c.got) return;
+        const cx = Math.round(c.x * W), cy = Math.round(gY - c.y * H * 0.78 + Math.sin(gTime * 5) * 2);
+        pxRect(cx - 4, cy - 4, 8, 8, '#c98a1c');
+        pxRect(cx - 3, cy - 3, 6, 6, '#f7d560');
+        pxRect(cx - 1, cy - 2, 2, 4, '#fff7cc');
+      });
+    }
+
+    // Supply Crates (Night T6+)
+    if (isNight) {
+      crates.forEach(c => {
+        const cx = Math.round(c.x * W), cy = Math.round(gY - c.y * H * 0.78);
+        pxRect(cx - 9, cy - 16, 18, 16, '#b46927');
+        pxRect(cx - 7, cy - 14, 14, 12, '#784118');
+        pxRect(cx - 9, cy - 9, 18, 2, '#f7d560');
+      });
+      enemies.forEach(e => drawEnemy(e.x * W, gY - e.y * H * 0.78, e, pal));
+    }
+
+    // Hero
+    if (pl.inv <= 0 || Math.floor(gTime * 16) % 2 === 0) {
+      drawHero(pl.x * W, gY - pl.y * H * 0.78, pl.facing, pl.atkT, pal, pl.walk);
+    }
+
+    // Pixel particles
+    particles.forEach(p => {
+      ctx.globalAlpha = Math.max(0, p.life / 0.34);
+      pxRect(p.x * W - 2, gY - p.y * H * 0.78 - 2, 4, 4, p.col);
+      ctx.globalAlpha = 1;
+    });
+    // Floating numbers
+    floats.forEach(f => {
+      ctx.globalAlpha = Math.max(0, f.life / 0.65);
+      ctx.fillStyle = f.col; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(f.text, Math.round(f.x * W), Math.round(gY - f.y * H * 0.78));
+      ctx.globalAlpha = 1;
+    });
+
+    ctx.restore(); // End world-space camera
+
+    // Screen-clamped pixel RPG speech bubbles above villagers
+    if (!isNight && npcBubbles.length) {
+      ctx.font = '9px monospace';
+      npcBubbles.forEach(b => {
+        const nx = Math.round((b.s.x * W + b.s.w / 2 + 12) - camX * W);
+        if (nx < -36 || nx > W + 36) return;
+        ctx.globalAlpha = b.life < 0.45 ? Math.max(0, b.life / 0.45) : 1;
+        const maxW = Math.min(138, W - 20);
+        const words = b.text.split(' '), lines = [];
+        let cur = '';
+        for (const w of words) {
+          const test = cur ? cur + ' ' + w : w;
+          if (ctx.measureText(test).width > maxW - 10 && cur) { lines.push(cur); cur = w; }
+          else cur = test;
+        }
+        if (cur) lines.push(cur);
+        const lh = 11;
+        const bw = Math.min(maxW, Math.max(52, Math.max(...lines.map(l => ctx.measureText(l).width)) + 12));
+        const bh = lines.length * lh + 8;
+        const bx = Math.max(4, Math.min(W - bw - 4, Math.round(nx - bw / 2)));
+        const by = Math.max(4, gY - 26 - bh);
+        const tx = Math.max(bx + 8, Math.min(bx + bw - 8, nx));
+        pxRect(bx, by, bw, bh, '#1f1921');
+        pxRect(bx + 2, by + 2, bw - 4, bh - 4, '#fdf7ea');
+        pxRect(tx - 2, by + bh - 2, 4, 5, '#1f1921');
+        ctx.fillStyle = '#1f1921'; ctx.textAlign = 'left';
+        lines.forEach((l, li) => ctx.fillText(l, bx + 6, by + 11 + li * lh));
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    ctx.restore();
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts; gTime += dt;
+    step(dt); draw();
+    __rt.raf(loop);
+  }
+
+  // --- Controls ---
+  function bindHold(id, onD, onU) {
+    const el = document.getElementById(id), ids = new Set();
+    el.addEventListener('pointerdown', e => { e.preventDefault(); ensureAudio(); ids.add(e.pointerId); el.setPointerCapture?.(e.pointerId); el.classList.add('pressed'); if (ids.size === 1) onD(); });
+    const end = e => { ids.delete(e.pointerId); if (ids.size === 0) { el.classList.remove('pressed'); onU(); } };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+  }
+  bindHold('c-left', () => { ctrl.left = true; }, () => { ctrl.left = false; });
+  bindHold('c-right', () => { ctrl.right = true; }, () => { ctrl.right = false; });
+  document.getElementById('c-jump').addEventListener('pointerdown', e => { e.preventDefault(); ensureAudio(); ctrl.jumpBuf = 0.14; });
+  btnDash.addEventListener('pointerdown', e => { e.preventDefault(); triggerDash(); });
+  btnAtk.addEventListener('pointerdown', e => { e.preventDefault(); triggerAttack(); });
+  btnHeal.addEventListener('pointerdown', e => {
+    e.preventDefault(); ensureAudio();
+    if (state.phase === 'night' && state.run && state.herbs > 0) {
+      state.herbs--; state.run.hp = Math.min(maxHP(), state.run.hp + 26);
+      sfx.coin(); logMsg('[Night] Used a Herbal Wrap (+26 HP).'); updateHUD();
+    }
+  });
+  btnExtract.onclick = () => finishNight(true);
+  btnFlee.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    if (state.phase === 'night' && state.run && !state.run.cleared) {
+      state.run.cu = Math.floor(state.run.cu * 0.5);
+      state.run.shards = Math.floor(state.run.shards * 0.5);
+      logMsg('[Night] You bolted out early. Kept half of what you grabbed.');
+      finishNight(true);
+    }
+  });
+  btnMute.onclick = () => { ensureAudio(); muted = !muted; btnMute.textContent = muted ? '🔇' : '🔊'; };
+
+  // Test tools
+  document.getElementById('btn-test').onclick = () => { state.cu += 999; state.shards += 25; state.cred += 12; logMsg('[DEV] +999 coins, +◆25, +★12 added.'); save(); updateHUD(); };
+  document.getElementById('btn-next-tier').onclick = () => {
+    const nt = E3_TIERS[state.tier + 1]; if (!nt) { logMsg('[DEV] Already at E3·T8.'); return; }
+    state.tier++; sfx.evolve(); logMsg(`[DEV → E3·T${nt.tier}] ${nt.quip}`); save(); setupDay();
+  };
+  document.getElementById('btn-reset').onclick = () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch {}
+    drawer.classList.add('hidden'); drawerOpen = false;
+    btnExtract.classList.add('hidden');
+    ctrl.left = false; ctrl.right = false; ctrl.jumpBuf = 0;
+    ctrl.atkCd = 0; ctrl.dashCd = 0; ctrl.combo = 0; ctrl.comboT = 0;
+    hitstop = 0; shake = 0; camX = 0; npcBarkCd = {}; npcBubbles = []; npcWasNear = {};
+    state = freshState();
+    save(); renderLog(); setupDay();
+  };
+
+  __rt.onWin('keydown', e => {
+    if (e.repeat) return; ensureAudio();
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') ctrl.left = true;
+    else if (e.code === 'ArrowRight' || e.code === 'KeyD') ctrl.right = true;
+    else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); ctrl.jumpBuf = 0.14; }
+    else if (e.code === 'KeyJ' || e.code === 'KeyE' || e.code === 'KeyF') triggerAttack();
+    else if (e.code === 'KeyK' || e.code === 'ShiftLeft') triggerDash();
+  });
+  __rt.onWin('keyup', e => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') ctrl.left = false;
+    else if (e.code === 'ArrowRight' || e.code === 'KeyD') ctrl.right = false;
+  });
+
+  renderLog(); resize(); setupDay();
+  __rt.raf(loop);
+
+      },
+      };
+
+      function loadSeq() {
+        try {
+          const s = JSON.parse(localStorage.getItem(SEQ_KEY));
+          if (s && ORDER.includes(s.cur)) curEra = s.cur;
+        } catch {}
+      }
+      function saveSeq() {
+        try { localStorage.setItem(SEQ_KEY, JSON.stringify({ cur: curEra })); } catch {}
+      }
+
+      function showTransition(to) {
+        const info = TRANSITIONS[to];
+        if (!info) return;
+        pendingTarget = to === 'done' ? null : to;
+        trTitle.textContent = info.title;
+        trBody.textContent = info.body;
+        trNext.style.display = pendingTarget ? '' : 'none';
+        trNext.textContent = pendingTarget ? `Enter ${pendingTarget.toUpperCase()}·T1 →` : '';
+        overlay.classList.remove('hidden');
+      }
+
+      function mountEra(key) {
+        const idx = ORDER.indexOf(key);
+        if (idx === -1 || !ERA_BOOT[key]) return;
+        if (activeCleanups) { activeCleanups.destroy(); activeCleanups = null; }
+        curEra = key;
+        saveSeq();
+        overlay.classList.add('hidden');
+        badgeEl.textContent = `ERA ${idx} / 3`;
+        metaEl.textContent = META[key] || '';
+        styleEl.textContent = ERA_CSS[key] || '';
+        rootEl.innerHTML = ERA_HTML[key] || '';
+        const rt = makeRuntime();
+        activeCleanups = rt;
+        try {
+          ERA_BOOT[key](rt);
+        } catch (err) {
+          rootEl.innerHTML = '<div style="padding:16px;color:#fecaca;font-family:monospace;font-size:12px;"><b>Error loading ' + key.toUpperCase() + ':</b><br>' + String(err && err.message || err) + '</div>';
+        }
+        window.setTimeout(() => window.dispatchEvent(new Event('resize')), 40);
+      }
+
+      trStay.addEventListener('click', () => overlay.classList.add('hidden'));
+      trNext.addEventListener('click', () => { if (pendingTarget) mountEra(pendingTarget); });
+      document.getElementById('ae-dev-reset-all').addEventListener('click', () => {
+        SAVE_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch {} });
+        mountEra('e0');
+      });
+
+      loadSeq();
+      mountEra(curEra);
+    })();
+  </script>
+</body>
+</html>
