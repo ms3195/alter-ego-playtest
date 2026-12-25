@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ALTER EGO</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0;
+      background: #17141a;
+      font-family: 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      touch-action: none; overscroll-behavior: none;
+    }
+    .game-shell {
+      width: 100%; max-width: 480px; margin: 0 auto;
+      background: #231e24; color: #f6efe0;
+      border: 3px solid #141218;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,220,160,0.22);
+      touch-action: none;
+    }
+    .game-shell.night {
+      background: #161822; color: #e8eef6;
+      border-color: #141218;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.68), inset 0 1px 0 rgba(94,234,212,0.18);
+    }
+    canvas {
+      display: block; width: 100%; height: 100%;
+      touch-action: none;
+    }
+    .k-btn {
+      font-family: inherit; font-weight: 800; cursor: pointer; touch-action: none;
+      border: 2.5px solid #141218;
+      border-radius: 8px;
+      box-shadow: 0 3px 0 #141218;
+      letter-spacing: 0.02em;
+      transition: transform 0.05s;
+    }
+    .k-btn:active, .k-btn.pressed { transform: translateY(2px); box-shadow: 0 1px 0 #141218; }
+    #live-log::-webkit-scrollbar { width: 4px; }
+    #live-log::-webkit-scrollbar-thumb { background: rgba(217,168,84,0.5); border-radius: 4px; }
+    #joy-base {
+      width: 108px; height: 108px;
+      position: relative;
+      border-radius: 9999px;
+      border: 3px solid #141218;
+      background: radial-gradient(circle at 38% 34%, #3c363e 0%, #242026 70%, #19161b 100%);
+      box-shadow: inset 0 3px 8px rgba(0,0,0,0.6), 0 3px 0 #141218;
+      display: flex; align-items: center; justify-content: center;
+      touch-action: none; flex-shrink: 0;
+    }
+    #joy-knob {
+      width: 44px; height: 44px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 34% 30%, #f5d384 0%, #c98f3a 70%, #9b6a23 100%);
+      border: 3px solid #141218;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,255,255,0.45);
+      pointer-events: none;
+    }
+    .joy-tick {
+      position: absolute; font-size: 9px; line-height: 1; font-weight: 900;
+      color: rgba(246,232,196,0.48); pointer-events: none;
+    }
+    .flash-card {
+      border: 2.5px solid #141218;
+      border-radius: 8px;
+      background: #2b242c;
+      box-shadow: 0 3px 0 #141218;
+    }
+    .flash-btn-row {
+      border: 2px solid #141218;
+      border-radius: 6px;
+      box-shadow: 0 2px 0 #141218;
+      background: #362e38;
+      cursor: pointer;
+    }
+    .flash-btn-row:active { transform: translateY(1px); box-shadow: 0 1px 0 #141218; }
+  </style>
+</head>
+<body class="px-1 pb-1 pt-2">
+  <div id="shell" class="game-shell">
+    <!-- Top HUD -->
+    <div id="hud-top" class="px-2 py-1.5 border-b-2 border-[#141218] text-[10.5px] flex items-center justify-between gap-1 bg-[#2f262d]">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span class="font-black whitespace-nowrap text-[#f2cb79] tracking-wide">ALTER EGO</span>
+        <span id="hud-clock" class="whitespace-nowrap text-[#ede2cc] font-bold">D1 · 06:00</span>
+      </div>
+      <div class="flex items-center gap-1.5 whitespace-nowrap font-bold">
+        <span id="hud-cu" class="text-[#f5d27b]">40 pence</span>
+        <span id="hud-sh" class="text-[#6ce5d8]">◆0</span>
+        <span id="hud-hp" class="text-[#f8a08a]">HP 90</span>
+        <button id="btn-mute" type="button" class="k-btn px-1.5 py-0.5 text-[9.5px] leading-tight bg-[#463a42] text-white">🔊</button>
+      </div>
+    </div>
+
+    <!-- Main Flash Vector Stage -->
+    <div id="stage" class="relative w-full overflow-hidden border-b-2 border-[#141218]" style="height:280px;">
+      <canvas id="game"></canvas>
+
+      <!-- Night Room / Loot badge -->
+      <div id="night-hud" class="hidden absolute top-1.5 left-1.5 right-1.5 flex justify-between items-start text-[9.5px] pointer-events-none z-10">
+        <span id="night-room" class="px-2 py-0.5 rounded bg-[#141218]/85 border-2 border-[#6ce5d8]/70 text-[#d8faf5] font-extrabold tracking-wide">ROOM 1/2</span>
+        <span id="night-loot" class="px-2 py-0.5 rounded bg-[#141218]/85 border-2 border-[#f2cb79]/80 text-[#fce6a6] font-extrabold">0 pence · ◆0</span>
+      </div>
+
+      <!-- Contextual Night Action Buttons -->
+      <button id="btn-extract" type="button" class="hidden k-btn absolute bottom-2.5 left-1/2 -translate-x-1/2 px-4 py-1.5 text-[11px] bg-[#2fa878] text-white z-10">WAKE UP</button>
+      <button id="btn-flee" type="button" class="hidden k-btn absolute top-8 right-1.5 px-2 py-0.5 text-[9px] bg-[#9b323d] text-[#ffe8ea] z-10">FLEE</button>
+
+      <!-- Drawer Modal (HOME / FOUNDRY / MARKET / CLOCKTOWER) -->
+      <div id="drawer" class="hidden absolute inset-0 bg-[#0d0b10]/70 flex items-center justify-center p-2 z-20">
+        <div class="w-full max-w-[356px] max-h-full overflow-y-auto p-2.5 flash-card text-[#f7f0e2] text-[10.5px]">
+          <div class="flex items-center justify-between mb-2 border-b-2 border-[#141218] pb-1.5">
+            <span id="dr-title" class="font-black text-[#f4cf7e] tracking-wide">TITLE</span>
+            <button id="dr-close" type="button" class="k-btn px-2 py-0.5 text-[9.5px] bg-[#4b414c] text-white">X</button>
+          </div>
+          <div id="dr-body" class="space-y-1.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Always-Visible Scrolling Commentary Log -->
+    <div id="live-log" class="h-[52px] overflow-y-auto px-2 py-1 text-[10px] leading-snug bg-[#1b171d] border-b-2 border-[#141218] space-y-0.5"></div>
+
+    <!-- Mobile Touch Controls: 108x108 Virtual Joystick + Lean Buttons -->
+    <div id="ctrl-bar" class="px-3 py-2.5 flex items-center justify-between gap-2.5 bg-[#2a2329] touch-none">
+      <div id="joy-base">
+        <span class="joy-tick" style="top:5px;left:50%;transform:translateX(-50%);">▲</span>
+        <span class="joy-tick" style="bottom:5px;left:50%;transform:translateX(-50%);">▼</span>
+        <span class="joy-tick" style="left:6px;top:50%;transform:translateY(-50%);">◄</span>
+        <span class="joy-tick" style="right:6px;top:50%;transform:translateY(-50%);">►</span>
+        <div id="joy-knob"></div>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap justify-end">
+        <button id="c-heal" type="button" class="hidden k-btn px-2.5 h-12 text-[9.5px] bg-[#2f8c68] text-[#e8fff4]">WRAP</button>
+        <button id="c-blk" type="button" class="hidden k-btn px-2.5 h-12 text-[9.5px] bg-[#2c7a8c] text-[#e6fbff]">PARRY</button>
+        <button id="c-dash" type="button" class="hidden k-btn px-3 h-12 text-[10px] bg-[#c87d2c] text-[#fff6e5]">DASH</button>
+        <button id="c-atk" type="button" class="k-btn px-4 h-12 text-[11px] bg-[#bd3b43] text-white">USE</button>
+      </div>
+    </div>
+
+    <!-- Playtest Admin Strip -->
+    <div id="dev-bar" class="px-2 py-1 border-t-2 border-[#141218] bg-[#19151b] text-[9px] flex items-center justify-between gap-1">
+      <span class="font-extrabold text-[#e8c67a] tracking-wide">DEV TOOLS:</span>
+      <div class="flex items-center gap-1">
+        <button id="btn-test" type="button" class="k-btn px-1.5 py-0.5 bg-[#6e4d23] text-[#ffefc8]">+999</button>
+        <button id="btn-next-tier" type="button" class="k-btn px-1.5 py-0.5 bg-[#295c6b] text-[#d9f8ff]">Skip Tier</button>
+        <button id="btn-reset" type="button" class="k-btn px-1.5 py-0.5 bg-[#702a31] text-[#ffdce0]">Reset</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const SAVE_KEY = 'alter_ego_e5_flash_v1';
+  const OUTLINE = '#141218';
+
+  const fmtCu = n => (n === 1 ? '1 penny' : `${n} pence`);
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const clampNum = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+
+  // --- Background Progression Tracks (never shown as Era/Tier numbers in UI) ---
+  const TRACK = [
+    null,
+    { tier: 1, cost: 0,    shards: 0,  cred: 0,  label: 'Cobblestone Dusk',  quip: 'Gaslamps flicker awake over fresh brick and slate.' },
+    { tier: 2, cost: 120,  shards: 4,  cred: 2,  label: 'Brass Lanterns',    quip: 'Warmer lamps line the plaza. Foundry gears turn faster.' },
+    { tier: 3, cost: 210,  shards: 7,  cred: 3,  label: 'Resonant Foundry',  quip: 'Crisper echoes ring off the steel. Third swings crack air.' },
+    { tier: 4, cost: 320,  shards: 11, cred: 5,  label: 'Market & Ward',     quip: 'The Market shutters open down the east street.' },
+    { tier: 5, cost: 460,  shards: 16, cred: 7,  label: 'Tempered Steel',    quip: 'Rivets gleam heavier. Work pays sharper wages.' },
+    { tier: 6, cost: 640,  shards: 22, cred: 10, label: 'Coil & Valve',      quip: 'The tinker at the Market stocks brass attachments.' },
+    { tier: 7, cost: 860,  shards: 29, cred: 14, label: 'Deep Corridors',    quip: 'The night halls run four chambers deep now.' },
+    { tier: 8, cost: 1140, shards: 38, cred: 18, label: 'Midnight Bell',     quip: 'The great clock ticks slow tonight. Rest well.' },
+  ];
+
+  // --- Foundry Jobs (no rest mechanic) ---
+  const JOBS = [
+    { id: 'coal',    name: 'Sweep Coal',     hrs: 4, pay: 55,  cred: 1, reqTier: 1 },
+    { id: 'rivets',  name: 'Press Rivets',   hrs: 4, pay: 85,  cred: 2, reqTier: 2 },
+    { id: 'clocks',  name: 'Clock Repair',   hrs: 4, pay: 130, cred: 3, reqTier: 4 },
+    { id: 'foreman', name: 'Foreman Shift',  hrs: 6, pay: 215, cred: 5, reqTier: 6 },
+  ];
+
+  // --- Day-Only Market Gear (opens at background tier >= 4) ---
+  const SHOP = [
+    { id: 'w_pipe',  slot: 'weapon', name: 'Brass Wrench',     cost: 140, dmg: 12, reqTier: 4 },
+    { id: 'w_saber', slot: 'weapon', name: 'Gearblade Saber',  cost: 300, dmg: 22, reqTier: 5 },
+    { id: 'w_coil',  slot: 'weapon', name: 'Arc Halberd',      cost: 540, dmg: 35, reqTier: 7 },
+    { id: 'a_vest',  slot: 'armor',  name: 'Riveted Vest',     cost: 150, hp: 35,  reqTier: 4 },
+    { id: 'a_coat',  slot: 'armor',  name: 'Boiler Coat',      cost: 320, hp: 70,  reqTier: 5 },
+    { id: 'a_aegis', slot: 'armor',  name: 'Clockwork Plate',  cost: 560, hp: 110, reqTier: 7 },
+    { id: 'c_wrap',  slot: 'item',   name: 'Herbal Wrap',      cost: 48,  heal: 38, reqTier: 4 },
+    { id: 'c_tonic', slot: 'item',   name: 'Tonic',            cost: 100, heal: 78, reqTier: 7 },
+  ];
+
+  const MODS = [
+    { id: 'none',  name: 'No Mod',      cost: 0,   desc: 'Bare steel' },
+    { id: 'spark', name: 'Spark Coil',  cost: 210, desc: 'Zaps & burns foes over time' },
+    { id: 'frost', name: 'Frost Valve', cost: 210, desc: 'Vents chill to slow foes' },
+  ];
+
+  // --- In-world Townsfolk Speech Bubbles (movement-gated, 30s cd) ---
+  const NPC_CHAT = {
+    barks: {
+      sweeper:  ['Coal dust settles everywhere.', 'Keep your boots dry tonight.', 'Lamp oil smells sweeter at dusk.'],
+      tinker:   ['Brass holds when iron snaps.', 'Heard gears clicking under the street.', 'Need a firmer grip? Swing by the Market.'],
+      watchman: ['Town bell struck late last night.', 'Shadows look sharper under gaslight.', 'Funny—roads feel wider every morning.'],
+    },
+    home: [
+      '[Landlady] Bed’s made whenever you want to turn in.',
+      '[Landlady] You were pacing in your sleep again.',
+    ],
+    job: [
+      '[Foreman] Clean shift. Count your pence.',
+      '[Foreman] Good rhythm on the press today.',
+    ],
+    shop: [
+      '[Tinker] Weighted just right. Mind the spark.',
+      '[Tinker] Built to take a hard knock.',
+    ],
+    wakeKo: [
+      '“Man, my head really hurts. Probably should drink more water.”',
+      '“Why does my shoulder ache like that?”',
+      '“Where’d this bruise come from? Must’ve rolled into the dresser.”',
+      '“Ugh… felt like I stepped off a boiler catwalk.”',
+    ],
+  };
+
+  // --- Audio (Carries over E4 16-bit synth at T1-T2; upgrades to punchy Flash SFX at T3+) ---
+  let audioCtx = null, muted = false;
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function noiseBurst(dur = 0.06, vol = 0.055, freq = 1800) {
+    if (muted || !audioCtx) return;
+    const len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
+    const src = audioCtx.createBufferSource(); src.buffer = buf;
+    const flt = audioCtx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq; flt.Q.value = 1.6;
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    src.connect(flt); flt.connect(g); g.connect(audioCtx.destination);
+    src.start();
+  }
+  function tone(f, d, type = 'triangle', vol = 0.045, slide = null, echo = false) {
+    if (muted || !audioCtx) return;
+    const now = audioCtx.currentTime;
+    if (state.tier < 3) {
+      // Carry-over E4 16-bit synth (triangle + fifth harmonic)
+      const flt = audioCtx.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(2800, now);
+      flt.frequency.exponentialRampToValueAtTime(900, now + d * 1.25);
+      flt.connect(audioCtx.destination);
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, now);
+      if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + d * 1.15);
+      g.gain.setValueAtTime(vol * 1.2, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + d * 1.25);
+      o.connect(g); g.connect(flt); o.start(now); o.stop(now + d * 1.25);
+
+      const o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
+      o2.type = 'triangle'; o2.frequency.setValueAtTime(f * 1.498, now);
+      if (slide) o2.frequency.exponentialRampToValueAtTime(slide * 1.498, now + d * 1.15);
+      g2.gain.setValueAtTime(vol * 0.65, now);
+      g2.gain.exponentialRampToValueAtTime(0.0001, now + d * 1.25);
+      o2.connect(g2); g2.connect(flt); o2.start(now); o2.stop(now + d * 1.25);
+      return;
+    }
+    // Flash-era punchy layered SFX: crisp transient + body thump + harmonic + optional echo tail
+    const flt = audioCtx.createBiquadFilter();
+    flt.type = 'lowpass';
+    flt.frequency.setValueAtTime(4600, now);
+    flt.frequency.exponentialRampToValueAtTime(1100, now + d * 1.35);
+    flt.connect(audioCtx.destination);
+
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, now);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, slide), now + d * 1.1);
+    g.gain.setValueAtTime(vol * 1.55, now);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + d * 1.3);
+    o.connect(g); g.connect(flt); o.start(now); o.stop(now + d * 1.35);
+
+    // Punchy low sub-thump for Flash impact feel
+    const sub = audioCtx.createOscillator(), sg = audioCtx.createGain();
+    sub.type = 'sine'; sub.frequency.setValueAtTime(Math.max(65, f * 0.5), now);
+    sub.frequency.exponentialRampToValueAtTime(48, now + Math.min(0.09, d));
+    sg.gain.setValueAtTime(vol * 1.1, now);
+    sg.gain.exponentialRampToValueAtTime(0.0001, now + Math.min(0.1, d));
+    sub.connect(sg); sg.connect(audioCtx.destination);
+    sub.start(now); sub.stop(now + Math.min(0.11, d * 1.2));
+
+    if (echo) {
+      const eo = audioCtx.createOscillator(), eg = audioCtx.createGain();
+      eo.type = 'triangle'; eo.frequency.setValueAtTime(f * 1.5, now + 0.085);
+      eg.gain.setValueAtTime(vol * 0.48, now + 0.085);
+      eg.gain.exponentialRampToValueAtTime(0.0001, now + 0.085 + d * 1.3);
+      eo.connect(eg); eg.connect(flt); eo.start(now + 0.085); eo.stop(now + 0.09 + d * 1.35);
+    }
+  }
+  const sfx = {
+    click() {
+      if (state.tier >= 3) noiseBurst(0.025, 0.035, 2900);
+      tone(520, 0.045, 'triangle', 0.032, 620);
+    },
+    swing(combo = 1) {
+      if (state.tier >= 3) noiseBurst(0.055, 0.05, 1600 + combo * 280);
+      tone(combo === 3 ? 280 : 340, combo === 3 ? 0.13 : 0.08, 'sawtooth', 0.032, 115);
+    },
+    hit() {
+      if (state.tier >= 3) noiseBurst(0.06, 0.07, 1100);
+      tone(190, 0.1, 'square', 0.05, 72);
+    },
+    crate() {
+      if (state.tier >= 3) noiseBurst(0.085, 0.065, 900);
+      tone(240, 0.09, 'triangle', 0.05, 95);
+    },
+    hurt() {
+      if (state.tier >= 3) noiseBurst(0.09, 0.075, 580);
+      tone(145, 0.18, 'sawtooth', 0.065, 56);
+    },
+    dash() {
+      if (state.tier >= 3) noiseBurst(0.075, 0.045, 2400);
+      tone(300, 0.11, 'triangle', 0.038, 690);
+    },
+    parry() {
+      tone(660, 0.1, 'triangle', 0.055, 980, true);
+      tone(1320, 0.16, 'sine', 0.04, 1480, true);
+      if (state.tier >= 3) noiseBurst(0.04, 0.05, 3600);
+    },
+    coin() {
+      tone(880, 0.09, 'triangle', 0.042, 1180, true);
+      setTimeout(() => tone(1320, 0.11, 'sine', 0.04, 1520), 48);
+    },
+    door() {
+      tone(330, 0.14, 'triangle', 0.05, 495, true);
+      setTimeout(() => tone(554, 0.18, 'triangle', 0.048, 659, true), 90);
+    },
+    work() {
+      tone(310, 0.09, 'triangle', 0.045, 415);
+      setTimeout(() => tone(466, 0.14, 'triangle', 0.048, 622, true), 80);
+    },
+    evolve() {
+      [392, 494, 587, 784].forEach((n, i) => setTimeout(() => tone(n, 0.22, 'triangle', 0.055, n * 1.02, true), i * 85));
+    },
+    bossHit() {
+      noiseBurst(0.09, 0.08, 700);
+      tone(130, 0.16, 'sawtooth', 0.068, 52, true);
+    },
+  };
+
+  // --- Persistent State ---
+  function freshState() {
+    return {
+      tier: 1,
+      day: 1,
+      hour: 6,
+      phase: 'day',
+      cu: 40,
+      shards: 0,
+      cred: 0,
+      injured: false,
+      e5Cleared: false,
+      owned: { w_pipe: false, w_saber: false, w_coil: false, a_vest: false, a_coat: false, a_aegis: false },
+      mods: { spark: false, frost: false },
+      weapon: 'none',
+      armor: 'none',
+      mod: 'none',
+      bag: { c_wrap: 0, c_tonic: 0 },
+      run: null,
+      log: [
+        'Evening chill lifts off the cobblestones. Lamps flicker down the block.',
+        'Walk to the Foundry to earn pence, or head Home to turn in.',
+      ],
+    };
+  }
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p.tier === 'number') {
+          const base = freshState();
+          return Object.assign(base, p, {
+            owned: Object.assign(base.owned, p.owned || {}),
+            mods: Object.assign(base.mods, p.mods || {}),
+            bag: Object.assign(base.bag, p.bag || {}),
+          });
+        }
+      }
+    } catch {}
+    return freshState();
+  }
+  function save() {
+    try {
+      const cp = Object.assign({}, state, { run: null, phase: 'day' });
+      localStorage.setItem(SAVE_KEY, JSON.stringify(cp));
+    } catch {}
+  }
+
+  let state = loadState();
+  state.phase = 'day';
+  state.run = null;
+
+  // --- Derived Stats ---
+  const maxHP = () => {
+    const base = 90 + (state.tier - 1) * 14;
+    const arm = SHOP.find(s => s.id === state.armor);
+    return base + (arm ? arm.hp : 0);
+  };
+  const baseDMG = () => {
+    const base = 14 + (state.tier - 1) * 3;
+    const wp = SHOP.find(s => s.id === state.weapon);
+    return base + (wp ? wp.dmg : 0);
+  };
+  const roomCountForTier = t => (t >= 7 ? 4 : t >= 4 ? 3 : 2);
+  const fmtClock = h => `${String(Math.floor(h)).padStart(2, '0')}:00`;
+
+  // --- DOM Refs ---
+  const shell = document.getElementById('shell');
+  const stageEl = document.getElementById('stage');
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const hudTopEl = document.getElementById('hud-top');
+  const hudClock = document.getElementById('hud-clock');
+  const hudCu = document.getElementById('hud-cu');
+  const hudSh = document.getElementById('hud-sh');
+  const hudHp = document.getElementById('hud-hp');
+  const nightHud = document.getElementById('night-hud');
+  const nightRoom = document.getElementById('night-room');
+  const nightLoot = document.getElementById('night-loot');
+  const btnExtract = document.getElementById('btn-extract');
+  const btnFlee = document.getElementById('btn-flee');
+  const btnMute = document.getElementById('btn-mute');
+  const btnAtk = document.getElementById('c-atk');
+  const btnDash = document.getElementById('c-dash');
+  const btnBlk = document.getElementById('c-blk');
+  const btnHeal = document.getElementById('c-heal');
+  const ctrlBarEl = document.getElementById('ctrl-bar');
+  const devBarEl = document.getElementById('dev-bar');
+  const drawer = document.getElementById('drawer');
+  const drTitle = document.getElementById('dr-title');
+  const drBody = document.getElementById('dr-body');
+  const logEl = document.getElementById('live-log');
+
+  let drawerOpen = false;
+  let W = 380, H = 280, DPR = 1;
+  let lastTs = 0, gTime = 0, shake = 0, hitstop = 0;
+
+  // --- Log ---
+  function logMsg(txt) {
+    state.log.push(txt);
+    if (state.log.length > 40) state.log.shift();
+    renderLog();
+  }
+  function renderLog() {
+    logEl.innerHTML = '';
+    const slice = state.log.slice(-14);
+    slice.forEach(line => {
+      const p = document.createElement('div');
+      p.className = 'text-[#e9dfd0]';
+      if (line.startsWith('[')) p.className = 'text-[#f2d084] font-semibold';
+      else if (line.startsWith('“')) p.className = 'text-[#f7a8a0] italic';
+      p.textContent = line;
+      logEl.appendChild(p);
+    });
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  // --- Controls State ---
+  const ctrl = {
+    left: false, right: false, up: false, down: false,
+    jx: 0, jy: 0,
+    atkCd: 0, dashCd: 0, blkCd: 0,
+    combo: 0, comboT: 0,
+    empNext: false,
+  };
+
+  // --- Hero Entity (world pixels) ---
+  const pl = {
+    x: 400, y: 360,
+    vx: 0, vy: 0,
+    ax: 0, ay: 1, // 8-way aim direction
+    r: 13,
+    walkT: 0,
+    swingT: 0, swingDur: 0.22, swingCombo: 1, swingAngle: 0,
+    dashT: 0, dashVx: 0, dashVy: 0,
+    invulnT: 0,
+    parryT: 0,
+    hurtFlash: 0,
+    squash: 0,
+    trail: [],
+  };
+
+  // --- Camera ---
+  let camX = 0, camY = 0;
+
+  // --- Town (Day Mode) World ---
+  const TOWN_W = 800, TOWN_H = 620;
+  function townBuildings() {
+    const list = [
+      { id: 'home',    label: 'HOME',       x: 92,  y: 120, w: 158, h: 112, roof: '#7c3f34', wall: '#c7b8a3', trim: '#e6c173', doorX: 171, doorY: 232, action: 'SLEEP', reqTier: 1 },
+      { id: 'foundry', label: 'FOUNDRY',    x: 526, y: 116, w: 184, h: 122, roof: '#4e484f', wall: '#8f4739', trim: '#d99e4e', doorX: 618, doorY: 238, action: 'WORK',  reqTier: 1 },
+      { id: 'clock',   label: 'CLOCKTOWER', x: 108, y: 376, w: 148, h: 122, roof: '#37585e', wall: '#a8a29c', trim: '#e9c675', doorX: 182, doorY: 498, action: 'EVOLVE', reqTier: 1 },
+    ];
+    if (state.tier >= 4) {
+      list.push({ id: 'market', label: 'MARKET', x: 528, y: 380, w: 176, h: 114, roof: '#3a5a68', wall: '#c9b392', trim: '#f0cc75', doorX: 616, doorY: 494, action: 'SHOP', reqTier: 4 });
+    }
+    return list;
+  }
+
+  const TOWN_LAMPS = [
+    { x: 280, y: 248 }, { x: 492, y: 248 },
+    { x: 280, y: 386 }, { x: 492, y: 386 },
+    { x: 400, y: 150 }, { x: 400, y: 495 },
+  ];
+
+  const npcs = [
+    { id: 'sweeper',  role: 'sweeper',  x: 320, y: 266, baseX: 320, baseY: 266, dir: 1, range: 64, spd: 26, tint: '#5f6f78', hat: '#2c272e' },
+    { id: 'tinker',   role: 'tinker',   x: 500, y: 365, baseX: 500, baseY: 365, dir: -1, range: 52, spd: 22, tint: '#b87638', hat: '#402f22' },
+    { id: 'watchman', role: 'watchman', x: 265, y: 440, baseX: 265, baseY: 440, dir: 1, range: 0, spd: 0, tint: '#34525c', hat: '#1d2b30' },
+  ];
+  let npcBarkCd = {}, npcBubbles = [], npcWasNear = {};
+
+  // --- Night Room Entities ---
+  const ROOM_W = 740, ROOM_H = 520;
+  const WALL_T = 36;
+  let pillars = [];
+  let crates = [];
+  let enemies = [];
+  let projectiles = [];
+  let doors = [];
+  let pops = [];
+  let particles = [];
+  let activeBuilding = null;
+
+  // --- UI Helpers ---
+  function updateHUD() {
+    hudClock.textContent = `D${state.day} · ${fmtClock(state.hour)}${state.injured ? ' INJ' : ''}`;
+    hudCu.textContent = fmtCu(state.phase === 'night' && state.run ? state.cu : state.cu);
+    hudSh.textContent = `◆${state.shards}`;
+    const curHp = state.phase === 'night' && state.run ? Math.ceil(state.run.hp) : maxHP();
+    hudHp.textContent = `HP ${curHp}`;
+
+    const isNight = state.phase === 'night';
+    shell.classList.toggle('night', isNight);
+    nightHud.classList.toggle('hidden', !isNight);
+    btnDash.classList.toggle('hidden', !isNight);
+    btnBlk.classList.toggle('hidden', !isNight || state.tier < 4);
+    const hasHeal = ((state.bag.c_wrap || 0) + (state.bag.c_tonic || 0)) > 0;
+    btnHeal.classList.toggle('hidden', !isNight || !hasHeal);
+    if (isNight && hasHeal) {
+      const cnt = (state.bag.c_wrap || 0) + (state.bag.c_tonic || 0);
+      btnHeal.textContent = `WRAP ×${cnt}`;
+    }
+    btnAtk.textContent = isNight ? 'ATK' : 'USE';
+    if (!isNight) {
+      btnExtract.classList.add('hidden');
+      btnFlee.classList.add('hidden');
+    } else if (state.run) {
+      nightRoom.textContent = `ROOM ${state.run.room}/${state.run.totalRooms}`;
+      nightLoot.textContent = `${fmtCu(state.run.cu)} · ◆${state.run.shards}`;
+      const finalCleared = state.run.cleared && state.run.room >= state.run.totalRooms;
+      btnExtract.classList.toggle('hidden', !finalCleared);
+      btnFlee.classList.toggle('hidden', !!state.run.cleared);
+    }
+  }
+
+  function addPop(x, y, txt, color = '#fff2c2', big = false) {
+    pops.push({ x, y, txt, color, t: 0, dur: 0.72, vy: big ? -48 : -34, big });
+  }
+  function burst(x, y, color, count = 7, spd = 95) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = spd * (0.45 + Math.random() * 0.75);
+      particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 2.5 + Math.random() * 3, color, t: 0, dur: 0.28 + Math.random() * 0.22 });
+    }
+  }
+
+  // --- Drawer Modals ---
+  function openDrawer(title, renderFn) {
+    drawerOpen = true;
+    resetJoy();
+    drTitle.textContent = title;
+    drBody.innerHTML = '';
+    renderFn(drBody);
+    drawer.classList.remove('hidden');
+    sfx.click();
+  }
+  function closeDrawer() {
+    drawerOpen = false;
+    drawer.classList.add('hidden');
+    sfx.click();
+  }
+  document.getElementById('dr-close').onclick = closeDrawer;
+
+  function makeBtnRow(title, sub, rightText, enabled, onClick, accent = '#e8c470') {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'w-full text-left px-2.5 py-2 flash-btn-row flex items-center justify-between gap-2 ' + (enabled ? '' : 'opacity-45 cursor-not-allowed');
+    const left = document.createElement('div');
+    const t = document.createElement('div');
+    t.className = 'font-extrabold text-[10.5px]';
+    t.style.color = enabled ? '#f8f0df' : '#9c939e';
+    t.textContent = title;
+    left.appendChild(t);
+    if (sub) {
+      const s = document.createElement('div');
+      s.className = 'text-[9px] text-[#cbbda9]';
+      s.textContent = sub;
+      left.appendChild(s);
+    }
+    const rt = document.createElement('span');
+    rt.className = 'font-black text-[10px] whitespace-nowrap';
+    rt.style.color = accent;
+    rt.textContent = rightText;
+    row.appendChild(left);
+    row.appendChild(rt);
+    if (enabled) row.onclick = onClick;
+    return row;
+  }
+
+  function openBuilding(b) {
+    if (b.id === 'home') {
+      openDrawer('HOME — LODGING', body => {
+        const info = document.createElement('div');
+        info.className = 'text-[#d9cbb5] text-[10px] pb-1';
+        info.textContent = state.injured
+          ? 'Your ribs still throb from last night. Turning in rests you until tomorrow.'
+          : `Clock reads ${fmtClock(state.hour)}. Turn in to lock the door and sleep.`;
+        body.appendChild(info);
+        body.appendChild(makeBtnRow('SLEEP', 'Step into the night', 'TURN IN', true, () => {
+          closeDrawer();
+          startNight();
+        }, '#7be8dc'));
+      });
+    } else if (b.id === 'foundry') {
+      openDrawer('FOUNDRY — SHIFTS', body => {
+        const hrsLeft = 22 - state.hour;
+        const info = document.createElement('div');
+        info.className = 'text-[#d9cbb5] text-[10px] pb-1';
+        info.textContent = `Daylight remaining: ${Math.max(0, hrsLeft)}h · Cred ★${state.cred}`;
+        body.appendChild(info);
+        JOBS.filter(j => state.tier >= j.reqTier).forEach(j => {
+          const can = hrsLeft >= j.hrs;
+          body.appendChild(makeBtnRow(
+            j.name,
+            `${j.hrs}h shift · +★${j.cred} cred`,
+            `+${fmtCu(j.pay)}`,
+            can,
+            () => {
+              state.hour += j.hrs;
+              state.cu += j.pay;
+              state.cred += j.cred;
+              sfx.work();
+              logMsg(`${pick(NPC_CHAT.job)} (+${fmtCu(j.pay)}, +★${j.cred})`);
+              save(); updateHUD();
+              openBuilding(b);
+            },
+            '#f4cf7e'
+          ));
+        });
+        if (hrsLeft < 4) {
+          const note = document.createElement('div');
+          note.className = 'text-[#f2a495] text-[9.5px] pt-1 font-bold';
+          note.textContent = 'Too late for another shift. Head Home to sleep.';
+          body.appendChild(note);
+        }
+      });
+    } else if (b.id === 'market') {
+      openDrawer('MARKET — GOODS', body => {
+        const head = (label) => {
+          const d = document.createElement('div');
+          d.className = 'text-[9px] font-black tracking-wider text-[#f0cb78] pt-1.5 pb-0.5';
+          d.textContent = label;
+          body.appendChild(d);
+        };
+
+        head('WEAPONS (+ATK)');
+        SHOP.filter(s => s.slot === 'weapon' && state.tier >= s.reqTier).forEach(item => {
+          const owned = !!state.owned[item.id];
+          const eq = state.weapon === item.id;
+          const can = owned || state.cu >= item.cost;
+          body.appendChild(makeBtnRow(
+            item.name,
+            `+${item.dmg} ATK`,
+            eq ? 'EQUIPPED' : owned ? 'EQUIP' : fmtCu(item.cost),
+            can && !eq,
+            () => {
+              if (!owned) { state.cu -= item.cost; state.owned[item.id] = true; logMsg(`${pick(NPC_CHAT.shop)} Bought ${item.name}.`); }
+              state.weapon = item.id;
+              sfx.coin(); save(); updateHUD(); openBuilding(b);
+            },
+            eq ? '#6ce5d8' : '#f4cf7e'
+          ));
+        });
+
+        head('ARMOR (+MAX HP)');
+        SHOP.filter(s => s.slot === 'armor' && state.tier >= s.reqTier).forEach(item => {
+          const owned = !!state.owned[item.id];
+          const eq = state.armor === item.id;
+          const can = owned || state.cu >= item.cost;
+          body.appendChild(makeBtnRow(
+            item.name,
+            `+${item.hp} Max HP`,
+            eq ? 'EQUIPPED' : owned ? 'EQUIP' : fmtCu(item.cost),
+            can && !eq,
+            () => {
+              if (!owned) { state.cu -= item.cost; state.owned[item.id] = true; logMsg(`${pick(NPC_CHAT.shop)} Bought ${item.name}.`); }
+              state.armor = item.id;
+              sfx.coin(); save(); updateHUD(); openBuilding(b);
+            },
+            eq ? '#6ce5d8' : '#f4cf7e'
+          ));
+        });
+
+        head('HEALING ITEMS (1-USE)');
+        SHOP.filter(s => s.slot === 'item' && state.tier >= s.reqTier).forEach(item => {
+          const qty = state.bag[item.id] || 0;
+          const can = state.cu >= item.cost;
+          body.appendChild(makeBtnRow(
+            item.name,
+            `Heal ${item.heal} HP · ×${qty}`,
+            fmtCu(item.cost),
+            can,
+            () => {
+              state.cu -= item.cost;
+              state.bag[item.id] = qty + 1;
+              sfx.coin();
+              logMsg(`[Tinker] Packed 1 ${item.name}. (×${state.bag[item.id]})`);
+              save(); updateHUD(); openBuilding(b);
+            },
+            '#7ce6b3'
+          ));
+        });
+
+        if (state.tier >= 6) {
+          head('MODS / ATTACHMENTS');
+          MODS.forEach(m => {
+            const owned = m.id === 'none' || !!state.mods[m.id];
+            const eq = state.mod === m.id;
+            const can = owned || state.cu >= m.cost;
+            body.appendChild(makeBtnRow(
+              m.name,
+              m.desc,
+              eq ? 'FITTED' : owned ? 'FIT' : fmtCu(m.cost),
+              can && !eq,
+              () => {
+                if (!owned) { state.cu -= m.cost; state.mods[m.id] = true; logMsg(`[Tinker] Fitted ${m.name} onto your weapon.`); }
+                state.mod = m.id;
+                sfx.coin(); save(); updateHUD(); openBuilding(b);
+              },
+              eq ? '#6ce5d8' : '#f4cf7e'
+            ));
+          });
+        }
+      });
+    } else if (b.id === 'clock') {
+      openDrawer('CLOCKTOWER', body => {
+        const cur = TRACK[state.tier];
+        const next = TRACK[state.tier + 1];
+        const top = document.createElement('div');
+        top.className = 'text-[#d9cbb5] text-[10px] pb-1';
+        top.textContent = `Current rhythm: ${cur ? cur.label : 'Dawn'} · ◆${state.shards} · ★${state.cred}`;
+        body.appendChild(top);
+        if (!next) {
+          const done = document.createElement('div');
+          done.className = 'p-2 rounded bg-[#1f3b3a] border-2 border-[#141218] text-[#9bf6ea] text-[10px] font-bold';
+          done.textContent = state.e5Cleared
+            ? 'The town square glows faintly beneath a brighter sky. You can still walk the streets or sleep again.'
+            : 'The gears hum at full tension. Sleep at Home when ready.';
+          body.appendChild(done);
+          return;
+        }
+        const ok = state.cu >= next.cost && state.shards >= next.shards && state.cred >= next.cred;
+        body.appendChild(makeBtnRow(
+          `EVOLVE — ${next.label}`,
+          `Need ${fmtCu(next.cost)} · ◆${next.shards} · ★${next.cred}`,
+          ok ? 'EVOLVE' : 'LOCKED',
+          ok,
+          () => {
+            state.cu -= next.cost;
+            state.shards -= next.shards;
+            state.cred -= next.cred;
+            state.tier++;
+            sfx.evolve();
+            logMsg(next.quip);
+            save();
+            closeDrawer();
+            updateHUD();
+          },
+          ok ? '#6ce5d8' : '#a397a8'
+        ));
+      });
+    }
+  }
+
+  // --- Day / Night Transitions ---
+  function setupDay() {
+    state.phase = 'day';
+    state.run = null;
+    projectiles = []; enemies = []; crates = []; pillars = []; doors = []; particles = []; pops = [];
+    pl.x = 400; pl.y = 306; pl.vx = 0; pl.vy = 0; pl.ax = 0; pl.ay = 1;
+    pl.invulnT = 0; pl.parryT = 0; pl.dashT = 0; pl.swingT = 0; pl.trail = [];
+    ctrl.atkCd = 0; ctrl.dashCd = 0; ctrl.blkCd = 0; ctrl.combo = 0; ctrl.comboT = 0; ctrl.empNext = false;
+    camX = clampNum(pl.x - W / 2, 0, Math.max(0, TOWN_W - W));
+    camY = clampNum(pl.y - H / 2, 0, Math.max(0, TOWN_H - H));
+    updateHUD();
+  }
+
+  function startNight() {
+    state.phase = 'night';
+    const total = roomCountForTier(state.tier);
+    state.run = {
+      room: 1,
+      totalRooms: total,
+      hp: maxHP(),
+      cu: 0,
+      shards: 0,
+      cleared: false,
+      perk: 'start',
+      isBossRoom: false,
+    };
+    loadNightRoom(1, 'start');
+    logMsg('Lights drop low. A cold draft hums through the brick hall.');
+    updateHUD();
+  }
+
+  function loadNightRoom(roomNum, perk) {
+    state.run.room = roomNum;
+    state.run.cleared = false;
+    state.run.perk = perk;
+    state.run.isBossRoom = (state.tier >= 8 && roomNum >= state.run.totalRooms);
+    projectiles = []; enemies = []; crates = []; doors = []; particles = []; pops = [];
+    pl.x = ROOM_W / 2;
+    pl.y = ROOM_H - WALL_T - 44;
+    pl.vx = 0; pl.vy = 0; pl.ax = 0; pl.ay = -1;
+    pl.trail = []; pl.parryT = 0; pl.dashT = 0; pl.swingT = 0;
+
+    if (perk === 'repair') {
+      const heal = Math.round(maxHP() * 0.35);
+      state.run.hp = Math.min(maxHP(), state.run.hp + heal);
+      addPop(pl.x, pl.y - 26, `+${heal} HP`, '#7cf2c0', true);
+      logMsg(`Found a warm steam valve (+${heal} HP).`);
+    } else if (perk === 'vault') {
+      const bonus = 45 + state.tier * 14;
+      state.run.cu += bonus;
+      addPop(pl.x, pl.y - 26, `+${fmtCu(bonus)}`, '#f6d47a', true);
+      logMsg(`Stashed ${fmtCu(bonus)} from an open strongbox.`);
+      sfx.coin();
+    }
+
+    // Cover pillars (block movement & enemy shots!)
+    if (state.run.isBossRoom) {
+      pillars = [
+        { x: 150, y: 180, w: 60, h: 60 },
+        { x: ROOM_W - 210, y: 180, w: 60, h: 60 },
+        { x: 150, y: 340, w: 60, h: 60 },
+        { x: ROOM_W - 210, y: 340, w: 60, h: 60 },
+      ];
+    } else if (roomNum % 2 === 1) {
+      pillars = [
+        { x: 168, y: 170, w: 68, h: 52 },
+        { x: ROOM_W - 236, y: 170, w: 68, h: 52 },
+        { x: ROOM_W / 2 - 44, y: 266, w: 88, h: 48 },
+      ];
+    } else {
+      pillars = [
+        { x: 130, y: 235, w: 56, h: 90 },
+        { x: ROOM_W - 186, y: 235, w: 56, h: 90 },
+        { x: ROOM_W / 2 - 34, y: 145, w: 68, h: 44 },
+        { x: ROOM_W / 2 - 34, y: 335, w: 68, h: 44 },
+      ];
+    }
+
+    // Smashable Supply Crates (always smashable, even post-clear)
+    const crateSpots = [
+      { x: 86, y: 112 },
+      { x: ROOM_W - 118, y: 112 },
+      { x: 96, y: ROOM_H - 118 },
+      { x: ROOM_W - 128, y: ROOM_H - 118 },
+    ];
+    crateSpots.slice(0, perk === 'vault' ? 4 : 3).forEach(p => {
+      crates.push({ x: p.x, y: p.y, w: 32, h: 32, hp: 18, maxHp: 18, hitFlash: 0, smashed: false });
+    });
+
+    // Spawn Enemies
+    if (state.run.isBossRoom) {
+      const hp = 360 + state.tier * 28;
+      enemies.push({
+        type: 'warden', x: ROOM_W / 2, y: 120, r: 30,
+        hp, maxHp: hp, vx: 0, vy: 0, ax: 0, ay: 1,
+        state: 'idle', timer: 1.0, windup: 0, atkKind: 'lunge',
+        lungeVx: 0, lungeVy: 0, hitFlash: 0, stunT: 0, burnT: 0, burnTick: 0, slowT: 0,
+        cu: 180, shards: 10, walkT: 0,
+      });
+      logMsg('Heavy brass pistons thud behind the pillars.');
+    } else {
+      const baseHp = 38 + state.tier * 11 + roomNum * 8;
+      const count = Math.min(6, 2 + Math.floor(roomNum * 0.8) + (state.tier >= 5 ? 1 : 0));
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI / (count + 1)) * (i + 1);
+        const ex = clampNum(ROOM_W / 2 + Math.cos(Math.PI - ang) * 230, WALL_T + 50, ROOM_W - WALL_T - 50);
+        const ey = clampNum(110 + (i % 2) * 58, WALL_T + 46, 210);
+        let type = 'bruiser';
+        if (i === 1 && (state.tier >= 2 || roomNum >= 2)) type = 'gunner';
+        else if (i === 2 && (state.tier >= 4 || roomNum >= 2)) type = 'shield';
+        else if (i === 4) type = 'gunner';
+        const hp = type === 'shield' ? Math.round(baseHp * 1.25) : type === 'gunner' ? Math.round(baseHp * 0.82) : baseHp;
+        enemies.push({
+          type, x: ex, y: ey, r: type === 'shield' ? 16 : 14,
+          hp, maxHp: hp, vx: 0, vy: 0, ax: 0, ay: 1,
+          state: 'idle', timer: 0.7 + Math.random() * 0.9, windup: 0, atkKind: type === 'gunner' ? 'shot' : 'lunge',
+          lungeVx: 0, lungeVy: 0, hitFlash: 0, stunT: 0, burnT: 0, burnTick: 0, slowT: 0,
+          cu: 18 + state.tier * 4 + (type === 'shield' ? 6 : 0),
+          shards: 3 + Math.floor(state.tier * 0.6),
+          walkT: Math.random() * 6,
+        });
+      }
+    }
+    camX = clampNum(pl.x - W / 2, 0, Math.max(0, ROOM_W - W));
+    camY = clampNum(pl.y - H / 2, 0, Math.max(0, ROOM_H - H));
+    updateHUD();
+  }
+
+  function unlockRoomDoors() {
+    if (!state.run || state.run.cleared) return;
+    state.run.cleared = true;
+    sfx.door();
+    if (state.run.room >= state.run.totalRooms) {
+      doors = [{ x: ROOM_W / 2 - 42, y: 0, w: 84, h: WALL_T + 8, perk: 'exit', label: 'WAKE UP', color: '#38d39f' }];
+      logMsg('The hall falls quiet. An exit gate hums open to the north.');
+    } else {
+      const nextIsFinal = state.run.room + 1 >= state.run.totalRooms;
+      if (nextIsFinal) {
+        doors = [{ x: ROOM_W / 2 - 42, y: 0, w: 84, h: WALL_T + 8, perk: 'deep', label: 'DEEPER FIGHT', color: '#f28b66' }];
+      } else {
+        doors = [
+          { x: ROOM_W * 0.28 - 40, y: 0, w: 80, h: WALL_T + 8, perk: 'vault', label: 'VAULT +pence', color: '#f5cd6d' },
+          { x: ROOM_W * 0.72 - 40, y: 0, w: 80, h: WALL_T + 8, perk: 'repair', label: 'REPAIR +HP', color: '#5be6b4' },
+        ];
+      }
+      logMsg('Room cleared! Step into an unlocked door ahead.');
+    }
+    updateHUD();
+  }
+
+  function finishNight(survived) {
+    if (!state.run) return;
+    if (survived) {
+      state.cu += state.run.cu;
+      state.shards += state.run.shards;
+      state.injured = false;
+      state.hour = 6;
+      state.day++;
+      logMsg(`Woke at dawn. Kept ${fmtCu(state.run.cu)} and ◆${state.run.shards}.`);
+      sfx.coin();
+    } else {
+      state.injured = true;
+      state.hour = 14;
+      state.day++;
+      logMsg(pick(NPC_CHAT.wakeKo));
+      sfx.hurt();
+    }
+    save();
+    setupDay();
+  }
+
+  // --- Collision Helpers ---
+  function circleRectResolve(ent, rx, ry, rw, rh) {
+    const cx = clampNum(ent.x, rx, rx + rw);
+    const cy = clampNum(ent.y, ry, ry + rh);
+    const dx = ent.x - cx, dy = ent.y - cy;
+    const d2 = dx * dx + dy * dy;
+    if (d2 >= ent.r * ent.r) return false;
+    if (d2 > 0.0001) {
+      const d = Math.sqrt(d2);
+      const push = ent.r - d;
+      ent.x += (dx / d) * push;
+      ent.y += (dy / d) * push;
+    } else {
+      const l = ent.x - rx, r = rx + rw - ent.x, t = ent.y - ry, b = ry + rh - ent.y;
+      const m = Math.min(l, r, t, b);
+      if (m === l) ent.x = rx - ent.r;
+      else if (m === r) ent.x = rx + rw + ent.r;
+      else if (m === t) ent.y = ry - ent.r;
+      else ent.y = ry + rh + ent.r;
+    }
+    return true;
+  }
+  function pointInRect(px, py, rx, ry, rw, rh) {
+    return px >= rx && px <= rx + rw && py >= ry && py <= ry + rh;
+  }
+
+  // --- Combat Actions ---
+  function applyEnemyDamage(e, amt, fromAngle, bypassShield = false, isMelee = false) {
+    if (e.hp <= 0) return;
+    if (e.type === 'shield' && !bypassShield && e.stunT <= 0) {
+      const hitDx = Math.cos(fromAngle + Math.PI);
+      const hitDy = Math.sin(fromAngle + Math.PI);
+      const dot = hitDx * e.ax + hitDy * e.ay;
+      if (dot > 0.35) {
+        addPop(e.x, e.y - e.r - 6, 'BLOCK', '#b7d4e6');
+        sfx.click();
+        return;
+      }
+    }
+    e.hp -= amt;
+    e.hitFlash = 0.14;
+    if (isMelee && state.mod === 'spark') { e.burnT = 2.6; e.burnTick = 0.6; }
+    if (isMelee && state.mod === 'frost') { e.slowT = 2.8; }
+    e.vx += Math.cos(fromAngle) * (e.type === 'warden' ? 40 : 110);
+    e.vy += Math.sin(fromAngle) * (e.type === 'warden' ? 40 : 110);
+    addPop(e.x + (Math.random() - 0.5) * 14, e.y - e.r - 8, `${Math.round(amt)}`, e.type === 'warden' ? '#ffd07d' : '#fff5d1');
+    burst(e.x, e.y, e.type === 'warden' ? '#f5b858' : '#ffe3a8', 6, 95);
+    if (e.type === 'warden') sfx.bossHit(); else sfx.hit();
+
+    if (e.hp <= 0) killEnemy(e);
+  }
+
+  function killEnemy(e) {
+    burst(e.x, e.y, e.type === 'warden' ? '#ffd97a' : '#f28b66', e.type === 'warden' ? 22 : 12, e.type === 'warden' ? 165 : 115);
+    if (state.run) {
+      state.run.cu += e.cu;
+      state.run.shards += e.shards;
+      addPop(e.x, e.y - 16, `+${fmtCu(e.cu)} · ◆${e.shards}`, '#f5d27b', e.type === 'warden');
+    }
+    if (e.type === 'warden') {
+      state.e5Cleared = true;
+      shake = 12;
+      hitstop = 0.12;
+      sfx.evolve();
+      logMsg('The great brass frame rattles silent. A pale dawn washes over the dust.');
+      try {
+        if (window.parent !== window) window.parent.postMessage({ type: 'AE_ERA_COMPLETE', from: 'e5', to: 'e6' }, '*');
+      } catch {}
+    }
+    updateHUD();
+  }
+
+  function smashCrate(c, dmg) {
+    if (c.smashed) return;
+    c.hp -= dmg;
+    c.hitFlash = 0.12;
+    sfx.crate();
+    burst(c.x + c.w / 2, c.y + c.h / 2, '#c7975c', 6, 80);
+    if (c.hp <= 0) {
+      c.smashed = true;
+      const gain = 14 + state.tier * 4;
+      const sh = Math.random() < 0.45 ? 1 : 0;
+      if (state.run) { state.run.cu += gain; state.run.shards += sh; }
+      addPop(c.x + c.w / 2, c.y, sh ? `+${fmtCu(gain)} · ◆1` : `+${fmtCu(gain)}`, '#f5d27b');
+      if (state.run && state.run.hp < maxHP() && Math.random() < 0.28) {
+        const heal = 16 + state.tier * 2;
+        state.run.hp = Math.min(maxHP(), state.run.hp + heal);
+        addPop(c.x + c.w / 2, c.y - 14, `+${heal} HP`, '#6ef0ba');
+      }
+      sfx.coin();
+      updateHUD();
+    }
+  }
+
+  function triggerAttack() {
+    if (drawerOpen) return;
+    if (state.phase === 'day') {
+      if (activeBuilding) openBuilding(activeBuilding);
+      return;
+    }
+    if (!state.run || ctrl.atkCd > 0) return;
+
+    ctrl.combo = ctrl.comboT > 0 ? (ctrl.combo % 3) + 1 : 1;
+    ctrl.comboT = 0.85;
+    const isFinisher = ctrl.combo === 3;
+    ctrl.atkCd = isFinisher ? 0.55 : 0.32;
+    pl.swingDur = isFinisher ? 0.28 : 0.20;
+    pl.swingT = pl.swingDur;
+    pl.swingCombo = ctrl.combo;
+    pl.swingAngle = Math.atan2(pl.ay, pl.ax);
+    pl.squash = 0.2;
+    sfx.swing(ctrl.combo);
+
+    let dmg = baseDMG() * (isFinisher ? 1.48 : ctrl.combo === 2 ? 1.12 : 1.0);
+    if (ctrl.empNext) { dmg *= 1.65; ctrl.empNext = false; addPop(pl.x, pl.y - 28, 'EMPOWERED!', '#7bf5ea'); }
+
+    const reach = isFinisher ? 68 : 54;
+    const arcHalf = isFinisher ? 1.2 : 0.95;
+
+    // Slight forward lunge
+    pl.x += Math.cos(pl.swingAngle) * (isFinisher ? 10 : 5);
+    pl.y += Math.sin(pl.swingAngle) * (isFinisher ? 10 : 5);
+
+    // Hit enemies
+    let landed = false;
+    enemies.forEach(e => {
+      if (e.hp <= 0) return;
+      const dx = e.x - pl.x, dy = e.y - pl.y;
+      const d = Math.hypot(dx, dy);
+      if (d <= reach + e.r) {
+        const ang = Math.atan2(dy, dx);
+        let diff = Math.abs(ang - pl.swingAngle);
+        if (diff > Math.PI) diff = Math.PI * 2 - diff;
+        if (diff <= arcHalf || d < e.r + 18) {
+          applyEnemyDamage(e, dmg, ang, isFinisher, true);
+          landed = true;
+        }
+      }
+    });
+    if (landed) { hitstop = isFinisher ? 0.055 : 0.028; shake = Math.max(shake, isFinisher ? 5.5 : 3); }
+
+    // Smash crates (always smashable, even post-clear)
+    crates.forEach(c => {
+      if (c.smashed) return;
+      const cx = c.x + c.w / 2, cy = c.y + c.h / 2;
+      if (Math.hypot(cx - pl.x, cy - pl.y) <= reach + 22) smashCrate(c, dmg);
+    });
+
+    // Combo-3 vector bolt at T3+ aligned to hero torso center
+    if (isFinisher && state.tier >= 3) {
+      const spd = 330;
+      projectiles.push({
+        x: pl.x + Math.cos(pl.swingAngle) * 16,
+        y: pl.y + Math.sin(pl.swingAngle) * 16,
+        vx: Math.cos(pl.swingAngle) * spd,
+        vy: Math.sin(pl.swingAngle) * spd,
+        r: 7, fromPlayer: true, dmg: Math.round(baseDMG() * 0.85), life: 0.72, color: state.mod === 'frost' ? '#70e8ff' : '#ffd26b',
+      });
+    }
+  }
+
+  function triggerDash() {
+    if (drawerOpen || state.phase !== 'night' || !state.run || ctrl.dashCd > 0) return;
+    ctrl.dashCd = 1.0;
+    pl.dashT = 0.17;
+    pl.invulnT = Math.max(pl.invulnT, 0.24);
+    const len = Math.hypot(pl.ax, pl.ay) || 1;
+    pl.dashVx = (pl.ax / len) * 390;
+    pl.dashVy = (pl.ay / len) * 390;
+    pl.squash = 0.28;
+    sfx.dash();
+    burst(pl.x, pl.y, '#e8d8b7', 5, 70);
+  }
+
+  function triggerBlock() {
+    if (drawerOpen || state.phase !== 'night' || !state.run || state.tier < 4 || ctrl.blkCd > 0) return;
+    ctrl.blkCd = 0.85;
+    pl.parryT = 0.34;
+    pl.squash = -0.15;
+    tone(480, 0.08, 'triangle', 0.036, 720);
+  }
+
+  function hurtPlayer(dmg, fromX, fromY) {
+    if (!state.run || pl.invulnT > 0 || pl.parryT > 0) return;
+    state.run.hp = Math.max(0, state.run.hp - dmg);
+    pl.invulnT = 0.65;
+    pl.hurtFlash = 0.22;
+    shake = Math.max(shake, 6.5);
+    const a = Math.atan2(pl.y - fromY, pl.x - fromX);
+    pl.x += Math.cos(a) * 14;
+    pl.y += Math.sin(a) * 14;
+    addPop(pl.x, pl.y - 24, `-${Math.round(dmg)}`, '#ff7b7b', true);
+    sfx.hurt();
+    updateHUD();
+    if (state.run.hp <= 0) finishNight(false);
+  }
+
+  // --- Simulation Step ---
+  function step(dt) {
+    if (hitstop > 0) { hitstop -= dt; return; }
+    if (shake > 0) shake = Math.max(0, shake - dt * 26);
+
+    ctrl.atkCd = Math.max(0, ctrl.atkCd - dt);
+    ctrl.dashCd = Math.max(0, ctrl.dashCd - dt);
+    ctrl.blkCd = Math.max(0, ctrl.blkCd - dt);
+    ctrl.comboT = Math.max(0, ctrl.comboT - dt);
+    pl.swingT = Math.max(0, pl.swingT - dt);
+    pl.invulnT = Math.max(0, pl.invulnT - dt);
+    pl.parryT = Math.max(0, pl.parryT - dt);
+    pl.hurtFlash = Math.max(0, pl.hurtFlash - dt);
+    pl.squash *= Math.pow(0.01, dt);
+
+    // Particles & Floating text
+    particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; p.t += dt; });
+    particles = particles.filter(p => p.t < p.dur);
+    pops.forEach(p => { p.y += p.vy * dt; p.vy *= 0.92; p.t += dt; });
+    pops = pops.filter(p => p.t < p.dur);
+
+    if (drawerOpen) return;
+
+    // Movement vector (analog joystick or keyboard)
+    let mx = ctrl.jx, my = ctrl.jy;
+    if (Math.abs(mx) < 0.08 && Math.abs(my) < 0.08) {
+      mx = (ctrl.right ? 1 : 0) - (ctrl.left ? 1 : 0);
+      my = (ctrl.down ? 1 : 0) - (ctrl.up ? 1 : 0);
+    }
+    const mag = Math.hypot(mx, my);
+    if (mag > 0.08) {
+      const nx = mx / Math.max(1, mag), ny = my / Math.max(1, mag);
+      pl.ax = mx / mag; pl.ay = my / mag;
+      mx = nx; my = ny;
+    } else { mx = 0; my = 0; }
+
+    const isMoving = mag > 0.14;
+
+    if (state.phase === 'day') {
+      const spd = 162;
+      pl.vx = mx * spd; pl.vy = my * spd;
+      pl.x = clampNum(pl.x + pl.vx * dt, 26, TOWN_W - 26);
+      pl.y = clampNum(pl.y + pl.vy * dt, 36, TOWN_H - 26);
+      if (isMoving) pl.walkT += dt * 11;
+
+      const blds = townBuildings();
+      activeBuilding = null;
+      blds.forEach(b => {
+        circleRectResolve(pl, b.x, b.y, b.w, b.h);
+        if (Math.hypot(pl.x - b.doorX, pl.y - b.doorY) < 46) activeBuilding = b;
+      });
+
+      // NPC walk & movement-gated passing speech bubbles (30s cd)
+      npcs.forEach(n => {
+        if (n.range > 0) {
+          n.x += n.dir * n.spd * dt;
+          if (n.x > n.baseX + n.range) n.dir = -1;
+          if (n.x < n.baseX - n.range) n.dir = 1;
+        }
+        const near = Math.hypot(pl.x - n.x, pl.y - n.y) < 58;
+        if (near && isMoving && !npcWasNear[n.id]) {
+          const last = npcBarkCd[n.id] || -999;
+          if (gTime - last >= 30) {
+            npcBarkCd[n.id] = gTime;
+            npcBubbles.push({ n, txt: pick(NPC_CHAT.barks[n.role]), t: 0, dur: 4.0 });
+          }
+        }
+        npcWasNear[n.id] = near;
+      });
+      npcBubbles.forEach(b => b.t += dt);
+      npcBubbles = npcBubbles.filter(b => b.t < b.dur);
+
+      // Smooth X+Y camera follow
+      const tcx = clampNum(pl.x - W / 2, 0, Math.max(0, TOWN_W - W));
+      const tcy = clampNum(pl.y - H / 2, 0, Math.max(0, TOWN_H - H));
+      camX += (tcx - camX) * Math.min(1, dt * 8);
+      camY += (tcy - camY) * Math.min(1, dt * 8);
+      return;
+    }
+
+    // --- NIGHT PHASE ---
+    if (!state.run) return;
+    if (pl.dashT > 0) {
+      pl.dashT -= dt;
+      pl.x += pl.dashVx * dt;
+      pl.y += pl.dashVy * dt;
+      pl.trail.push({ x: pl.x, y: pl.y, t: 0.18 });
+    } else {
+      const slow = pl.swingT > 0 ? 0.52 : 1.0;
+      const spd = 166 * slow;
+      pl.vx = mx * spd; pl.vy = my * spd;
+      pl.x += pl.vx * dt; pl.y += pl.vy * dt;
+      if (isMoving) pl.walkT += dt * 12;
+    }
+    pl.trail.forEach(tr => tr.t -= dt);
+    pl.trail = pl.trail.filter(tr => tr.t > 0);
+
+    // Room bounds + pillars + unbroken crates
+    pl.x = clampNum(pl.x, WALL_T + pl.r, ROOM_W - WALL_T - pl.r);
+    pl.y = clampNum(pl.y, WALL_T + pl.r, ROOM_H - WALL_T - pl.r);
+    pillars.forEach(p => circleRectResolve(pl, p.x, p.y, p.w, p.h));
+    crates.forEach(c => { if (!c.smashed) { c.hitFlash = Math.max(0, c.hitFlash - dt); circleRectResolve(pl, c.x, c.y, c.w, c.h); } });
+
+    // Check unlocked doors when room cleared
+    if (state.run.cleared && doors.length > 0) {
+      for (const d of doors) {
+        if (pl.x > d.x + 8 && pl.x < d.x + d.w - 8 && pl.y - pl.r <= WALL_T + 14) {
+          if (d.perk === 'exit') { finishNight(true); return; }
+          sfx.door();
+          loadNightRoom(state.run.room + 1, d.perk);
+          return;
+        }
+      }
+    }
+
+    // Update enemies
+    let alive = 0;
+    enemies.forEach(e => {
+      if (e.hp <= 0) return;
+      alive++;
+      e.hitFlash = Math.max(0, e.hitFlash - dt);
+      e.slowT = Math.max(0, e.slowT - dt);
+      if (e.burnT > 0) {
+        e.burnT -= dt; e.burnTick -= dt;
+        if (e.burnTick <= 0) {
+          e.burnTick = 0.65;
+          applyEnemyDamage(e, Math.max(4, Math.round(baseDMG() * 0.25)), 0, true, false);
+          if (e.hp <= 0) return;
+        }
+      }
+
+      const slowMul = e.slowT > 0 ? 0.55 : 1.0;
+      const dx = pl.x - e.x, dy = pl.y - e.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const angToPl = Math.atan2(dy, dx);
+
+      if (e.stunT > 0) {
+        e.stunT -= dt;
+      } else if (e.state === 'idle') {
+        e.ax = dx / dist; e.ay = dy / dist;
+        e.timer -= dt * slowMul;
+        const spd = (e.type === 'warden' ? 68 : e.type === 'gunner' ? 54 : 74) * slowMul;
+        if (e.type === 'gunner') {
+          if (dist < 130) { e.vx -= (dx / dist) * spd * 0.5; e.vy -= (dy / dist) * spd * 0.5; }
+          else if (dist > 220) { e.vx += (dx / dist) * spd * 0.6; e.vy += (dy / dist) * spd * 0.6; }
+          if (e.timer <= 0) { e.state = 'windup'; e.windup = 0.78; e.atkKind = 'shot'; }
+        } else {
+          if (dist > e.r + pl.r + 16) { e.vx += (dx / dist) * spd * 0.7; e.vy += (dy / dist) * spd * 0.7; }
+          if (e.timer <= 0 && (dist < (e.type === 'warden' ? 230 : 120) || e.type === 'warden')) {
+            e.state = 'windup';
+            if (e.type === 'warden') {
+              e.atkKind = Math.random() < 0.45 ? 'radial' : Math.random() < 0.5 ? 'aimed' : 'lunge';
+              e.windup = e.atkKind === 'lunge' ? 0.72 : 0.85;
+            } else {
+              e.atkKind = 'lunge';
+              e.windup = 0.65;
+            }
+            e.lungeVx = (dx / dist) * (e.type === 'warden' ? 275 : 230);
+            e.lungeVy = (dy / dist) * (e.type === 'warden' ? 275 : 230);
+          }
+        }
+        e.walkT += dt * 7;
+      } else if (e.state === 'windup') {
+        e.windup -= dt;
+        if (e.windup <= 0) {
+          if (e.atkKind === 'shot') {
+            projectiles.push({ x: e.x + e.ax * 18, y: e.y + e.ay * 18, vx: e.ax * 215, vy: e.ay * 215, r: 6, fromPlayer: false, dmg: 12 + state.tier * 2, life: 2.2, color: '#ff7b57' });
+            e.state = 'recover'; e.timer = 1.65;
+          } else if (e.atkKind === 'aimed') {
+            [-0.22, 0, 0.22].forEach(off => {
+              const a = angToPl + off;
+              projectiles.push({ x: e.x + Math.cos(a) * 24, y: e.y + Math.sin(a) * 24, vx: Math.cos(a) * 220, vy: Math.sin(a) * 220, r: 7, fromPlayer: false, dmg: 16 + state.tier * 2, life: 2.4, color: '#ff904f' });
+            });
+            e.state = 'recover'; e.timer = 1.6;
+          } else if (e.atkKind === 'radial') {
+            for (let i = 0; i < 8; i++) {
+              const a = (Math.PI * 2 / 8) * i + gTime * 0.5;
+              projectiles.push({ x: e.x + Math.cos(a) * 22, y: e.y + Math.sin(a) * 22, vx: Math.cos(a) * 165, vy: Math.sin(a) * 165, r: 6.5, fromPlayer: false, dmg: 14 + state.tier * 2, life: 2.6, color: '#ffd166' });
+            }
+            e.state = 'recover'; e.timer = 1.9;
+          } else {
+            e.state = 'lunge'; e.timer = 0.28;
+          }
+        }
+      } else if (e.state === 'lunge') {
+        e.vx = e.lungeVx; e.vy = e.lungeVy;
+        e.timer -= dt;
+        if (dist < e.r + pl.r + 6) {
+          if (pl.parryT > 0) {
+            e.stunT = 1.4; e.state = 'recover'; e.timer = 1.5;
+            e.vx = -e.lungeVx * 0.45; e.vy = -e.lungeVy * 0.45;
+            ctrl.empNext = true; sfx.parry(); hitstop = 0.06; shake = 6;
+            addPop(pl.x, pl.y - 26, 'PARRY!', '#7ef6ec', true);
+            burst(pl.x, pl.y, '#7ef6ec', 10, 125);
+          } else {
+            hurtPlayer(e.type === 'warden' ? 18 + state.tier * 2 : 10 + state.tier * 2, e.x, e.y);
+            e.state = 'recover'; e.timer = 1.55;
+          }
+        }
+        if (e.timer <= 0) { e.state = 'recover'; e.timer = e.type === 'warden' ? 1.5 : 1.7 + Math.random() * 0.5; }
+      } else if (e.state === 'recover') {
+        e.timer -= dt;
+        if (e.timer <= 0) { e.state = 'idle'; e.timer = 0.55 + Math.random() * 0.45; }
+      }
+
+      e.x = clampNum(e.x + e.vx * dt, WALL_T + e.r, ROOM_W - WALL_T - e.r);
+      e.y = clampNum(e.y + e.vy * dt, WALL_T + e.r, ROOM_H - WALL_T - e.r);
+      e.vx *= Math.pow(0.015, dt); e.vy *= Math.pow(0.015, dt);
+      pillars.forEach(p => circleRectResolve(e, p.x, p.y, p.w, p.h));
+      crates.forEach(c => { if (!c.smashed) circleRectResolve(e, c.x, c.y, c.w, c.h); });
+    });
+
+    // Update projectiles
+    projectiles.forEach(pr => {
+      pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
+      if (pr.x < WALL_T || pr.x > ROOM_W - WALL_T || pr.y < WALL_T || pr.y > ROOM_H - WALL_T) pr.life = 0;
+      pillars.forEach(p => { if (pointInRect(pr.x, pr.y, p.x, p.y, p.w, p.h)) pr.life = 0; });
+      if (pr.life <= 0) return;
+
+      if (pr.fromPlayer) {
+        enemies.forEach(e => {
+          if (e.hp > 0 && Math.hypot(e.x - pr.x, e.y - pr.y) < e.r + pr.r) {
+            applyEnemyDamage(e, pr.dmg, Math.atan2(pr.vy, pr.vx), true, false);
+            pr.life = 0;
+          }
+        });
+        crates.forEach(c => {
+          if (!c.smashed && pointInRect(pr.x, pr.y, c.x, c.y, c.w, c.h)) { smashCrate(c, pr.dmg); pr.life = 0; }
+        });
+      } else {
+        if (Math.hypot(pl.x - pr.x, pl.y - pr.y) < pl.r + pr.r) {
+          if (pl.parryT > 0) {
+            pr.fromPlayer = true;
+            pr.vx = -pr.vx * 1.45; pr.vy = -pr.vy * 1.45;
+            pr.dmg = Math.round(baseDMG() * 1.65);
+            pr.color = '#7ef6ec'; pr.life = 1.6;
+            ctrl.empNext = true; sfx.parry(); hitstop = 0.05;
+            addPop(pl.x, pl.y - 26, 'REFLECT!', '#7ef6ec', true);
+            burst(pr.x, pr.y, '#7ef6ec', 8, 110);
+          } else {
+            hurtPlayer(pr.dmg, pr.x, pr.y);
+            pr.life = 0;
+          }
+        }
+      }
+    });
+    projectiles = projectiles.filter(pr => pr.life > 0);
+    enemies = enemies.filter(e => e.hp > 0);
+
+    if (alive === 0 && !state.run.cleared) unlockRoomDoors();
+
+    const tcx = clampNum(pl.x - W / 2, 0, Math.max(0, ROOM_W - W));
+    const tcy = clampNum(pl.y - H / 2, 0, Math.max(0, ROOM_H - H));
+    camX += (tcx - camX) * Math.min(1, dt * 8);
+    camY += (tcy - camY) * Math.min(1, dt * 8);
+  }
+
+  // --- Flash Vector Drawing Helpers ---
+  function roundRectPath(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+  function drawOutlinedRect(x, y, w, h, fill, r = 5, lw = 2.6) {
+    roundRectPath(x, y, w, h, r);
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.lineWidth = lw; ctx.strokeStyle = OUTLINE; ctx.stroke();
+  }
+  function drawGlow(x, y, r, rgbaInner) {
+    const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+    g.addColorStop(0, rgbaInner);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // --- Stick / Capsule Hero (Newgrounds / Stick RPG Flash Silhouette) ---
+  function drawHero() {
+    // Dash afterimages
+    pl.trail.forEach(tr => {
+      ctx.save();
+      ctx.globalAlpha = tr.t * 2.2;
+      ctx.fillStyle = '#f2cb79';
+      ctx.beginPath(); ctx.ellipse(tr.x, tr.y - 10, 10, 14, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+
+    const sx = 1 + pl.squash * 0.55;
+    const sy = 1 - pl.squash * 0.45;
+    const walking = Math.hypot(pl.vx, pl.vy) > 12;
+    const bob = walking ? Math.abs(Math.sin(pl.walkT)) * 3.5 : Math.sin(gTime * 3.2) * 1.2;
+    const aim = Math.atan2(pl.ay, pl.ax);
+    const armTint = state.armor === 'a_aegis' ? '#58a6ad' : state.armor === 'a_coat' ? '#6d4b3c' : state.armor === 'a_vest' ? '#7a8a94' : '#c84b44';
+
+    ctx.save();
+    ctx.translate(pl.x, pl.y);
+
+    // Shadow oval
+    ctx.fillStyle = 'rgba(15,12,18,0.42)';
+    ctx.beginPath(); ctx.ellipse(0, 6, 13, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Parry dome
+    if (pl.parryT > 0) {
+      drawGlow(0, -10, 34, 'rgba(110,245,232,0.55)');
+      ctx.strokeStyle = '#7ef6ec'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, -10, 22, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    ctx.scale(sx, sy);
+
+    // Walking legs
+    const legSwing = walking ? Math.sin(pl.walkT) * 6 : 0;
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-4, -2); ctx.lineTo(-4 - legSwing, 6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(4, -2); ctx.lineTo(4 + legSwing, 6); ctx.stroke();
+
+    // Coat tail
+    ctx.fillStyle = armTint;
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(-6, -12 - bob); ctx.lineTo(6, -12 - bob); ctx.lineTo(9, 1 - bob); ctx.lineTo(-9, 1 - bob); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Capsule torso
+    drawOutlinedRect(-8, -19 - bob, 16, 18, pl.hurtFlash > 0 ? '#ffffff' : armTint, 7, 2.6);
+    // Flat cel-shade highlight strip
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(-5, -16 - bob, 4, 12);
+
+    // Round Flash stick-hero head
+    const headY = -28 - bob;
+    ctx.beginPath(); ctx.arc(0, headY, 10.5, 0, Math.PI * 2);
+    ctx.fillStyle = pl.hurtFlash > 0 ? '#ff9d9d' : '#f7f1e3';
+    ctx.fill();
+    ctx.lineWidth = 2.8; ctx.strokeStyle = OUTLINE; ctx.stroke();
+
+    // Expressive eyes facing aim
+    const ex = Math.cos(aim) * 3.2;
+    const ey = Math.sin(aim) * 1.8;
+    ctx.fillStyle = OUTLINE;
+    ctx.beginPath(); ctx.arc(ex - 2.6, headY + ey, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(ex + 2.6, headY + ey, 1.8, 0, Math.PI * 2); ctx.fill();
+
+    // Weapon swing arc
+    if (pl.swingT > 0) {
+      const p = 1 - pl.swingT / pl.swingDur;
+      const sweep = (pl.swingCombo === 3 ? 2.4 : 1.9);
+      const startA = pl.swingAngle - sweep / 2;
+      const curA = startA + sweep * p;
+      ctx.save();
+      ctx.translate(0, -10 - bob);
+      ctx.strokeStyle = pl.swingCombo === 3 ? '#ffd875' : '#ffffff';
+      ctx.lineWidth = pl.swingCombo === 3 ? 8 : 5;
+      ctx.globalAlpha = Math.max(0.15, 1 - p);
+      ctx.beginPath();
+      ctx.arc(0, 0, pl.swingCombo === 3 ? 38 : 30, startA, curA);
+      ctx.stroke();
+      ctx.restore();
+    } else if (state.phase === 'night') {
+      // Idle held weapon aligned to aim
+      const wx = Math.cos(aim) * 14, wy = -10 - bob + Math.sin(aim) * 10;
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(wx * 0.4, -10 - bob + wy * 0.15); ctx.lineTo(wx * 1.55, wy); ctx.stroke();
+      ctx.strokeStyle = state.mod === 'spark' ? '#ffd45e' : state.mod === 'frost' ? '#7fe9ff' : '#d6dfe6';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.moveTo(wx * 0.4, -10 - bob + wy * 0.15); ctx.lineTo(wx * 1.55, wy); ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawEnemy(e) {
+    ctx.save();
+    ctx.translate(e.x, e.y);
+    const isBoss = e.type === 'warden';
+    const bob = Math.sin(e.walkT) * (isBoss ? 3 : 2);
+
+    // Shadow oval
+    ctx.fillStyle = 'rgba(10,8,14,0.45)';
+    ctx.beginPath(); ctx.ellipse(0, isBoss ? 14 : 6, e.r * 1.05, e.r * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Telegraph ring & `!`
+    if (e.state === 'windup') {
+      ctx.strokeStyle = e.atkKind === 'shot' || e.atkKind === 'aimed' ? '#ff9155' : '#ff4d5e';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, -8, e.r + 7 + Math.sin(gTime * 28) * 2, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#fff3b0'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
+      ctx.font = '900 18px sans-serif'; ctx.textAlign = 'center';
+      ctx.strokeText('!', 0, -e.r - 22);
+      ctx.fillText('!', 0, -e.r - 22);
+    }
+
+    const bodyCol = e.hitFlash > 0 ? '#ffffff' : isBoss ? '#b88a3e' : e.type === 'shield' ? '#4f6d7d' : e.type === 'gunner' ? '#6c4d66' : '#8a433e';
+    const r = e.r;
+    drawOutlinedRect(-r * 0.78, -r * 1.45 - bob, r * 1.56, r * 1.55, bodyCol, isBoss ? 12 : 7, isBoss ? 3.4 : 2.6);
+
+    // Cel highlight
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
+    ctx.fillRect(-r * 0.58, -r * 1.25 - bob, r * 0.38, r * 1.05);
+
+    if (isBoss) {
+      // Brass shoulder gears + glowing core
+      ctx.fillStyle = '#53f2e3';
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, -r * 0.72 - bob, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      drawGlow(0, -r * 0.72 - bob, 26, 'rgba(83,242,227,0.45)');
+      // Head dome
+      ctx.beginPath(); ctx.arc(0, -r * 1.72 - bob, 14, 0, Math.PI * 2);
+      ctx.fillStyle = '#d2aa5e'; ctx.fill(); ctx.stroke();
+    } else {
+      // Round head
+      ctx.beginPath(); ctx.arc(0, -r * 1.75 - bob, 8.5, 0, Math.PI * 2);
+      ctx.fillStyle = e.type === 'gunner' ? '#d8c8be' : '#c9b59d'; ctx.fill();
+      ctx.lineWidth = 2.4; ctx.strokeStyle = OUTLINE; ctx.stroke();
+    }
+
+    // Directional shield plate
+    if (e.type === 'shield' && e.stunT <= 0) {
+      const sa = Math.atan2(e.ay, e.ax);
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.arc(0, -8, e.r + 4, sa - 0.75, sa + 0.75); ctx.stroke();
+      ctx.strokeStyle = '#9cc0cf'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, -8, e.r + 4, sa - 0.75, sa + 0.75); ctx.stroke();
+    }
+
+    // Status tint dots
+    if (e.stunT > 0) {
+      ctx.fillStyle = '#7ef6ec'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('STUN', 0, -r * 2.4);
+    } else if (e.burnT > 0) {
+      drawGlow(0, -10, r + 6, 'rgba(255,155,60,0.35)');
+    } else if (e.slowT > 0) {
+      drawGlow(0, -10, r + 6, 'rgba(110,220,255,0.32)');
+    }
+
+    // Mini HP bar
+    const bw = isBoss ? 68 : 28;
+    const bx = -bw / 2, by = -r * 2.35 - (isBoss ? 14 : 6);
+    ctx.fillStyle = OUTLINE; ctx.fillRect(bx - 1, by - 1, bw + 2, 6);
+    ctx.fillStyle = '#332933'; ctx.fillRect(bx, by, bw, 4);
+    ctx.fillStyle = isBoss ? '#f5b84b' : '#e85d5d'; ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), 4);
+    ctx.restore();
+  }
+
+  function drawTown() {
+    // Cobblestone base
+    ctx.fillStyle = '#5c5556';
+    ctx.fillRect(0, 0, TOWN_W, TOWN_H);
+
+    // Subtle stone grid
+    ctx.strokeStyle = 'rgba(20,18,24,0.22)'; ctx.lineWidth = 1.5;
+    for (let y = 0; y < TOWN_H; y += 28) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(TOWN_W, y); ctx.stroke();
+      const off = ((y / 28) % 2) * 20;
+      for (let x = off; x < TOWN_W; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 28); ctx.stroke();
+      }
+    }
+
+    // Warm cross-streets plaza
+    ctx.fillStyle = '#736863';
+    ctx.fillRect(0, 262, TOWN_W, 108);
+    ctx.fillRect(318, 0, 164, TOWN_H);
+    ctx.strokeStyle = '#141218'; ctx.lineWidth = 2;
+    ctx.strokeRect(318, 262, 164, 108);
+
+    // Post-clear subtle bright dawn/prism glow above the town square
+    if (state.e5Cleared) {
+      drawGlow(400, 316, 150, 'rgba(255,232,175,0.34)');
+      drawGlow(400, 290, 95, 'rgba(130,245,235,0.2)');
+    }
+
+    // Center plaza medallion
+    ctx.beginPath(); ctx.arc(400, 316, 32, 0, Math.PI * 2);
+    ctx.fillStyle = '#8d7f72'; ctx.fill();
+    ctx.lineWidth = 2.6; ctx.strokeStyle = OUTLINE; ctx.stroke();
+    ctx.beginPath(); ctx.arc(400, 316, 18, 0, Math.PI * 2);
+    ctx.fillStyle = state.e5Cleared ? '#b8f4e8' : '#b89451'; ctx.fill(); ctx.stroke();
+
+    // Buildings
+    townBuildings().forEach(b => {
+      // Shadow
+      ctx.fillStyle = 'rgba(15,12,18,0.38)';
+      ctx.fillRect(b.x + 8, b.y + 10, b.w, b.h);
+      // Wall
+      drawOutlinedRect(b.x, b.y, b.w, b.h, b.wall, 6, 3);
+      // Bold Flash roof band
+      drawOutlinedRect(b.x - 4, b.y - 6, b.w + 8, 44, b.roof, 7, 3);
+      // Roof highlight
+      ctx.fillStyle = 'rgba(255,230,190,0.16)';
+      ctx.fillRect(b.x + 4, b.y, b.w - 8, 8);
+      // Windows
+      for (let wx = b.x + 20; wx < b.x + b.w - 28; wx += 44) {
+        drawOutlinedRect(wx, b.y + 52, 22, 22, '#2d3b42', 3, 2.2);
+        ctx.fillStyle = '#f2c86b'; ctx.fillRect(wx + 3, b.y + 55, 16, 16);
+      }
+      // Door
+      drawOutlinedRect(b.doorX - 15, b.doorY - 22, 30, 26, '#3b2b23', 4, 2.4);
+      // Sign plate
+      drawOutlinedRect(b.x + b.w / 2 - 44, b.y + 8, 88, 22, '#1f1a20', 5, 2.2);
+      ctx.fillStyle = b.trim; ctx.font = '900 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(b.label, b.x + b.w / 2, b.y + 23);
+
+      // Door interaction ring
+      if (activeBuilding && activeBuilding.id === b.id) {
+        ctx.strokeStyle = '#f7d87c'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.ellipse(b.doorX, b.doorY + 6, 26 + Math.sin(gTime * 6) * 2, 12, 0, 0, Math.PI * 2); ctx.stroke();
+        drawOutlinedRect(b.doorX - 28, b.doorY - 46, 56, 18, '#141218', 5, 2);
+        ctx.fillStyle = '#f7d87c'; ctx.font = '900 9.5px sans-serif';
+        ctx.fillText(`USE · ${b.action}`, b.doorX, b.doorY - 34);
+      }
+    });
+
+    // Brass streetlamps & warm gaslight glow
+    TOWN_LAMPS.forEach(l => {
+      drawGlow(l.x, l.y - 16, state.tier >= 2 ? 56 : 40, 'rgba(255,212,120,0.28)');
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(l.x, l.y + 4); ctx.lineTo(l.x, l.y - 16); ctx.stroke();
+      ctx.beginPath(); ctx.arc(l.x, l.y - 18, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffe59c'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
+    });
+
+    // NPCs
+    npcs.forEach(n => {
+      ctx.fillStyle = 'rgba(15,12,18,0.35)';
+      ctx.beginPath(); ctx.ellipse(n.x, n.y + 6, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+      drawOutlinedRect(n.x - 7, n.y - 16, 14, 17, n.tint, 6, 2.3);
+      ctx.beginPath(); ctx.arc(n.x, n.y - 24, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#efe3cf'; ctx.fill(); ctx.lineWidth = 2.3; ctx.strokeStyle = OUTLINE; ctx.stroke();
+      drawOutlinedRect(n.x - 9, n.y - 32, 18, 6, n.hat, 3, 2);
+    });
+
+    drawHero();
+
+    // NPC speech bubbles
+    npcBubbles.forEach(b => {
+      ctx.save();
+      ctx.globalAlpha = b.t > b.dur - 0.6 ? Math.max(0, (b.dur - b.t) / 0.6) : 1;
+      ctx.font = 'bold 10px sans-serif';
+      const w = Math.min(180, ctx.measureText(b.txt).width + 16);
+      const bx = clampNum(b.n.x - w / 2, 10, TOWN_W - w - 10);
+      const by = b.n.y - 62;
+      drawOutlinedRect(bx, by, w, 24, '#fbf5e8', 6, 2.2);
+      ctx.fillStyle = OUTLINE; ctx.textAlign = 'center';
+      ctx.fillText(b.txt, bx + w / 2, by + 15);
+      ctx.restore();
+    });
+  }
+
+  function drawNight() {
+    // Dark slate tiled floor
+    ctx.fillStyle = '#252632';
+    ctx.fillRect(0, 0, ROOM_W, ROOM_H);
+    ctx.strokeStyle = 'rgba(20,18,24,0.35)'; ctx.lineWidth = 1.5;
+    for (let x = WALL_T; x < ROOM_W - WALL_T; x += 48) {
+      ctx.beginPath(); ctx.moveTo(x, WALL_T); ctx.lineTo(x, ROOM_H - WALL_T); ctx.stroke();
+    }
+    for (let y = WALL_T; y < ROOM_H - WALL_T; y += 48) {
+      ctx.beginPath(); ctx.moveTo(WALL_T, y); ctx.lineTo(ROOM_W - WALL_T, y); ctx.stroke();
+    }
+
+    // Perimeter brick/brass walls
+    ctx.fillStyle = '#3f2e33';
+    ctx.fillRect(0, 0, ROOM_W, WALL_T);
+    ctx.fillRect(0, ROOM_H - WALL_T, ROOM_W, WALL_T);
+    ctx.fillRect(0, 0, WALL_T, ROOM_H);
+    ctx.fillRect(ROOM_W - WALL_T, 0, WALL_T, ROOM_H);
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 3;
+    ctx.strokeRect(WALL_T, WALL_T, ROOM_W - WALL_T * 2, ROOM_H - WALL_T * 2);
+
+    // Corner teal gaslamps
+    [
+      [WALL_T + 12, WALL_T + 12], [ROOM_W - WALL_T - 12, WALL_T + 12],
+      [WALL_T + 12, ROOM_H - WALL_T - 12], [ROOM_W - WALL_T - 12, ROOM_H - WALL_T - 12],
+    ].forEach(([lx, ly]) => {
+      drawGlow(lx, ly, 78, 'rgba(92,235,222,0.22)');
+      ctx.beginPath(); ctx.arc(lx, ly, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#a3fff5'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUTLINE; ctx.stroke();
+    });
+
+    // Unlocked Exit Doors
+    doors.forEach(d => {
+      drawGlow(d.x + d.w / 2, WALL_T + 4, 64, d.color === '#f5cd6d' ? 'rgba(245,205,109,0.4)' : 'rgba(91,230,180,0.4)');
+      drawOutlinedRect(d.x, 4, d.w, WALL_T + 2, d.color, 6, 3);
+      ctx.fillStyle = OUTLINE; ctx.font = '900 9.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(d.label, d.x + d.w / 2, 24);
+    });
+
+    // Inner cover pillars
+    pillars.forEach(p => {
+      ctx.fillStyle = 'rgba(10,8,14,0.42)';
+      ctx.fillRect(p.x + 6, p.y + 8, p.w, p.h);
+      drawOutlinedRect(p.x, p.y, p.w, p.h, '#4a434f', 6, 3);
+      drawOutlinedRect(p.x + 6, p.y + 6, p.w - 12, p.h - 18, '#665b69', 4, 2);
+    });
+
+    // Smashable Supply Crates
+    crates.forEach(c => {
+      if (c.smashed) return;
+      drawOutlinedRect(c.x, c.y, c.w, c.h, c.hitFlash > 0 ? '#fff5d1' : '#a8763e', 5, 2.6);
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(c.x + 4, c.y + 4); ctx.lineTo(c.x + c.w - 4, c.y + c.h - 4); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(c.x + c.w - 4, c.y + 4); ctx.lineTo(c.x + 4, c.y + c.h - 4); ctx.stroke();
+    });
+
+    enemies.forEach(drawEnemy);
+    drawHero();
+
+    // Projectiles
+    projectiles.forEach(pr => {
+      drawGlow(pr.x, pr.y, pr.r * 3, pr.fromPlayer ? 'rgba(255,220,110,0.4)' : 'rgba(255,115,85,0.42)');
+      ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
+      ctx.fillStyle = pr.color; ctx.fill();
+      ctx.lineWidth = 2.2; ctx.strokeStyle = OUTLINE; ctx.stroke();
+    });
+  }
+
+  function draw() {
+    ctx.save();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const sx = shake > 0 ? (Math.random() - 0.5) * shake : 0;
+    const sy = shake > 0 ? (Math.random() - 0.5) * shake : 0;
+    ctx.translate(Math.round(-camX + sx), Math.round(-camY + sy));
+
+    if (state.phase === 'day') drawTown();
+    else drawNight();
+
+    // Particles
+    particles.forEach(p => {
+      ctx.globalAlpha = Math.max(0, 1 - p.t / p.dur);
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // Floating damage/loot pops
+    pops.forEach(p => {
+      ctx.globalAlpha = Math.max(0, 1 - p.t / p.dur);
+      ctx.font = p.big ? '900 13px sans-serif' : '800 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 3; ctx.strokeStyle = OUTLINE;
+      ctx.strokeText(p.txt, p.x, p.y);
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.txt, p.x, p.y);
+    });
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts; gTime += dt;
+    step(dt); draw();
+    requestAnimationFrame(loop);
+  }
+
+  // --- Android-safe Dynamic Viewport Sizing ---
+  function fitStage() {
+    if (!stageEl) return;
+    const vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : (window.innerHeight || 640);
+    const topH = hudTopEl ? hudTopEl.offsetHeight : 32;
+    const logH = logEl ? logEl.offsetHeight : 52;
+    const ctrlH = ctrlBarEl ? ctrlBarEl.offsetHeight : 128;
+    const devH = devBarEl ? devBarEl.offsetHeight : 28;
+    const avail = Math.floor(vh - topH - logH - ctrlH - devH - 18);
+    stageEl.style.height = `${Math.max(250, avail)}px`;
+  }
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    W = Math.max(240, Math.round(r.width));
+    H = Math.max(160, Math.round(r.height));
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.imageSmoothingEnabled = true;
+  }
+  function onResize() { fitStage(); resize(); }
+  window.addEventListener('resize', onResize);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
+
+  // --- Virtual Joystick (108x108, 44x44 knob, maxR=30, isolated multi-touch, no watchdog/pointerCapture) ---
+  const joyBase = document.getElementById('joy-base');
+  const joyKnob = document.getElementById('joy-knob');
+  let joyTouchId = null, joyMouseDown = false, usingTouch = false;
+
+  function updateJoy(cx, cy) {
+    const r = joyBase.getBoundingClientRect();
+    let dx = cx - (r.left + r.width / 2);
+    let dy = cy - (r.top + r.height / 2);
+    const dist = Math.hypot(dx, dy), maxR = 30;
+    if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+    joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+    ctrl.jx = dx / maxR;
+    ctrl.jy = dy / maxR;
+    ctrl.left = dx < -8;
+    ctrl.right = dx > 8;
+    ctrl.up = dy < -8;
+    ctrl.down = dy > 8;
+  }
+  function resetJoy() {
+    joyTouchId = null; joyMouseDown = false;
+    ctrl.jx = 0; ctrl.jy = 0;
+    ctrl.left = false; ctrl.right = false; ctrl.up = false; ctrl.down = false;
+    joyKnob.style.transform = 'translate(0px, 0px)';
+  }
+  function touchById(list, id) {
+    if (!list || id === null) return null;
+    for (let i = 0; i < list.length; i++) if (list[i].identifier === id) return list[i];
+    return null;
+  }
+  joyBase.addEventListener('touchstart', e => {
+    usingTouch = true; e.preventDefault(); e.stopPropagation(); ensureAudio();
+    if (e.changedTouches.length > 0) {
+      const t = e.changedTouches[0];
+      joyTouchId = t.identifier;
+      updateJoy(t.clientX, t.clientY);
+    }
+  }, { passive: false });
+  window.addEventListener('touchmove', e => {
+    if (joyTouchId === null) return;
+    const t = touchById(e.changedTouches, joyTouchId) || touchById(e.touches, joyTouchId);
+    if (t) { e.preventDefault(); updateJoy(t.clientX, t.clientY); }
+  }, { passive: false });
+  window.addEventListener('touchend', e => {
+    if (joyTouchId === null) return;
+    if (touchById(e.changedTouches, joyTouchId)) resetJoy();
+  }, { passive: true });
+  window.addEventListener('touchcancel', e => {
+    if (joyTouchId === null) return;
+    if (touchById(e.changedTouches, joyTouchId) && !touchById(e.touches, joyTouchId)) resetJoy();
+  }, { passive: true });
+  window.addEventListener('blur', resetJoy);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) resetJoy(); });
+  joyBase.addEventListener('mousedown', e => {
+    if (usingTouch) return;
+    e.preventDefault(); ensureAudio(); joyMouseDown = true; updateJoy(e.clientX, e.clientY);
+  });
+  window.addEventListener('mousemove', e => { if (!usingTouch && joyMouseDown) updateJoy(e.clientX, e.clientY); });
+  window.addEventListener('mouseup', () => { if (!usingTouch && joyMouseDown) resetJoy(); });
+
+  // Right-thumb action buttons (isolated via bindTap)
+  function bindTap(el, fn) {
+    el.addEventListener('touchstart', e => { usingTouch = true; e.preventDefault(); e.stopPropagation(); ensureAudio(); fn(); }, { passive: false });
+    el.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); }, { passive: false });
+    el.addEventListener('mousedown', e => { if (usingTouch) return; e.preventDefault(); e.stopPropagation(); ensureAudio(); fn(); });
+  }
+  bindTap(btnAtk, () => triggerAttack());
+  bindTap(btnDash, () => triggerDash());
+  bindTap(btnBlk, () => triggerBlock());
+  bindTap(btnHeal, () => {
+    if (state.phase !== 'night' || !state.run) return;
+    if ((state.bag.c_tonic || 0) > 0) {
+      state.bag.c_tonic--; state.run.hp = Math.min(maxHP(), state.run.hp + 78);
+      sfx.coin(); logMsg('Drank a Tonic (+78 HP).'); save(); updateHUD();
+    } else if ((state.bag.c_wrap || 0) > 0) {
+      state.bag.c_wrap--; state.run.hp = Math.min(maxHP(), state.run.hp + 38);
+      sfx.coin(); logMsg('Applied a Herbal Wrap (+38 HP).'); save(); updateHUD();
+    }
+  });
+  bindTap(btnFlee, () => {
+    if (state.phase === 'night' && state.run && !state.run.cleared) {
+      state.run.cu = Math.floor(state.run.cu * 0.5);
+      state.run.shards = Math.floor(state.run.shards * 0.5);
+      logMsg('Slipped back to the street early. Kept half your haul.');
+      finishNight(true);
+    }
+  });
+  btnExtract.onclick = () => finishNight(true);
+  btnMute.onclick = () => { ensureAudio(); muted = !muted; btnMute.textContent = muted ? '🔇' : '🔊'; };
+
+  // DEV TOOLS
+  document.getElementById('btn-test').onclick = () => {
+    state.cu += 999; state.shards += 30; state.cred += 15;
+    logMsg('[DEV] +999 pence, +◆30, +★15.');
+    save(); updateHUD();
+  };
+  document.getElementById('btn-next-tier').onclick = () => {
+    const next = TRACK[state.tier + 1];
+    if (!next) {
+      logMsg('[DEV] At top progression step.');
+      try { if (window.parent !== window) window.parent.postMessage({ type: 'AE_ERA_COMPLETE', from: 'e5', to: 'e6' }, '*'); } catch {}
+      return;
+    }
+    state.tier++;
+    sfx.evolve();
+    logMsg(`[DEV] ${next.quip}`);
+    save(); setupDay();
+  };
+  document.getElementById('btn-reset').onclick = () => {
+    try { localStorage.removeItem(SAVE_KEY); } catch {}
+    drawer.classList.add('hidden'); drawerOpen = false;
+    btnExtract.classList.add('hidden');
+    resetJoy();
+    npcBarkCd = {}; npcBubbles = []; npcWasNear = {};
+    hitstop = 0; shake = 0;
+    state = freshState();
+    save(); renderLog(); setupDay();
+  };
+
+  // Keyboard fallback
+  window.addEventListener('keydown', e => {
+    if (e.repeat) return; ensureAudio();
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') ctrl.left = true;
+    else if (e.code === 'ArrowRight' || e.code === 'KeyD') ctrl.right = true;
+    else if (e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); ctrl.up = true; }
+    else if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); ctrl.down = true; }
+    else if (e.code === 'Space' || e.code === 'KeyJ' || e.code === 'KeyE' || e.code === 'KeyF') { e.preventDefault(); triggerAttack(); }
+    else if (e.code === 'KeyK' || e.code === 'ShiftLeft') triggerDash();
+    else if (e.code === 'KeyL' || e.code === 'KeyB') triggerBlock();
+  });
+  window.addEventListener('keyup', e => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') ctrl.left = false;
+    else if (e.code === 'ArrowRight' || e.code === 'KeyD') ctrl.right = false;
+    else if (e.code === 'ArrowUp' || e.code === 'KeyW') ctrl.up = false;
+    else if (e.code === 'ArrowDown' || e.code === 'KeyS') ctrl.down = false;
+  });
+
+  renderLog(); fitStage(); resize(); setupDay();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
