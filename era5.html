@@ -91,6 +91,7 @@
       <div class="flex items-center gap-1.5 whitespace-nowrap font-bold">
         <span id="hud-cu" class="text-[#f5d27b]">40 pence</span>
         <span id="hud-sh" class="text-[#6ce5d8]">◆0</span>
+        <span id="hud-int" class="text-[#a8c7ff]">INT 1</span>
         <span id="hud-hp" class="text-[#f8a08a]">HP 90</span>
         <button id="btn-mute" type="button" class="k-btn px-1.5 py-0.5 text-[9.5px] leading-tight bg-[#463a42] text-white">🔊</button>
       </div>
@@ -116,7 +117,7 @@
       <button id="btn-extract" type="button" class="hidden k-btn absolute bottom-2.5 left-1/2 -translate-x-1/2 px-4 py-1.5 text-[11px] bg-[#2fa878] text-white z-10">WAKE UP</button>
       <button id="btn-flee" type="button" class="hidden k-btn absolute top-8 right-1.5 px-2 py-0.5 text-[9px] bg-[#9b323d] text-[#ffe8ea] z-10">FLEE</button>
 
-      <!-- Drawer Modal (HOME / FOUNDRY / MARKET / CLOCKTOWER) -->
+      <!-- Drawer Modal (HOME / FOUNDRY / ARMORY / BASTION / MARKET / TAVERN / LIBRARY / CLOCKTOWER) -->
       <div id="drawer" class="hidden absolute inset-0 bg-[#0d0b10]/70 flex items-center justify-center p-2 z-20">
         <div class="w-full max-w-[356px] max-h-full overflow-y-auto p-2.5 flash-card text-[#f7f0e2] text-[10.5px]">
           <div class="flex items-center justify-between mb-2 border-b-2 border-[#141218] pb-1.5">
@@ -189,16 +190,31 @@
     { id: 'foreman', name: 'Foreman Shift',  hrs: 6, pay: 215, cred: 5, reqTier: 6 },
   ];
 
-  // --- Day-Only Market Gear (open from T1 with starter items) ---
+  // --- Day-Only Equipment & Goods Catalog ---
   const SHOP = [
-    { id: 'w_pipe',  slot: 'weapon', name: 'Brass Wrench',     cost: 140, dmg: 9,  reqTier: 1 },
-    { id: 'w_saber', slot: 'weapon', name: 'Gearblade Saber',  cost: 300, dmg: 17, reqTier: 5 },
-    { id: 'w_coil',  slot: 'weapon', name: 'Arc Halberd',      cost: 540, dmg: 27, reqTier: 7 },
-    { id: 'a_vest',  slot: 'armor',  name: 'Riveted Vest',     cost: 150, hp: 35,  reqTier: 1 },
-    { id: 'a_coat',  slot: 'armor',  name: 'Boiler Coat',      cost: 320, hp: 70,  reqTier: 5 },
-    { id: 'a_aegis', slot: 'armor',  name: 'Clockwork Plate',  cost: 560, hp: 110, reqTier: 7 },
-    { id: 'c_wrap',  slot: 'item',   name: 'Herbal Wrap',      cost: 48,  heal: 38, reqTier: 1 },
-    { id: 'c_tonic', slot: 'item',   name: 'Tonic',            cost: 100, heal: 78, reqTier: 7 },
+    // Weapons (ARMORY)
+    { id: 'w_pipe',    slot: 'weapon',  name: 'Brass Wrench',        cost: 140, dmg: 9,  crit: 0,  reach: 0,  cdMul: 1.0,  stunBonus: 0.25, pierce: false, trait: 'Heavy Stun', stat: '+9 ATK · +0.25s stun', reqTier: 1 },
+    { id: 'w_cleaver', slot: 'weapon',  name: 'Steam Cleaver',       cost: 210, dmg: 12, crit: 8,  reach: 16, cdMul: 1.0,  stunBonus: 0,    pierce: false, trait: 'Wide Arc',   stat: '+12 ATK · +16px reach · +8% crit', reqTier: 2 },
+    { id: 'w_saber',   slot: 'weapon',  name: 'Gearblade Saber',     cost: 320, dmg: 17, crit: 15, reach: 0,  cdMul: 0.88, stunBonus: 0,    pierce: false, trait: 'Swift Edge', stat: '+17 ATK · 12% faster · +15% crit', reqTier: 4 },
+    { id: 'w_coil',    slot: 'weapon',  name: 'Arc Halberd',         cost: 540, dmg: 27, crit: 10, reach: 24, cdMul: 1.0,  stunBonus: 0,    pierce: true,  trait: 'Pierce',     stat: '+27 ATK · +24px reach · breaks shields', reqTier: 6 },
+    // Shields (BASTION)
+    { id: 's_buckler', slot: 'shield',  name: 'Tin Buckler',         cost: 120, def: 6,  parryWin: 0.08, reflectMul: 0,    trait: 'Light Guard', stat: '+6% DEF · +0.08s parry', reqTier: 1 },
+    { id: 's_rivet',   slot: 'shield',  name: 'Riveted Shield',      cost: 250, def: 12, parryWin: 0.12, reflectMul: 0.30, trait: 'Deflector',   stat: '+12% DEF · +0.12s parry · +30% reflect', reqTier: 4 },
+    { id: 's_bastion', slot: 'shield',  name: 'Boiler Tower Shield', cost: 460, def: 18, parryWin: 0.16, reflectMul: 0.50, trait: 'Bulwark',     stat: '+18% DEF · +0.16s parry · +50% reflect', reqTier: 6 },
+    // Armor (BASTION)
+    { id: 'a_vest',    slot: 'armor',   name: 'Riveted Vest',        cost: 150, hp: 35,  def: 5,  trait: 'Padded',     stat: '+35 Max HP · +5% DEF', reqTier: 1 },
+    { id: 'a_coat',    slot: 'armor',   name: 'Boiler Coat',         cost: 320, hp: 70,  def: 10, trait: 'Reinforced', stat: '+70 Max HP · +10% DEF', reqTier: 4 },
+    { id: 'a_aegis',   slot: 'armor',   name: 'Clockwork Plate',     cost: 560, hp: 110, def: 16, trait: 'Plated',     stat: '+110 Max HP · +16% DEF', reqTier: 6 },
+    // Trinkets (MARKET)
+    { id: 't_specs',   slot: 'trinket', name: 'Brass Spectacles',    cost: 160, int: 2, crit: 8, lootMul: 0,    boltMul: 0,    trait: 'Sharp Eye',    stat: '+2 INT · +8% crit', reqTier: 1 },
+    { id: 't_comp',    slot: 'trinket', name: 'Clockwork Compass',   cost: 260, int: 1, crit: 0, lootMul: 0.20, boltMul: 0,    trait: 'Lucky Find',   stat: '+1 INT · +20% pence & shards', reqTier: 3 },
+    { id: 't_lense',   slot: 'trinket', name: 'Aether Monocle',      cost: 420, int: 3, crit: 0, lootMul: 0,    boltMul: 0.15, trait: 'Aether Focus', stat: '+3 INT · +15% bolt dmg', reqTier: 6 },
+    // Consumables (MARKET)
+    { id: 'c_wrap',    slot: 'item',    name: 'Herbal Wrap',         cost: 48,  heal: 38, reqTier: 1 },
+    { id: 'c_tonic',   slot: 'item',    name: 'Tonic',               cost: 100, heal: 78, reqTier: 5 },
+    { id: 'c_whet',    slot: 'buff',    name: 'Whetstone Oil',       cost: 55,  desc: 'Day/Night buff: +20% ATK & +10% crit', reqTier: 1 },
+    { id: 'c_coffee',  slot: 'buff',    name: 'Black Coffee',        cost: 28,  desc: 'Day/Night buff: +2 INT', reqTier: 1 },
+    { id: 'c_manual',  slot: 'manual',  name: 'Field Manual',        cost: 95,  desc: 'Permanent +1 INT (price scales)', reqTier: 1 },
   ];
 
   const MODS = [
@@ -207,14 +223,24 @@
     { id: 'frost', name: 'Frost Valve', cost: 210, desc: 'Chills foes; heavy hits shatter +40%' },
   ];
 
-  // --- NPC Quick Errands (T2+) ---
+  const TAVERN_RUMORS = [
+    '“Sharp eyes pay twice—folks at the Library trade schematics once you know your levers.”',
+    '“A good shield turns a stray shot right back at the gunner who fired it.”',
+    '“Strong coffee steadies the hand when the halls get dark and loud.”',
+    '“Keep clear of glowing floor grates. Let the brutes wander over them instead.”',
+    '“The Armory smith swears the heavy wrench leaves bruisers seeing stars.”',
+    '“Red steel drums in the back halls don’t take kindly to sparks.”',
+    '“Foundry pays a fair bit extra to anyone clever enough to spot a shortcut.”',
+  ];
+
+  // --- NPC Quick Errands ---
   const ERRAND_POOL = [
     { id: 'deliver_foundry', kind: 'deliver', target: 'foundry', label: 'Deliver Rivet Pack to Foundry', short: 'Rivet Pack → FOUNDRY', cu: 45, cred: 2 },
     { id: 'deliver_market',  kind: 'deliver', target: 'market',  label: 'Drop Brass Note at Market',    short: 'Brass Note → MARKET',  cu: 40, cred: 2 },
     { id: 'clear_noflee',    kind: 'noflee',  target: 'night',   label: 'Clear Tonight’s Hall w/o Fleeing', short: 'Clear Hall (No Flee)', cu: 65, cred: 3 },
   ];
 
-  // --- Temporary In-Run Boons (T4+ REPAIR rooms / T7+ Elites) ---
+  // --- Temporary In-Run Boons ---
   const BOON_POOL = [
     { id: 'swift',  name: 'Swift Boots',  desc: '+15% movement speed' },
     { id: 'rivets', name: 'Heavy Rivets', desc: '+20% ATK damage' },
@@ -227,9 +253,9 @@
   // --- In-world Townsfolk Speech Bubbles (movement-gated, 30s cd) ---
   const NPC_CHAT = {
     barks: {
-      sweeper:  ['Coal dust settles everywhere.', 'Keep your boots dry tonight.', 'Lamp oil smells sweeter at dusk.'],
-      tinker:   ['Brass holds when iron snaps.', 'Heard gears clicking under the street.', 'Need a firmer grip? Swing by the Market.'],
-      watchman: ['Town bell struck late last night.', 'Shadows look sharper under gaslight.', 'Funny—roads feel wider every morning.'],
+      sweeper:  ['Coal dust settles everywhere.', 'Keep your boots dry tonight.', 'Grab a hot stew at the Tavern if you’re beat.'],
+      tinker:   ['Brass holds when iron snaps.', 'Blades are over at the Armory; shields at the Bastion.', 'Try the spectacles if you want sharper aim.'],
+      watchman: ['Town bell struck late last night.', 'Library stays quiet if you want to study.', 'Funny—roads feel wider every morning.'],
       courier:  ['Side gates unlock if you look north.', 'Oil casks pack a wallop—mind the spark.', 'Carry a chart if you go four halls deep.'],
     },
     home: [
@@ -243,6 +269,22 @@
     shop: [
       '[Tinker] Weighted just right. Mind the spark.',
       '[Tinker] Built to take a hard knock.',
+    ],
+    armory: [
+      '[Smith] Fresh edge off the wheel.',
+      '[Smith] Balanced to swing clean.',
+    ],
+    bastion: [
+      '[Armorer] That plate will turn a heavy blow.',
+      '[Armorer] Solid rivets—built to last.',
+    ],
+    tavern: [
+      '[Barkeeper] Best stew on the block.',
+      '[Barkeeper] Careful with that dice cup.',
+    ],
+    library: [
+      '[Archivist] Mind the margins—brass diagrams are fragile.',
+      '[Archivist] Clean draftsmanship pays well.',
     ],
     wakeKo: [
       '“Man, my head really hurts. Probably should drink more water.”',
@@ -399,12 +441,25 @@
       cred: 0,
       injured: false,
       e5Cleared: false,
-      owned: { w_pipe: false, w_saber: false, w_coil: false, a_vest: false, a_coat: false, a_aegis: false },
+      owned: {
+        w_pipe: false, w_cleaver: false, w_saber: false, w_coil: false,
+        s_buckler: false, s_rivet: false, s_bastion: false,
+        a_vest: false, a_coat: false, a_aegis: false,
+        t_specs: false, t_comp: false, t_lense: false,
+      },
       mods: { spark: false, frost: false },
       weapon: 'none',
+      shield: 'none',
       armor: 'none',
+      trinket: 'none',
       mod: 'none',
       bag: { c_wrap: 0, c_tonic: 0 },
+      int: 1,
+      libStudies: 0,
+      manualCount: 0,
+      buffInt: false,
+      buffAtk: false,
+      buffHp: false,
       trainedAtk: 0,
       trainedHp: 0,
       ringUsedDay: 0,
@@ -415,7 +470,7 @@
       run: null,
       log: [
         'Evening chill lifts off the asphalt. Lamps flicker down the block.',
-        'Walk to the Foundry to earn pence, or head Home to turn in.',
+        'Walk to the Foundry to earn pence, or visit the Armory, Bastion, Tavern & Library.',
       ],
     };
   }
@@ -430,6 +485,14 @@
             owned: Object.assign(base.owned, p.owned || {}),
             mods: Object.assign(base.mods, p.mods || {}),
             bag: Object.assign(base.bag, p.bag || {}),
+            shield: p.shield || 'none',
+            trinket: p.trinket || 'none',
+            int: typeof p.int === 'number' ? p.int : 1,
+            libStudies: typeof p.libStudies === 'number' ? p.libStudies : 0,
+            manualCount: typeof p.manualCount === 'number' ? p.manualCount : 0,
+            buffInt: !!p.buffInt,
+            buffAtk: !!p.buffAtk,
+            buffHp: !!p.buffHp,
           });
         }
       }
@@ -449,17 +512,44 @@
 
   // --- Derived Stats ---
   const hasBoon = id => !!(state.run && state.run.boons && state.run.boons[id]);
+  const getWeapon = () => SHOP.find(s => s.id === state.weapon) || null;
+  const getShield = () => SHOP.find(s => s.id === state.shield) || null;
+  const getArmor = () => SHOP.find(s => s.id === state.armor) || null;
+  const getTrinket = () => SHOP.find(s => s.id === state.trinket) || null;
+  const effINT = () => {
+    const tr = getTrinket();
+    return (state.int || 1) + (tr ? (tr.int || 0) : 0) + (state.buffInt ? 2 : 0);
+  };
+  const effDEF = () => {
+    const sh = getShield();
+    const ar = getArmor();
+    return Math.min(50, (sh ? (sh.def || 0) : 0) + (ar ? (ar.def || 0) : 0));
+  };
+  const effCritPct = () => {
+    const wp = getWeapon();
+    const tr = getTrinket();
+    return (wp ? (wp.crit || 0) : 0) + (tr ? (tr.crit || 0) : 0) + (state.buffAtk ? 10 : 0);
+  };
+  const lootBonusMul = () => {
+    const tr = getTrinket();
+    return 1 + (tr ? (tr.lootMul || 0) : 0);
+  };
+  const chargeHoldThreshold = () => Math.max(0.42, 0.60 - Math.max(0, effINT() - 1) * 0.025);
+  const jobPayFor = basePay => Math.round(basePay * (1 + Math.max(0, effINT() - 1) * 0.06));
   const maxHP = () => {
     const base = 90 + (state.tier - 1) * 14 + (state.trainedHp || 0);
-    const arm = SHOP.find(s => s.id === state.armor);
+    const arm = getArmor();
     const boonHp = hasBoon('coat') ? 25 : 0;
-    return base + (arm ? arm.hp : 0) + boonHp;
+    const buffHp = state.buffHp ? 12 : 0;
+    return base + (arm ? arm.hp : 0) + boonHp + buffHp;
   };
   const baseDMG = () => {
     const base = Math.round(11 + (state.tier - 1) * 2.2) + (state.trainedAtk || 0);
-    const wp = SHOP.find(s => s.id === state.weapon);
-    const raw = base + (wp ? wp.dmg : 0);
-    return hasBoon('rivets') ? Math.round(raw * 1.2) : raw;
+    const wp = getWeapon();
+    let raw = base + (wp ? wp.dmg : 0);
+    if (hasBoon('rivets')) raw *= 1.2;
+    if (state.buffAtk) raw *= 1.2;
+    return Math.round(raw);
   };
   const roomCountForTier = t => (t >= 7 ? 4 : t >= 4 ? 3 : 2);
   const fmtClock = h => `${String(Math.floor(h)).padStart(2, '0')}:00`;
@@ -473,6 +563,7 @@
   const hudClock = document.getElementById('hud-clock');
   const hudCu = document.getElementById('hud-cu');
   const hudSh = document.getElementById('hud-sh');
+  const hudInt = document.getElementById('hud-int');
   const hudHp = document.getElementById('hud-hp');
   const dayHud = document.getElementById('day-hud');
   const dayErrandEl = document.getElementById('day-errand');
@@ -548,34 +639,51 @@
   let camX = 0, camY = 0;
 
   // --- Town (Day Mode) World ---
-  const TOWN_W = 1020, TOWN_H = 740;
+  const TOWN_W = 1240, TOWN_H = 860;
   // Solid circular central plaza clockwork fountain/planter
-  const TOWN_FOUNTAIN = { x: 452, y: 368, r: 30 };
+  const TOWN_FOUNTAIN = { x: 512, y: 386, r: 30 };
   function townBuildings() {
-    const list = [
-      { id: 'home',    label: 'HOME',       x: 84,  y: 122, w: 174, h: 124, roof: '#7c3f34', wall: '#c7b8a3', trim: '#e6c173', doorX: 171, doorY: 246, action: 'SLEEP',  reqTier: 1 },
-      { id: 'foundry', label: 'FOUNDRY',    x: 556, y: 88,  w: 248, h: 162, roof: '#4e484f', wall: '#8f4739', trim: '#d99e4e', doorX: 668, doorY: 250, action: 'WORK',   reqTier: 1 },
-      { id: 'clock',   label: 'CLOCKTOWER', x: 196, y: 408, w: 154, h: 124, roof: '#37585e', wall: '#a8a29c', trim: '#e9c675', doorX: 273, doorY: 532, action: 'EVOLVE', reqTier: 1 },
-      { id: 'market',  label: 'MARKET',     x: 618, y: 468, w: 212, h: 128, roof: '#3a5a68', wall: '#c9b392', trim: '#f0cc75', doorX: 724, doorY: 596, action: 'SHOP',   reqTier: 1 },
+    return [
+      { id: 'home',    label: 'HOME',       x: 68,  y: 92,  w: 148, h: 110, roof: '#6e453c', wall: '#c7b8a3', trim: '#e6c173', doorX: 142, doorY: 202, action: 'SLEEP',   reqTier: 1 },
+      { id: 'library', label: 'LIBRARY',    x: 246, y: 92,  w: 136, h: 110, roof: '#3d5952', wall: '#b8b09c', trim: '#a8d9c7', doorX: 314, doorY: 202, action: 'STUDY',   reqTier: 1 },
+      { id: 'foundry', label: 'FOUNDRY',    x: 536, y: 80,  w: 244, h: 154, roof: '#494750', wall: '#8f4739', trim: '#d99e4e', doorX: 646, doorY: 234, action: 'WORK',    reqTier: 1 },
+      { id: 'armory',  label: 'ARMORY',     x: 816, y: 124, w: 146, h: 110, roof: '#6e2f34', wall: '#9e8e84', trim: '#f2a879', doorX: 889, doorY: 234, action: 'WEAPONS', reqTier: 1 },
+      { id: 'tavern',  label: 'TAVERN',     x: 68,  y: 428, w: 148, h: 118, roof: '#6b442a', wall: '#c4ab8a', trim: '#f5ca72', doorX: 142, doorY: 546, action: 'TAVERN',  reqTier: 1 },
+      { id: 'clock',   label: 'CLOCKTOWER', x: 248, y: 428, w: 150, h: 122, roof: '#36565c', wall: '#a8a29c', trim: '#e9c675', doorX: 323, doorY: 550, action: 'EVOLVE',  reqTier: 1 },
+      { id: 'market',  label: 'MARKET',     x: 618, y: 492, w: 184, h: 124, roof: '#4f5359', wall: '#c9b392', trim: '#f0cc75', doorX: 710, doorY: 616, action: 'SHOP',    reqTier: 1 },
+      { id: 'bastion', label: 'BASTION',    x: 842, y: 492, w: 158, h: 124, roof: '#34516e', wall: '#9fa8b0', trim: '#8ed6f0', doorX: 921, doorY: 616, action: 'ARMOR',   reqTier: 1 },
     ];
-    return list;
   }
 
+  // Non-interactive filler buildings (solid collisions, crisp overhead roofs, NO door prompts)
+  const FILLER_BLDGS = [
+    { id: 'f_tenement', x: 4,    y: 8,   w: 46,  h: 180, roof: '#5d5350', trim: '#827772', kind: 'rowhouse' },
+    { id: 'f_tailor',   x: 24,   y: 246, w: 66,  h: 66,  roof: '#54615e', trim: '#788884', kind: 'awning' },
+    { id: 'f_news',     x: 516,  y: 266, w: 50,  h: 38,  roof: '#3d5863', trim: '#d9a44a', kind: 'kiosk' },
+    { id: 'f_coal',     x: 1006, y: 66,  w: 120, h: 98,  roof: '#4b474f', trim: '#6f6973', kind: 'shed' },
+    { id: 'f_depot',    x: 1016, y: 204, w: 176, h: 122, roof: '#5e4640', trim: '#8c695e', kind: 'depot' },
+    { id: 'f_bakery',   x: 1044, y: 492, w: 152, h: 118, roof: '#705246', trim: '#c98e5b', kind: 'bakery' },
+    { id: 'f_row_sw',   x: 268,  y: 696, w: 178, h: 120, roof: '#6e4c45', trim: '#967166', kind: 'rowhouse' },
+    { id: 'f_wh_se',    x: 632,  y: 696, w: 206, h: 120, roof: '#4f5561', trim: '#757d8c', kind: 'warehouse' },
+    { id: 'f_ten_se',   x: 886,  y: 696, w: 184, h: 120, roof: '#594e5c', trim: '#807185', kind: 'rowhouse' },
+  ];
+
   // Interactive Sparring Ring pad (T5+, tucked into gritty SW back-alley courtyard)
-  const RING_PAD = { id: 'ring', label: 'RING', x: 96, y: 574, w: 86, h: 74, doorX: 139, doorY: 611, action: 'TRAIN', reqTier: 5 };
+  const RING_PAD = { id: 'ring', label: 'RING', x: 86, y: 694, w: 92, h: 74, doorX: 132, doorY: 731, action: 'TRAIN', reqTier: 5 };
 
   const TOWN_LAMPS = [
-    { x: 326, y: 292 }, { x: 444, y: 272 },
-    { x: 318, y: 398 }, { x: 562, y: 342 },
-    { x: 568, y: 446 }, { x: 408, y: 618 },
-    { x: 830, y: 338 }, { x: 830, y: 452 },
+    { x: 394, y: 296 }, { x: 498, y: 282 },
+    { x: 394, y: 418 }, { x: 604, y: 362 },
+    { x: 604, y: 468 }, { x: 472, y: 654 },
+    { x: 966, y: 356 }, { x: 988, y: 468 },
+    { x: 224, y: 316 }, { x: 786, y: 656 },
   ];
 
   const npcs = [
-    { id: 'sweeper',  role: 'sweeper',  x: 294, y: 286, baseX: 294, baseY: 286, dir: 1,  range: 36, spd: 22, tint: '#5f6f78', hat: '#2c272e', reqTier: 1 },
-    { id: 'tinker',   role: 'tinker',   x: 590, y: 452, baseX: 590, baseY: 452, dir: -1, range: 34, spd: 20, tint: '#b87638', hat: '#402f22', reqTier: 1 },
-    { id: 'watchman', role: 'watchman', x: 392, y: 504, baseX: 392, baseY: 504, dir: 1,  range: 0,  spd: 0,  tint: '#34525c', hat: '#1d2b30', reqTier: 1 },
-    { id: 'courier',  role: 'courier',  x: 660, y: 312, baseX: 660, baseY: 312, dir: 1,  range: 54, spd: 28, tint: '#854e49', hat: '#2e2226', reqTier: 4 },
+    { id: 'sweeper',  role: 'sweeper',  x: 332, y: 298, baseX: 332, baseY: 298, dir: 1,  range: 36, spd: 22, tint: '#5f6f78', hat: '#2c272e', reqTier: 1 },
+    { id: 'tinker',   role: 'tinker',   x: 730, y: 468, baseX: 730, baseY: 468, dir: -1, range: 38, spd: 20, tint: '#b87638', hat: '#402f22', reqTier: 1 },
+    { id: 'watchman', role: 'watchman', x: 438, y: 508, baseX: 438, baseY: 508, dir: 1,  range: 0,  spd: 0,  tint: '#34525c', hat: '#1d2b30', reqTier: 1 },
+    { id: 'courier',  role: 'courier',  x: 716, y: 320, baseX: 716, baseY: 320, dir: 1,  range: 54, spd: 28, tint: '#854e49', hat: '#2e2226', reqTier: 4 },
   ];
   let npcBarkCd = {}, npcBubbles = [], npcWasNear = {};
   let activeNpc = null;
@@ -604,8 +712,9 @@
   // --- UI Helpers ---
   function updateHUD() {
     hudClock.textContent = `D${state.day} · ${fmtClock(state.hour)}${state.injured ? ' INJ' : ''}`;
-    hudCu.textContent = fmtCu(state.phase === 'night' && state.run ? state.cu : state.cu);
+    hudCu.textContent = fmtCu(state.cu);
     hudSh.textContent = `◆${state.shards}`;
+    if (hudInt) hudInt.textContent = `INT ${effINT()}`;
     const curHp = state.phase === 'night' && state.run ? Math.ceil(state.run.hp) : maxHP();
     hudHp.textContent = `HP ${curHp}`;
 
@@ -697,6 +806,19 @@
     return row;
   }
 
+  function makeDrawerHead(body, label) {
+    const d = document.createElement('div');
+    d.className = 'text-[9px] font-black tracking-wider text-[#f0cb78] pt-1.5 pb-0.5';
+    d.textContent = label;
+    body.appendChild(d);
+  }
+  function activeBuffsSummary() {
+    const list = [];
+    if (state.buffInt) list.push('+2 INT');
+    if (state.buffAtk) list.push('+20% ATK/+10% CRIT');
+    if (state.buffHp) list.push('+12 HP');
+    return list.length ? list.join(' · ') : 'None';
+  }
   function openBuilding(b) {
     if (b.id === 'home') {
       openDrawer('HOME — LODGING', body => {
@@ -706,6 +828,17 @@
           ? 'Your ribs still throb from last night. Turning in rests you until tomorrow.'
           : `Clock reads ${fmtClock(state.hour)}. Turn in to lock the door and sleep.`;
         body.appendChild(info);
+
+        const stats = document.createElement('div');
+        stats.className = 'p-2 rounded bg-[#211c24] border-2 border-[#141218] text-[9.5px] text-[#e7dcc9] space-y-0.5 mb-1.5';
+        const wp = getWeapon(), sh = getShield(), ar = getArmor(), tr = getTrinket();
+        stats.innerHTML =
+          `<div class="font-extrabold text-[#f2cb79]">ATK ${baseDMG()} · DEF ${effDEF()}% · HP ${maxHP()} · INT ${effINT()} · CRIT ${effCritPct()}%</div>` +
+          `<div class="text-[#cbbda9]">Weapon: ${wp ? wp.name : 'Bare'} · Shield: ${sh ? sh.name : 'None'}</div>` +
+          `<div class="text-[#cbbda9]">Armor: ${ar ? ar.name : 'Coat'} · Trinket: ${tr ? tr.name : 'None'}</div>` +
+          `<div class="text-[#9fd9cc]">Buffs: ${activeBuffsSummary()}</div>`;
+        body.appendChild(stats);
+
         body.appendChild(makeBtnRow('SLEEP', 'Step into the night', 'TURN IN', true, () => {
           closeDrawer();
           startNight();
@@ -716,31 +849,33 @@
       if (state.errand && state.errand.kind === 'deliver' && state.errand.target === 'foundry') {
         const er = state.errand;
         state.errand = null;
-        state.cu += er.cu;
+        const pay = jobPayFor(er.cu);
+        state.cu += pay;
         state.cred += er.cred;
         sfx.coin();
-        logMsg(`[Foreman] Got the pack. Here’s +${fmtCu(er.cu)} and +★${er.cred}!`);
+        logMsg(`[Foreman] Got the pack. Here’s +${fmtCu(pay)} and +★${er.cred}!`);
         save(); updateHUD();
       }
       openDrawer('FOUNDRY — SHIFTS', body => {
         const hrsLeft = 22 - state.hour;
         const info = document.createElement('div');
         info.className = 'text-[#d9cbb5] text-[10px] pb-1';
-        info.textContent = `Daylight remaining: ${Math.max(0, hrsLeft)}h · Cred ★${state.cred}`;
+        info.textContent = `Daylight: ${Math.max(0, hrsLeft)}h · Cred ★${state.cred} · INT bonus +${Math.max(0, effINT() - 1) * 6}%`;
         body.appendChild(info);
         JOBS.filter(j => state.tier >= j.reqTier).forEach(j => {
           const can = hrsLeft >= j.hrs;
+          const pay = jobPayFor(j.pay);
           body.appendChild(makeBtnRow(
             j.name,
             `${j.hrs}h shift · +★${j.cred} cred`,
-            `+${fmtCu(j.pay)}`,
+            `+${fmtCu(pay)}`,
             can,
             () => {
               state.hour += j.hrs;
-              state.cu += j.pay;
+              state.cu += pay;
               state.cred += j.cred;
               sfx.work();
-              logMsg(`${pick(NPC_CHAT.job)} (+${fmtCu(j.pay)}, +★${j.cred})`);
+              logMsg(`${pick(NPC_CHAT.job)} (+${fmtCu(pay)}, +★${j.cred})`);
               save(); updateHUD();
               openBuilding(b);
             },
@@ -754,10 +889,7 @@
           body.appendChild(note);
         }
         if (state.tier >= 7) {
-          const bHead = document.createElement('div');
-          bHead.className = 'text-[9px] font-black tracking-wider text-[#f0cb78] pt-2 pb-0.5';
-          bHead.textContent = 'BOUNTY BOARD';
-          body.appendChild(bHead);
+          makeDrawerHead(body, 'BOUNTY BOARD');
           body.appendChild(makeBtnRow(
             state.bountyOn ? 'BOUNTY: ON' : 'BOUNTY: OFF',
             'Tougher night foes for +50% pence & shards',
@@ -774,64 +906,136 @@
           ));
         }
       });
-    } else if (b.id === 'market') {
-      // Auto-deliver errand if carrying one for Market
-      if (state.errand && state.errand.kind === 'deliver' && state.errand.target === 'market') {
-        const er = state.errand;
-        state.errand = null;
-        state.cu += er.cu;
-        state.cred += er.cred;
-        sfx.coin();
-        logMsg(`[Tinker] Much obliged for the note. (+${fmtCu(er.cu)}, +★${er.cred})`);
-        save(); updateHUD();
-      }
-      openDrawer('MARKET — GOODS', body => {
-        const head = (label) => {
-          const d = document.createElement('div');
-          d.className = 'text-[9px] font-black tracking-wider text-[#f0cb78] pt-1.5 pb-0.5';
-          d.textContent = label;
-          body.appendChild(d);
-        };
+    } else if (b.id === 'armory') {
+      openDrawer('ARMORY — WEAPONS', body => {
+        const info = document.createElement('div');
+        info.className = 'text-[#d9cbb5] text-[9.5px] pb-0.5';
+        info.textContent = `ATK ${baseDMG()} · CRIT ${effCritPct()}% · ${fmtCu(state.cu)}`;
+        body.appendChild(info);
 
-        head('WEAPONS (+ATK)');
+        makeDrawerHead(body, 'WEAPONS');
         SHOP.filter(s => s.slot === 'weapon' && state.tier >= s.reqTier).forEach(item => {
           const owned = !!state.owned[item.id];
           const eq = state.weapon === item.id;
           const can = owned || state.cu >= item.cost;
           body.appendChild(makeBtnRow(
-            item.name,
-            `+${item.dmg} ATK`,
+            `${item.name} [${item.trait}]`,
+            item.stat,
             eq ? 'EQUIPPED' : owned ? 'EQUIP' : fmtCu(item.cost),
             can && !eq,
             () => {
-              if (!owned) { state.cu -= item.cost; state.owned[item.id] = true; logMsg(`${pick(NPC_CHAT.shop)} Bought ${item.name}.`); }
+              if (!owned) { state.cu -= item.cost; state.owned[item.id] = true; logMsg(`${pick(NPC_CHAT.armory)} Bought ${item.name}.`); }
               state.weapon = item.id;
               sfx.coin(); save(); updateHUD(); openBuilding(b);
             },
-            eq ? '#6ce5d8' : '#f4cf7e'
+            eq ? '#6ce5d8' : '#f2a879'
           ));
         });
 
-        head('ARMOR (+MAX HP)');
+        if (state.tier >= 6) {
+          makeDrawerHead(body, 'OFFENSIVE MODS');
+          MODS.forEach(m => {
+            const owned = m.id === 'none' || !!state.mods[m.id];
+            const eq = state.mod === m.id;
+            const can = owned || state.cu >= m.cost;
+            body.appendChild(makeBtnRow(
+              m.name,
+              m.desc,
+              eq ? 'FITTED' : owned ? 'FIT' : fmtCu(m.cost),
+              can && !eq,
+              () => {
+                if (!owned) { state.cu -= m.cost; state.mods[m.id] = true; logMsg(`[Smith] Fitted ${m.name} onto your weapon.`); }
+                state.mod = m.id;
+                sfx.coin(); save(); updateHUD(); openBuilding(b);
+              },
+              eq ? '#6ce5d8' : '#f4cf7e'
+            ));
+          });
+        }
+      });
+    } else if (b.id === 'bastion') {
+      openDrawer('BASTION — SHIELDS & ARMOR', body => {
+        const info = document.createElement('div');
+        info.className = 'text-[#d9cbb5] text-[9.5px] pb-0.5';
+        info.textContent = `DEF ${effDEF()}% · Max HP ${maxHP()} · ${fmtCu(state.cu)}`;
+        body.appendChild(info);
+
+        makeDrawerHead(body, 'SHIELDS');
+        SHOP.filter(s => s.slot === 'shield' && state.tier >= s.reqTier).forEach(item => {
+          const owned = !!state.owned[item.id];
+          const eq = state.shield === item.id;
+          const can = owned || state.cu >= item.cost;
+          body.appendChild(makeBtnRow(
+            `${item.name} [${item.trait}]`,
+            item.stat,
+            eq ? 'EQUIPPED' : owned ? 'EQUIP' : fmtCu(item.cost),
+            can && !eq,
+            () => {
+              if (!owned) { state.cu -= item.cost; state.owned[item.id] = true; logMsg(`${pick(NPC_CHAT.bastion)} Bought ${item.name}.`); }
+              state.shield = item.id;
+              sfx.coin(); save(); updateHUD(); openBuilding(b);
+            },
+            eq ? '#6ce5d8' : '#8ed6f0'
+          ));
+        });
+
+        makeDrawerHead(body, 'ARMOR');
         SHOP.filter(s => s.slot === 'armor' && state.tier >= s.reqTier).forEach(item => {
           const owned = !!state.owned[item.id];
           const eq = state.armor === item.id;
           const can = owned || state.cu >= item.cost;
           body.appendChild(makeBtnRow(
-            item.name,
-            `+${item.hp} Max HP`,
+            `${item.name} [${item.trait}]`,
+            item.stat,
+            eq ? 'EQUIPPED' : owned ? 'EQUIP' : fmtCu(item.cost),
+            can && !eq,
+            () => {
+              if (!owned) { state.cu -= item.cost; state.owned[item.id] = true; logMsg(`${pick(NPC_CHAT.bastion)} Bought ${item.name}.`); }
+              state.armor = item.id;
+              sfx.coin(); save(); updateHUD(); openBuilding(b);
+            },
+            eq ? '#6ce5d8' : '#8ed6f0'
+          ));
+        });
+      });
+    } else if (b.id === 'market') {
+      // Auto-deliver errand if carrying one for Market
+      if (state.errand && state.errand.kind === 'deliver' && state.errand.target === 'market') {
+        const er = state.errand;
+        state.errand = null;
+        const pay = jobPayFor(er.cu);
+        state.cu += pay;
+        state.cred += er.cred;
+        sfx.coin();
+        logMsg(`[Tinker] Much obliged for the note. (+${fmtCu(pay)}, +★${er.cred})`);
+        save(); updateHUD();
+      }
+      openDrawer('MARKET — GOODS & TRINKETS', body => {
+        const info = document.createElement('div');
+        info.className = 'text-[#d9cbb5] text-[9.5px] pb-0.5';
+        info.textContent = `INT ${effINT()} · ${fmtCu(state.cu)} · Buffs: ${activeBuffsSummary()}`;
+        body.appendChild(info);
+
+        makeDrawerHead(body, 'TRINKETS');
+        SHOP.filter(s => s.slot === 'trinket' && state.tier >= s.reqTier).forEach(item => {
+          const owned = !!state.owned[item.id];
+          const eq = state.trinket === item.id;
+          const can = owned || state.cu >= item.cost;
+          body.appendChild(makeBtnRow(
+            `${item.name} [${item.trait}]`,
+            item.stat,
             eq ? 'EQUIPPED' : owned ? 'EQUIP' : fmtCu(item.cost),
             can && !eq,
             () => {
               if (!owned) { state.cu -= item.cost; state.owned[item.id] = true; logMsg(`${pick(NPC_CHAT.shop)} Bought ${item.name}.`); }
-              state.armor = item.id;
+              state.trinket = item.id;
               sfx.coin(); save(); updateHUD(); openBuilding(b);
             },
-            eq ? '#6ce5d8' : '#f4cf7e'
+            eq ? '#6ce5d8' : '#a8c7ff'
           ));
         });
 
-        head('HEALING ITEMS (1-USE)');
+        makeDrawerHead(body, 'HEALING ITEMS (1-USE)');
         SHOP.filter(s => s.slot === 'item' && state.tier >= s.reqTier).forEach(item => {
           const qty = state.bag[item.id] || 0;
           const can = state.cu >= item.cost;
@@ -851,25 +1055,167 @@
           ));
         });
 
-        if (state.tier >= 6) {
-          head('MODS / ATTACHMENTS');
-          MODS.forEach(m => {
-            const owned = m.id === 'none' || !!state.mods[m.id];
-            const eq = state.mod === m.id;
-            const can = owned || state.cu >= m.cost;
-            body.appendChild(makeBtnRow(
-              m.name,
-              m.desc,
-              eq ? 'FITTED' : owned ? 'FIT' : fmtCu(m.cost),
-              can && !eq,
-              () => {
-                if (!owned) { state.cu -= m.cost; state.mods[m.id] = true; logMsg(`[Tinker] Fitted ${m.name} onto your weapon.`); }
-                state.mod = m.id;
-                sfx.coin(); save(); updateHUD(); openBuilding(b);
-              },
-              eq ? '#6ce5d8' : '#f4cf7e'
-            ));
-          });
+        makeDrawerHead(body, 'TONICS & MANUALS');
+        const whet = SHOP.find(s => s.id === 'c_whet');
+        body.appendChild(makeBtnRow(
+          whet.name,
+          state.buffAtk ? 'Active for this day/night' : whet.desc,
+          state.buffAtk ? 'ACTIVE' : fmtCu(whet.cost),
+          !state.buffAtk && state.cu >= whet.cost,
+          () => {
+            state.cu -= whet.cost; state.buffAtk = true;
+            sfx.coin(); logMsg('[Tinker] Applied Whetstone Oil (+20% ATK & +10% crit today).');
+            save(); updateHUD(); openBuilding(b);
+          },
+          state.buffAtk ? '#6ce5d8' : '#f4cf7e'
+        ));
+        const coffee = SHOP.find(s => s.id === 'c_coffee');
+        body.appendChild(makeBtnRow(
+          coffee.name,
+          state.buffInt ? 'Active for this day/night' : coffee.desc,
+          state.buffInt ? 'ACTIVE' : fmtCu(coffee.cost),
+          !state.buffInt && state.cu >= coffee.cost,
+          () => {
+            state.cu -= coffee.cost; state.buffInt = true;
+            sfx.coin(); logMsg('[Tinker] Strong cup! (+2 INT for this day/night).');
+            save(); updateHUD(); openBuilding(b);
+          },
+          state.buffInt ? '#6ce5d8' : '#a8c7ff'
+        ));
+        const man = SHOP.find(s => s.id === 'c_manual');
+        const manCost = man.cost + (state.manualCount || 0) * 35;
+        body.appendChild(makeBtnRow(
+          man.name,
+          `Permanent +1 INT (Base INT ${state.int || 1})`,
+          fmtCu(manCost),
+          state.cu >= manCost,
+          () => {
+            state.cu -= manCost;
+            state.manualCount = (state.manualCount || 0) + 1;
+            state.int = (state.int || 1) + 1;
+            sfx.evolve(); logMsg(`Studied a Field Manual. (+1 INT permanent → ${state.int})`);
+            save(); updateHUD(); openBuilding(b);
+          },
+          '#a8c7ff'
+        ));
+      });
+    } else if (b.id === 'tavern') {
+      openDrawer('TAVERN — FOOD & WAGER', body => {
+        const info = document.createElement('div');
+        info.className = 'text-[#d9cbb5] text-[9.5px] pb-0.5';
+        info.textContent = `${fmtCu(state.cu)} · INT ${effINT()} · Buffs: ${activeBuffsSummary()}`;
+        body.appendChild(info);
+
+        body.appendChild(makeBtnRow(
+          'Hot Stew / Pint',
+          state.buffHp ? 'Hearty morale active (+12 Max HP tonight)' : 'Heals & grants +12 Max HP bonus tonight',
+          state.buffHp ? 'ACTIVE' : '22 pence',
+          !state.buffHp && state.cu >= 22,
+          () => {
+            state.cu -= 22; state.buffHp = true;
+            sfx.coin(); logMsg(`${pick(NPC_CHAT.tavern)} (+12 Max HP for tonight)`);
+            save(); updateHUD(); openBuilding(b);
+          },
+          state.buffHp ? '#6ce5d8' : '#7ce6b3'
+        ));
+
+        body.appendChild(makeBtnRow(
+          'Black Coffee',
+          state.buffInt ? 'Sharp focus active (+2 INT today)' : 'Grants +2 INT for the current day/night',
+          state.buffInt ? 'ACTIVE' : '28 pence',
+          !state.buffInt && state.cu >= 28,
+          () => {
+            state.cu -= 28; state.buffInt = true;
+            sfx.coin(); logMsg('[Barkeeper] Hot and dark. (+2 INT for this day/night)');
+            save(); updateHUD(); openBuilding(b);
+          },
+          state.buffInt ? '#6ce5d8' : '#a8c7ff'
+        ));
+
+        const winPct = Math.min(68, 46 + Math.max(0, effINT() - 1) * 3);
+        body.appendChild(makeBtnRow(
+          'Dice Wager',
+          `Roll vs house (${winPct}% odds · win +40 / lose -20)`,
+          '20 pence',
+          state.cu >= 20,
+          () => {
+            const win = Math.random() * 100 < winPct;
+            if (win) {
+              state.cu += 20; // net +20 (40 back on 20 bet)
+              sfx.coin();
+              logMsg('[Barkeeper] Lucky roll! You sweep 40 pence off the table.');
+            } else {
+              state.cu -= 20;
+              sfx.click();
+              logMsg('[Barkeeper] House takes the pot. Better luck next toss.');
+            }
+            save(); updateHUD(); openBuilding(b);
+          },
+          '#f5ca72'
+        ));
+
+        body.appendChild(makeBtnRow(
+          'Ask for Rumors',
+          'Hear word from around the square',
+          'LISTEN',
+          true,
+          () => {
+            sfx.click();
+            logMsg(pick(TAVERN_RUMORS));
+          },
+          '#d9cbb5'
+        ));
+      });
+    } else if (b.id === 'library') {
+      openDrawer('LIBRARY — ARCHIVES', body => {
+        const hrsLeft = 22 - state.hour;
+        const studies = state.libStudies || 0;
+        const fee = studies < 4 ? 0 : 25;
+        const info = document.createElement('div');
+        info.className = 'text-[#d9cbb5] text-[9.5px] pb-0.5';
+        info.textContent = `Daylight: ${Math.max(0, hrsLeft)}h · Base INT ${state.int || 1} (Eff ${effINT()})`;
+        body.appendChild(info);
+
+        body.appendChild(makeBtnRow(
+          'Study Mechanics',
+          `4h · Permanent +1 INT · ${fee ? fmtCu(fee) : `Free (${4 - studies} left)`}`,
+          '+1 INT',
+          hrsLeft >= 4 && state.cu >= fee,
+          () => {
+            state.hour += 4;
+            state.cu -= fee;
+            state.libStudies = studies + 1;
+            state.int = (state.int || 1) + 1;
+            sfx.work();
+            logMsg(`${pick(NPC_CHAT.library)} (+1 INT permanent → ${state.int})`);
+            save(); updateHUD(); openBuilding(b);
+          },
+          '#a8c7ff'
+        ));
+
+        const canDraft = hrsLeft >= 4 && effINT() >= 3;
+        const draftPay = 45 + effINT() * 18;
+        body.appendChild(makeBtnRow(
+          'Draft Schematics',
+          effINT() >= 3 ? `4h · +★2 cred · Scales with INT (${effINT()})` : 'Requires INT 3 or higher',
+          `+${fmtCu(draftPay)}`,
+          canDraft,
+          () => {
+            state.hour += 4;
+            state.cu += draftPay;
+            state.cred += 2;
+            sfx.coin();
+            logMsg(`[Archivist] Clean work! Paid +${fmtCu(draftPay)} and +★2 cred.`);
+            save(); updateHUD(); openBuilding(b);
+          },
+          '#f4cf7e'
+        ));
+
+        if (hrsLeft < 4) {
+          const note = document.createElement('div');
+          note.className = 'text-[#f2a495] text-[9.5px] pt-1 font-bold';
+          note.textContent = 'Library closes at dusk. Head Home to sleep.';
+          body.appendChild(note);
         }
       });
     } else if (b.id === 'clock') {
@@ -1027,10 +1373,10 @@
     if (state.scavengeDay === state.day && Array.isArray(state.scavenges)) return;
     state.scavengeDay = state.day;
     const spots = [
-      { x: 274, y: 276 }, { x: 528, y: 286 },
-      { x: 870, y: 170 }, { x: 870, y: 310 },
-      { x: 112, y: 458 }, { x: 374, y: 642 },
-      { x: 760, y: 446 }, { x: 882, y: 642 },
+      { x: 232, y: 278 }, { x: 586, y: 296 },
+      { x: 984, y: 212 }, { x: 982, y: 348 },
+      { x: 146, y: 626 }, { x: 468, y: 678 },
+      { x: 822, y: 558 }, { x: 1022, y: 646 },
     ];
     const picked = spots.slice().sort(() => Math.random() - 0.5).slice(0, 4);
     state.scavenges = picked.map((p, idx) => ({
@@ -1046,7 +1392,7 @@
     state.phase = 'day';
     state.run = null;
     projectiles = []; enemies = []; crates = []; barrels = []; generators = []; vents = []; pillars = []; doors = []; particles = []; pops = []; ambientParts = []; scuffs = []; arcs = []; shockwaves = [];
-    pl.x = 452; pl.y = 426; pl.vx = 0; pl.vy = 0; pl.ax = 0; pl.ay = 1;
+    pl.x = 512; pl.y = 444; pl.vx = 0; pl.vy = 0; pl.ax = 0; pl.ay = 1;
     pl.invulnT = 0; pl.parryT = 0; pl.dashT = 0; pl.swingT = 0; pl.trail = [];
     ctrl.atkCd = 0; ctrl.dashCd = 0; ctrl.blkCd = 0; ctrl.combo = 0; ctrl.comboT = 0; ctrl.empNext = false;
     ctrl.atkHolding = false; ctrl.atkHoldT = 0;
@@ -1267,6 +1613,12 @@
   function unlockRoomDoors() {
     if (!state.run || state.run.cleared) return;
     state.run.cleared = true;
+    // INT bonus shard on room clear: +1 shard for every 3 effINT
+    const intBonusSh = Math.floor(effINT() / 3);
+    if (intBonusSh > 0) {
+      state.run.shards += intBonusSh;
+      addPop(pl.x, pl.y - 34, `+◆${intBonusSh} INT`, '#a8c7ff', true);
+    }
     sfx.door();
     if (state.run.room >= state.run.totalRooms) {
       doors = [{ x: ROOM_W / 2 - 42, y: 0, w: 84, h: WALL_T + 8, perk: 'exit', label: 'WAKE UP', color: '#38d39f' }];
@@ -1282,7 +1634,7 @@
         ];
       }
       logMsg('Room cleared! Step into an unlocked door ahead.');
-      // T4+: Offer a temporary in-run boon on clearing a REPAIR/mid-run room
+      // Offer a temporary in-run boon on clearing a REPAIR/mid-run room
       if (state.tier >= 4 && (state.run.perk === 'repair' || (state.run.room === 1 && !nextIsFinal && state.tier >= 4)) && !state.run.eliteBoonDropped) {
         setTimeout(() => { if (state.phase === 'night' && state.run && state.run.cleared && !drawerOpen) openBoonPicker('ROOM CLEARED'); }, 350);
       }
@@ -1292,6 +1644,10 @@
 
   function finishNight(survived) {
     if (!state.run) return;
+    // Reset temporary Day/Night buffs cleanly at dawn
+    state.buffInt = false;
+    state.buffAtk = false;
+    state.buffHp = false;
     if (survived) {
       state.cu += state.run.cu;
       state.shards += state.run.shards;
@@ -1303,9 +1659,10 @@
       if (state.errand && state.errand.kind === 'noflee' && !state.run.fled) {
         const er = state.errand;
         state.errand = null;
-        state.cu += er.cu;
+        const pay = jobPayFor(er.cu);
+        state.cu += pay;
         state.cred += er.cred;
-        logMsg(`Errand complete! ${er.label} (+${fmtCu(er.cu)}, +★${er.cred}).`);
+        logMsg(`Errand complete! ${er.label} (+${fmtCu(pay)}, +★${er.cred}).`);
       }
       sfx.coin();
     } else {
@@ -1362,8 +1719,9 @@
     let finalAmt = amt;
     let isCrit = false;
     let isShatter = false;
+    const intBonus = Math.max(0, effINT() - 1);
 
-    // T5+: Flank / Backstab or Stunned Crits (1.35x)
+    // Flank / Backstab or Stunned Crits (1.35x) + Weapon/Trinket/Oil Crit Chance
     if (isMelee && state.tier >= 5) {
       const behindDot = Math.cos(fromAngle) * e.ax + Math.sin(fromAngle) * e.ay;
       if (e.stunT > 0 || behindDot > 0.35) {
@@ -1371,10 +1729,14 @@
         isCrit = true;
       }
     }
+    if (isMelee && !isCrit && effCritPct() > 0 && Math.random() * 100 < effCritPct()) {
+      finalAmt *= 1.35;
+      isCrit = true;
+    }
 
-    // T6+: Frost Valve shatter bonus (+40% when hitting slowed foe with heavy/charge/combo-3)
+    // Frost Valve shatter bonus (+40% scaling with INT when hitting slowed foe with heavy/charge/combo-3)
     if (isMelee && state.mod === 'frost' && state.tier >= 6 && e.slowT > 0 && opts.heavy) {
-      finalAmt *= 1.4;
+      finalAmt *= (1.4 + intBonus * 0.06);
       isShatter = true;
       e.slowT = 0;
       burst(e.x, e.y, '#8ef4ff', 10, 130);
@@ -1382,8 +1744,8 @@
 
     e.hp -= finalAmt;
     if (state.tier >= 5) e.hitFlash = 0.14;
-    if (isMelee && state.mod === 'spark') { e.burnT = 2.6; e.burnTick = 0.6; }
-    if (isMelee && state.mod === 'frost' && !isShatter) { e.slowT = 3.0; }
+    if (isMelee && state.mod === 'spark') { e.burnT = 2.6 + intBonus * 0.25; e.burnTick = 0.6; }
+    if (isMelee && state.mod === 'frost' && !isShatter) { e.slowT = 3.0 + intBonus * 0.35; }
     if (opts.stun && e.type !== 'warden') e.stunT = Math.max(e.stunT, opts.stun);
 
     const kb = (opts.kbMul || 1.0) * (e.type === 'warden' ? 35 : e.type === 'heavy' ? 70 : 110);
@@ -1398,7 +1760,7 @@
     burst(e.x, e.y, e.type === 'warden' ? '#f5b858' : '#ffe3a8', 6, 95);
     if (e.type === 'warden') sfx.bossHit(); else sfx.hit();
 
-    // T6+: Spark Coil lightning arc chain to 1 nearby enemy on melee hit / combo-3
+    // Spark Coil lightning arc chain to 1 nearby enemy on melee hit (ratio scales with INT)
     if (isMelee && state.mod === 'spark' && state.tier >= 6 && !opts.isChain) {
       let near = null, nearD = 155;
       enemies.forEach(other => {
@@ -1410,7 +1772,8 @@
       if (near) {
         arcs.push({ x1: e.x, y1: e.y - 10, x2: near.x, y2: near.y - 10, t: 0, dur: 0.22 });
         tone(760, 0.06, 'sawtooth', 0.025, 1180);
-        applyEnemyDamage(near, Math.max(4, Math.round(finalAmt * 0.45)), Math.atan2(near.y - e.y, near.x - e.x), true, false, { isChain: true });
+        const arcRatio = Math.min(0.85, 0.45 + intBonus * 0.06);
+        applyEnemyDamage(near, Math.max(4, Math.round(finalAmt * arcRatio)), Math.atan2(near.y - e.y, near.x - e.x), true, false, { isChain: true });
       }
     }
 
@@ -1456,9 +1819,12 @@
     burst(e.x, e.y, e.type === 'warden' ? '#ffd97a' : e.elite ? '#d89eff' : '#f28b66', e.type === 'warden' ? 22 : 12, e.type === 'warden' ? 165 : 115);
     addScuff(e.x, e.y + 4, e.type === 'warden' ? 26 : 13, 'scorch', Math.random() * Math.PI);
     if (state.run) {
-      state.run.cu += e.cu;
-      state.run.shards += e.shards;
-      addPop(e.x, e.y - 16, `+${fmtCu(e.cu)} · ◆${e.shards}`, '#f5d27b', e.type === 'warden' || e.elite);
+      const lMul = lootBonusMul();
+      const cuGain = Math.round(e.cu * lMul);
+      const shGain = Math.round(e.shards * lMul);
+      state.run.cu += cuGain;
+      state.run.shards += shGain;
+      addPop(e.x, e.y - 16, `+${fmtCu(cuGain)} · ◆${shGain}`, '#f5d27b', e.type === 'warden' || e.elite);
       // Leech Edge boon: heal 4 HP on kill
       if (hasBoon('leech') && state.run.hp < maxHP()) {
         state.run.hp = Math.min(maxHP(), state.run.hp + 4);
@@ -1608,16 +1974,22 @@
     // T2+: Dash-Strike (pressing ATK while dashing)
     const isDashStrike = !isCharged && state.tier >= 2 && pl.dashT > 0;
 
+    const wp = getWeapon();
+    const cdMul = wp ? (wp.cdMul || 1.0) : 1.0;
+    const reachBonus = wp ? (wp.reach || 0) : 0;
+    const stunBonus = wp ? (wp.stunBonus || 0) : 0;
+    const wpPierce = !!(wp && wp.pierce);
+
     if (isCharged) {
       ctrl.combo = 0;
       ctrl.comboT = 0;
-      ctrl.atkCd = 0.85;
+      ctrl.atkCd = 0.85 * cdMul;
       pl.swingDur = 0.32;
       pl.swingCombo = 3;
     } else if (isDashStrike) {
       ctrl.combo = 2;
       ctrl.comboT = 1.0;
-      ctrl.atkCd = 0.42;
+      ctrl.atkCd = 0.42 * cdMul;
       pl.swingDur = 0.26;
       pl.swingCombo = 3;
       pl.dashT = Math.min(pl.dashT, 0.08);
@@ -1625,7 +1997,7 @@
       ctrl.combo = ctrl.comboT > 0 ? (ctrl.combo % 3) + 1 : 1;
       ctrl.comboT = 1.0;
       const isFin = ctrl.combo === 3;
-      ctrl.atkCd = isFin ? 0.68 : 0.42;
+      ctrl.atkCd = (isFin ? 0.68 : 0.42) * cdMul;
       pl.swingDur = isFin ? 0.30 : 0.22;
       pl.swingCombo = ctrl.combo;
     }
@@ -1647,7 +2019,7 @@
       addPop(pl.x, pl.y - 30, 'HEAVY!', '#ffe07a', true);
       shockwaves.push({
         x: pl.x, y: pl.y - 4,
-        r: 14, maxR: 78,
+        r: 14, maxR: 78 + reachBonus,
         color: '#ffe07a', t: 0, dur: 0.28,
         cone: true, angle: pl.swingAngle, half: 0.68
       });
@@ -1656,7 +2028,7 @@
       addPop(pl.x, pl.y - 28, 'DASH STRIKE!', '#7ef6ec', true);
     }
 
-    const reach = isCharged ? 78 : isDashStrike ? 72 : isFinisher ? 68 : 54;
+    const reach = (isCharged ? 78 : isDashStrike ? 72 : isFinisher ? 68 : 54) + reachBonus;
     const arcHalf = isCharged ? 0.68 : isDashStrike ? 1.35 : isFinisher ? 1.2 : 0.95;
 
     // Tactical forward lunge
@@ -1674,9 +2046,9 @@
         let diff = Math.abs(ang - pl.swingAngle);
         if (diff > Math.PI) diff = Math.PI * 2 - diff;
         if (diff <= arcHalf || (!isCharged && d < e.r + 18)) {
-          applyEnemyDamage(e, dmg, ang, isCharged || isFinisher || isDashStrike, true, {
+          applyEnemyDamage(e, dmg, ang, isCharged || isFinisher || isDashStrike || wpPierce, true, {
             heavy: isCharged || isFinisher || isDashStrike,
-            stun: isCharged ? 0.65 : 0,
+            stun: (isCharged ? 0.65 : 0) + stunBonus,
             kbMul: isCharged ? 1.8 : isDashStrike ? 1.55 : 1.0,
           });
           landed = true;
@@ -1717,16 +2089,18 @@
       if (inHitArea(b.x, b.y, b.r + 8)) hitBarrel(b, dmg);
     });
 
-    // Combo-3 vector bolt at T3+ aligned to hero torso center
+    // Combo-3 vector bolt aligned to hero torso center (+10% dmg per INT-1 + trinket bolt bonus)
     if ((isFinisher || isCharged) && state.tier >= 3) {
       const spd = 270;
+      const tr = getTrinket();
+      const intBoltMul = 1 + Math.max(0, effINT() - 1) * 0.10 + (tr ? (tr.boltMul || 0) : 0);
       projectiles.push({
         x: pl.x + Math.cos(pl.swingAngle) * 16,
         y: pl.y + Math.sin(pl.swingAngle) * 16,
         vx: Math.cos(pl.swingAngle) * spd,
         vy: Math.sin(pl.swingAngle) * spd,
         r: isCharged ? 9 : 7, fromPlayer: true,
-        dmg: Math.round(baseDMG() * (isCharged ? 1.1 : 0.85) * staticMul),
+        dmg: Math.round(baseDMG() * (isCharged ? 1.1 : 0.85) * staticMul * intBoltMul),
         life: 0.78, color: state.mod === 'frost' ? '#70e8ff' : '#ffd26b',
       });
     }
@@ -1749,22 +2123,24 @@
 
   function triggerBlock() {
     if (drawerOpen || state.phase !== 'night' || !state.run || state.tier < 4 || ctrl.blkCd > 0) return;
+    const sh = getShield();
     ctrl.blkCd = hasBoon('guard') ? 0.80 : 1.0;
     ctrl.atkHolding = false; ctrl.atkHoldT = 0;
-    pl.parryT = 0.38;
+    pl.parryT = 0.38 + (sh ? (sh.parryWin || 0) : 0);
     pl.squash = -0.15;
     tone(480, 0.08, 'triangle', 0.036, 720);
   }
 
   function hurtPlayer(dmg, fromX, fromY) {
     if (!state.run || pl.invulnT > 0 || pl.parryT > 0) return;
-    state.run.hp = Math.max(0, state.run.hp - dmg);
+    const mitigated = Math.max(1, Math.round(dmg * (1 - effDEF() / 100)));
+    state.run.hp = Math.max(0, state.run.hp - mitigated);
     pl.invulnT = 0.68;
     if (state.tier >= 5) { pl.hurtFlash = 0.22; shake = Math.max(shake, 6.5); }
     const a = Math.atan2(pl.y - fromY, pl.x - fromX);
     pl.x += Math.cos(a) * 14;
     pl.y += Math.sin(a) * 14;
-    addPop(pl.x, pl.y - 24, `-${Math.round(dmg)}`, '#ff7b7b', true);
+    addPop(pl.x, pl.y - 24, `-${mitigated}`, '#ff7b7b', true);
     sfx.hurt();
     updateHUD();
     if (state.run.hp <= 0) finishNight(false);
@@ -1804,8 +2180,8 @@
       if (ambientSpawnT <= 0) {
         if (state.phase === 'day') {
           ambientSpawnT = 0.24;
-          const sy = Math.random() < 0.55 ? 132 : 190;
-          ambientParts.push({ x: 762 + (Math.random() - 0.5) * 6, y: sy, vx: 11 + Math.random() * 14, vy: -22 - Math.random() * 14, r: 6 + Math.random() * 4.5, t: 0, dur: 2.2, kind: 'steam' });
+          const sy = Math.random() < 0.55 ? 122 : 180;
+          ambientParts.push({ x: 740 + (Math.random() - 0.5) * 6, y: sy, vx: 11 + Math.random() * 14, vy: -22 - Math.random() * 14, r: 6 + Math.random() * 4.5, t: 0, dur: 2.2, kind: 'steam' });
         } else {
           ambientSpawnT = 0.26;
           ambientParts.push({ x: WALL_T + Math.random() * (ROOM_W - WALL_T * 2), y: ROOM_H - WALL_T - 10, vx: (Math.random() - 0.5) * 18, vy: -18 - Math.random() * 20, r: 1.5 + Math.random() * 2, t: 0, dur: 3.1, kind: Math.random() < 0.45 ? 'ember' : 'soot' });
@@ -1844,6 +2220,9 @@
       blds.forEach(b => {
         circleRectResolve(pl, b.x, b.y, b.w, b.h);
         if (Math.hypot(pl.x - b.doorX, pl.y - b.doorY) < 46) activeBuilding = b;
+      });
+      FILLER_BLDGS.forEach(f => {
+        circleRectResolve(pl, f.x, f.y, f.w, f.h);
       });
 
       // Solid central plaza fountain collision
@@ -2199,7 +2578,9 @@
           if (pl.parryT > 0) {
             pr.fromPlayer = true;
             pr.vx = -pr.vx * 1.45; pr.vy = -pr.vy * 1.45;
-            pr.dmg = Math.round(baseDMG() * 1.65);
+            const sh = getShield();
+            const refMul = 1.65 * (1 + (sh ? (sh.reflectMul || 0) : 0));
+            pr.dmg = Math.round(baseDMG() * refMul);
             pr.color = '#7ef6ec'; pr.life = 1.6;
             ctrl.empNext = true; sfx.parry();
             if (state.tier >= 5) hitstop = 0.05;
@@ -2321,9 +2702,10 @@
 
     // Hold-to-Charge Heavy Strike directional aim cone preview (T3+)
     if (ctrl.atkHolding && state.phase === 'night' && state.tier >= 3 && ctrl.atkHoldT > 0.06) {
-      const p = Math.min(1, ctrl.atkHoldT / 0.60);
+      const p = Math.min(1, ctrl.atkHoldT / chargeHoldThreshold());
       const ready = p >= 1;
-      const coneR = 78;
+      const wpC = getWeapon();
+      const coneR = 78 + (wpC ? (wpC.reach || 0) : 0);
       const coneHalf = 0.68;
       const pulse = ready ? Math.sin(gTime * 22) * 0.08 : 0;
       // Forward ground aim cone
@@ -2568,29 +2950,32 @@
   }
 
   function drawTown() {
-    // --- Organic Asymmetric Stick RPG Town (1020x740) ---
+    // --- Populated Asymmetric Stick RPG Town (1240x860) ---
     ctx.fillStyle = '#3d4049';
     ctx.fillRect(0, 0, TOWN_W, TOWN_H);
 
-    // Asphalt streets (stepped main avenues, T-junction side street, SW alley & rounded central plaza)
+    // Asphalt streets (stepped main avenues, T-junction west side street, SW alley & central plaza)
     ctx.fillStyle = '#474a54';
-    ctx.fillRect(344, 0, 80, 340);       // North main avenue (shifted west)
-    ctx.fillRect(422, 434, 84, 306);     // South main avenue (stepped east)
-    ctx.fillRect(0, 318, 344, 70);       // West T-junction side street
-    ctx.fillRect(540, 356, 480, 74);     // East main avenue (offset south)
-    ctx.fillRect(132, 546, 294, 72);     // SW back-alley leading to RING courtyard
+    ctx.fillRect(410, 0, 80, 350);       // North main avenue
+    ctx.fillRect(492, 448, 84, 412);     // South main avenue (stepped east)
+    ctx.fillRect(0, 332, 410, 70);       // West T-junction side street
+    ctx.fillRect(616, 372, 624, 74);     // East main avenue (offset south)
+    ctx.fillRect(160, 590, 332, 70);     // SW back-alley leading to RING courtyard
 
-    // Narrow brick service alley east of Foundry
+    // Narrow brick service alleys
     ctx.fillStyle = '#5c4b46';
-    ctx.fillRect(846, 0, 50, 358);
+    ctx.fillRect(780, 0, 36, 372);       // Between FOUNDRY & ARMORY
+    ctx.fillRect(962, 0, 44, 372);       // East of ARMORY
+    ctx.fillRect(802, 462, 40, 210);     // Between MARKET & BASTION
     ctx.strokeStyle = 'rgba(20,18,24,0.22)'; ctx.lineWidth = 1.2;
-    for (let by = 12; by < 358; by += 14) {
-      ctx.beginPath(); ctx.moveTo(846, by); ctx.lineTo(896, by); ctx.stroke();
+    for (let by = 12; by < 372; by += 14) {
+      ctx.beginPath(); ctx.moveTo(780, by); ctx.lineTo(816, by); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(962, by); ctx.lineTo(1006, by); ctx.stroke();
     }
 
-    // Rounded/angled central plaza asphalt apron
+    // Rounded central plaza asphalt apron
     ctx.fillStyle = '#3b3e47';
-    roundRectPath(318, 292, 244, 156, 38);
+    roundRectPath(386, 306, 252, 158, 38);
     ctx.fill();
     ctx.strokeStyle = '#9a9488'; ctx.lineWidth = 3;
     ctx.stroke();
@@ -2600,29 +2985,29 @@
     ctx.strokeStyle = '#e6b95b';
     ctx.lineWidth = 3;
     ctx.setLineDash([18, 14]);
-    ctx.beginPath(); ctx.moveTo(384, 0); ctx.lineTo(384, 266); ctx.stroke();       // N ave
-    ctx.beginPath(); ctx.moveTo(464, 482); ctx.lineTo(464, TOWN_H); ctx.stroke(); // S ave
-    ctx.beginPath(); ctx.moveTo(0, 353); ctx.lineTo(286, 353); ctx.stroke();      // W side street
-    ctx.beginPath(); ctx.moveTo(598, 393); ctx.lineTo(TOWN_W, 393); ctx.stroke(); // E main ave
+    ctx.beginPath(); ctx.moveTo(450, 0); ctx.lineTo(450, 280); ctx.stroke();       // N ave
+    ctx.beginPath(); ctx.moveTo(534, 494); ctx.lineTo(534, TOWN_H); ctx.stroke();  // S ave
+    ctx.beginPath(); ctx.moveTo(0, 367); ctx.lineTo(356, 367); ctx.stroke();       // W side street
+    ctx.beginPath(); ctx.moveTo(672, 409); ctx.lineTo(TOWN_W, 409); ctx.stroke();  // E main ave
     ctx.restore();
 
     // Crisp zebra crosswalks at T-junctions & central plaza entries
     ctx.fillStyle = '#ebe5d6'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.5;
     for (let i = 0; i < 4; i++) {
-      ctx.fillRect(292, 326 + i * 16, 20, 9); ctx.strokeRect(292, 326 + i * 16, 20, 9);
-      ctx.fillRect(570, 364 + i * 17, 20, 9); ctx.strokeRect(570, 364 + i * 17, 20, 9);
+      ctx.fillRect(360, 340 + i * 16, 20, 9); ctx.strokeRect(360, 340 + i * 16, 20, 9);
+      ctx.fillRect(644, 380 + i * 17, 20, 9); ctx.strokeRect(644, 380 + i * 17, 20, 9);
     }
     for (let i = 0; i < 4; i++) {
-      ctx.fillRect(352 + i * 18, 272, 10, 18); ctx.strokeRect(352 + i * 18, 272, 10, 18);
-      ctx.fillRect(430 + i * 19, 456, 10, 18); ctx.strokeRect(430 + i * 19, 456, 10, 18);
+      ctx.fillRect(418 + i * 18, 286, 10, 18); ctx.strokeRect(418 + i * 18, 286, 10, 18);
+      ctx.fillRect(500 + i * 19, 470, 10, 18); ctx.strokeRect(500 + i * 19, 470, 10, 18);
     }
 
     // Subtle manhole covers & storm grates
     [
-      { x: 384, y: 184, r: 8 },
-      { x: 702, y: 393, r: 8 },
-      { x: 464, y: 560, r: 8 },
-      { x: 184, y: 353, r: 7 },
+      { x: 450, y: 184, r: 8 },
+      { x: 822, y: 409, r: 8 },
+      { x: 534, y: 612, r: 8 },
+      { x: 210, y: 367, r: 7 },
     ].forEach(m => {
       ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
       ctx.fillStyle = '#2d2f38'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#141218'; ctx.stroke();
@@ -2633,11 +3018,11 @@
 
     // Asymmetric city block concrete sidewalks
     const blocks = [
-      { x: 16,  y: 16,  w: 318, h: 292, yard: { x: 44,  y: 78,  w: 244, h: 196 }, r: 12 }, // NW: HOME
-      { x: 434, y: 16,  w: 402, h: 326, yard: { x: 526, y: 56,  w: 296, h: 222 }, r: 12 }, // NE: FOUNDRY + loading strip
-      { x: 16,  y: 396, w: 396, h: 146, yard: { x: 170, y: 402, w: 204, h: 136 }, r: 18 }, // Central-W: CLOCKTOWER apron
-      { x: 516, y: 438, w: 488, h: 286, yard: { x: 586, y: 454, w: 276, h: 182 }, r: 12 }, // SE: MARKET commercial block
-      { x: 52,  y: 544, w: 192, h: 164, yard: { x: 68,  y: 556, w: 158, h: 134 }, r: 10 }, // SW: RING gritty courtyard
+      { x: 16,  y: 16,  w: 380, h: 304, yard: { x: 58,  y: 70,  w: 330, h: 162 }, r: 12 }, // NW: HOME + LIBRARY
+      { x: 504, y: 16,  w: 716, h: 340, yard: { x: 522, y: 60,  w: 462, h: 196 }, r: 12 }, // NE: FOUNDRY + ARMORY + depot
+      { x: 16,  y: 416, w: 458, h: 162, yard: { x: 56,  y: 422, w: 356, h: 146 }, r: 16 }, // Central-W: TAVERN + CLOCKTOWER
+      { x: 590, y: 462, w: 634, h: 382, yard: { x: 604, y: 478, w: 604, h: 168 }, r: 12 }, // SE: MARKET + BASTION + bakery
+      { x: 56,  y: 670, w: 416, h: 166, yard: { x: 68,  y: 682, w: 158, h: 134 }, r: 10 }, // SW: RING courtyard + rowhouses
     ];
     blocks.forEach(bl => {
       ctx.fillStyle = '#8b8579';
@@ -2658,25 +3043,16 @@
     });
 
     // Paved rounded plaza cobblestone ring around the central fountain
-    ctx.beginPath(); ctx.arc(TOWN_FOUNTAIN.x, TOWN_FOUNTAIN.y, 70, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(TOWN_FOUNTAIN.x, TOWN_FOUNTAIN.y, 68, 0, Math.PI * 2);
     ctx.fillStyle = '#b4aea0'; ctx.fill();
     ctx.lineWidth = 2.8; ctx.strokeStyle = OUTLINE; ctx.stroke();
-    ctx.beginPath(); ctx.arc(TOWN_FOUNTAIN.x, TOWN_FOUNTAIN.y, 56, 0, Math.PI * 2);
+    ctx.beginPath(); ctx.arc(TOWN_FOUNTAIN.x, TOWN_FOUNTAIN.y, 54, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(20,18,24,0.24)'; ctx.lineWidth = 1.6; ctx.stroke();
 
-    // Non-blocking outer context filler roofs & brick courtyard walls
-    // Far NE neighbor warehouse roof strip (past brick service alley)
-    drawOutlinedRect(906, 0, 118, 294, '#59535b', 2, 3);
-    drawOutlinedRect(920, 14, 92, 266, '#47434a', 2, 2);
-    // Far SE neighbor warehouse roof cap
-    drawOutlinedRect(928, 520, 96, 224, '#5b4d47', 2, 3);
-    drawOutlinedRect(942, 534, 72, 198, '#4a3d38', 2, 2);
-    // Far NW corner tenement cap
-    drawOutlinedRect(0, 0, 62, 74, '#6b5c55', 2, 3);
     // SW brick courtyard perimeter wall framing RING
     ctx.fillStyle = '#73453c'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.4;
-    ctx.fillRect(46, 540, 10, 174); ctx.strokeRect(46, 540, 10, 174);
-    ctx.fillRect(46, 704, 210, 10); ctx.strokeRect(46, 704, 210, 10);
+    ctx.fillRect(48, 666, 10, 174); ctx.strokeRect(48, 666, 10, 174);
+    ctx.fillRect(48, 830, 204, 10); ctx.strokeRect(48, 830, 204, 10);
 
     // Bold Flash overhead park trees
     const drawTree = (tx, ty, r) => {
@@ -2691,12 +3067,12 @@
       ctx.beginPath(); ctx.arc(tx - r * 0.35, ty - r * 0.32, r * 0.22, 0, Math.PI * 2);
       ctx.fillStyle = '#92b87e'; ctx.fill();
     };
-    drawTree(52, 266, 20);
-    drawTree(286, 168, 17);
-    drawTree(288, 224, 15);
-    drawTree(548, 510, 19);
-    drawTree(562, 646, 22);
-    drawTree(884, 626, 20);
+    drawTree(116, 266, 18);
+    drawTree(228, 128, 14);
+    drawTree(442, 480, 17);
+    drawTree(620, 646, 17);
+    drawTree(1168, 42, 20);
+    drawTree(1134, 738, 22);
 
     // Post-clear subtle bright dawn/prism glow above the town plaza
     if (state.e5Cleared) {
@@ -2724,55 +3100,109 @@
     }
 
     // Small non-blocking urban sidewalk/alley props
-    // NW HOME: wooden bench + fenced yard planter
-    drawOutlinedRect(54, 152, 16, 48, '#6e4c36', 3, 2);
-    ctx.strokeStyle = '#73543e'; ctx.lineWidth = 2;
-    ctx.strokeRect(48, 86, 232, 30);
-    // NE FOUNDRY: industrial oil barrels + shipping crate in alley
-    [{ x: 538, y: 146 }, { x: 538, y: 172 }, { x: 862, y: 84 }].forEach(d => {
+    // FOUNDRY oil drums & crate
+    [{ x: 522, y: 146 }, { x: 522, y: 174 }, { x: 798, y: 84 }].forEach(d => {
       ctx.beginPath(); ctx.arc(d.x, d.y, 9, 0, Math.PI * 2);
       ctx.fillStyle = '#3c4952'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUTLINE; ctx.stroke();
       ctx.fillStyle = '#c46c3e'; ctx.beginPath(); ctx.arc(d.x, d.y, 3.2, 0, Math.PI * 2); ctx.fill();
     });
-    drawOutlinedRect(528, 64, 28, 20, '#8a6b48', 3, 2);
-    // SW CLOCKTOWER: iron bollards & stone bench
-    drawOutlinedRect(174, 456, 14, 46, '#87837a', 3, 2);
-    [{ x: 222, y: 540 }, { x: 326, y: 540 }].forEach(b => {
+    // TAVERN outdoor barrel tables on sidewalk south-side (clear of doorX=142, doorY=546)
+    [{ x: 88, y: 562 }, { x: 194, y: 562 }].forEach(tb => {
+      ctx.beginPath(); ctx.arc(tb.x, tb.y, 10, 0, Math.PI * 2);
+      ctx.fillStyle = '#734b2e'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUTLINE; ctx.stroke();
+      ctx.fillStyle = '#c9a66b'; ctx.beginPath(); ctx.arc(tb.x - 3, tb.y - 2, 2.4, 0, Math.PI * 2); ctx.fill();
+    });
+    // CLOCKTOWER iron bollards
+    [{ x: 274, y: 558 }, { x: 372, y: 558 }].forEach(b => {
       ctx.beginPath(); ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
       ctx.fillStyle = '#2d2b33'; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = OUTLINE; ctx.stroke();
     });
-    // SE MARKET: 2 sidewalk crate stalls (T1+) & alley dumpster
-    drawOutlinedRect(840, 492, 26, 26, '#a87c4a', 2, 2.2);
-    drawOutlinedRect(842, 524, 22, 22, '#8c6538', 2, 2.2);
-    drawOutlinedRect(634, 616, 42, 20, '#b58852', 3, 2.2);
+    // MARKET sidewalk crate stalls
+    drawOutlinedRect(644, 636, 40, 18, '#b58852', 3, 2.2);
     ctx.strokeStyle = '#c94a3f'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(636, 622); ctx.lineTo(674, 622); ctx.stroke();
-    drawOutlinedRect(776, 618, 42, 20, '#9c7849', 3, 2.2);
+    ctx.beginPath(); ctx.moveTo(646, 642); ctx.lineTo(682, 642); ctx.stroke();
+    drawOutlinedRect(746, 636, 40, 18, '#9c7849', 3, 2.2);
     ctx.strokeStyle = '#3a6875'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(778, 624); ctx.lineTo(816, 624); ctx.stroke();
-    drawOutlinedRect(850, 562, 32, 20, '#3a4f45', 3, 2);
+    ctx.beginPath(); ctx.moveTo(748, 642); ctx.lineTo(784, 642); ctx.stroke();
 
-    // --- Flat Straight-Overhead Stick RPG Buildings ---
+    // --- Non-Interactive Filler Buildings (solid collisions, crisp overhead roofs, NO door prompts) ---
+    FILLER_BLDGS.forEach(f => {
+      if (state.tier >= 2) {
+        ctx.fillStyle = 'rgba(15,12,18,0.32)';
+        ctx.fillRect(f.x + 6, f.y + 7, f.w, f.h);
+      }
+      drawOutlinedRect(f.x, f.y, f.w, f.h, f.trim, 3, 2.8);
+      const pad = 7;
+      if (f.w > pad * 2 + 4 && f.h > pad * 2 + 4) {
+        ctx.fillStyle = f.roof;
+        ctx.fillRect(f.x + pad, f.y + pad, f.w - pad * 2, f.h - pad * 2);
+        ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.8;
+        ctx.strokeRect(f.x + pad, f.y + pad, f.w - pad * 2, f.h - pad * 2);
+      }
+      if (f.kind === 'rowhouse') {
+        ctx.strokeStyle = 'rgba(20,18,24,0.28)'; ctx.lineWidth = 1.8;
+        if (f.w >= f.h) {
+          for (let rx = f.x + 48; rx < f.x + f.w - 16; rx += 48) {
+            ctx.beginPath(); ctx.moveTo(rx, f.y + 4); ctx.lineTo(rx, f.y + f.h - 4); ctx.stroke();
+          }
+          // Small chimneys
+          for (let cx = f.x + 24; cx < f.x + f.w - 20; cx += 52) {
+            drawOutlinedRect(cx, f.y + 18, 12, 12, '#7d4d44', 2, 1.6);
+          }
+        } else {
+          for (let ry = f.y + 38; ry < f.y + f.h - 14; ry += 38) {
+            ctx.beginPath(); ctx.moveTo(f.x + 4, ry); ctx.lineTo(f.x + f.w - 4, ry); ctx.stroke();
+          }
+        }
+      } else if (f.kind === 'awning') {
+        drawOutlinedRect(f.x + 12, f.y + 12, 22, 16, '#394f4c', 2, 1.6);
+        drawOutlinedRect(f.x + 10, f.y + f.h - 3, f.w - 20, 9, '#5e8578', 2, 1.8);
+      } else if (f.kind === 'kiosk') {
+        ctx.fillStyle = '#e0b35e';
+        ctx.fillRect(f.x + 4, f.y + f.h - 5, f.w - 8, 4);
+        ctx.beginPath(); ctx.arc(f.x + f.w / 2, f.y + f.h / 2 - 2, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#263a42'; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = OUTLINE; ctx.stroke();
+      } else if (f.kind === 'depot' || f.kind === 'warehouse' || f.kind === 'shed') {
+        ctx.strokeStyle = 'rgba(20,18,24,0.28)'; ctx.lineWidth = 1.6;
+        for (let sy = f.y + 18; sy < f.y + f.h - 10; sy += 14) {
+          ctx.beginPath(); ctx.moveTo(f.x + 9, sy); ctx.lineTo(f.x + f.w - 9, sy); ctx.stroke();
+        }
+        drawOutlinedRect(f.x + 18, f.y + 18, 34, 22, '#2d3740', 2, 1.6);
+        ctx.beginPath(); ctx.arc(f.x + f.w - 24, f.y + 26, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#5c5861'; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = OUTLINE; ctx.stroke();
+      } else if (f.kind === 'bakery') {
+        ctx.beginPath(); ctx.arc(f.x + f.w - 28, f.y + 30, 12, 0, Math.PI * 2);
+        ctx.fillStyle = '#8c4c3c'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUTLINE; ctx.stroke();
+        ctx.beginPath(); ctx.arc(f.x + f.w - 28, f.y + 30, 5, 0, Math.PI * 2);
+        ctx.fillStyle = '#221c1d'; ctx.fill();
+        drawOutlinedRect(f.x + 18, f.y + f.h - 4, 62, 10, '#c98e5b', 2, 1.8);
+      }
+    });
+
+    // --- Flat Straight-Overhead Interactive Buildings ---
     townBuildings().forEach(b => {
-      // Soft directional drop shadow (T2+)
       if (state.tier >= 2) {
         ctx.fillStyle = 'rgba(15,12,18,0.34)';
         ctx.fillRect(b.x + 8, b.y + 9, b.w, b.h);
       }
 
-      // Base parapet / outer roof footprint (matches collision rect exactly)
-      const parapetCol = b.id === 'foundry' ? '#666060' : b.id === 'clock' ? '#9e978c' : b.id === 'market' ? '#8c867c' : '#968a7d';
+      const parapetCol =
+        b.id === 'foundry' ? '#666060' :
+        b.id === 'clock' ? '#9e978c' :
+        b.id === 'armory' ? '#5c4242' :
+        b.id === 'bastion' ? '#5f7385' :
+        b.id === 'tavern' ? '#8c694a' :
+        b.id === 'library' ? '#6d8078' :
+        b.id === 'market' ? '#8c867c' : '#968a7d';
       drawOutlinedRect(b.x, b.y, b.w, b.h, parapetCol, 4, 3);
 
-      // Inner flat rooftop surface
       const pad = 10;
       const rx = b.x + pad, ry = b.y + pad, rw = b.w - pad * 2, rh = b.h - pad * 2;
-      ctx.fillStyle = b.id === 'home' ? '#6e453c' : b.id === 'foundry' ? '#494750' : b.id === 'clock' ? '#36565c' : '#4f5359';
+      ctx.fillStyle = b.roof;
       ctx.fillRect(rx, ry, rw, rh);
       ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.2;
       ctx.strokeRect(rx, ry, rw, rh);
 
-      // 2-tone cel-shaded parapet bevel (T2+)
       if (state.tier >= 2) {
         ctx.fillStyle = 'rgba(255,244,218,0.22)';
         ctx.fillRect(b.x + 2, b.y + 2, b.w - 4, 6);
@@ -2782,41 +3212,37 @@
         ctx.fillRect(b.x + b.w - 8, b.y + 2, 6, b.h - 4);
       }
 
-      // Building-specific straight-overhead rooftop details
       if (b.id === 'home') {
-        // Subtle flat tar-roof seam lines
         ctx.strokeStyle = 'rgba(20,18,24,0.22)'; ctx.lineWidth = 1.5;
-        for (let sx = rx + 28; sx < rx + rw - 10; sx += 28) {
+        for (let sx = rx + 26; sx < rx + rw - 10; sx += 26) {
           ctx.beginPath(); ctx.moveTo(sx, ry); ctx.lineTo(sx, ry + rh); ctx.stroke();
         }
-        // Skylight hatch
-        drawOutlinedRect(b.x + 22, b.y + 22, 34, 24, '#364d57', 3, 2);
-        if (state.tier >= 2) {
-          ctx.fillStyle = 'rgba(220,242,255,0.26)';
-          ctx.beginPath(); ctx.moveTo(b.x + 26, b.y + 42); ctx.lineTo(b.x + 38, b.y + 26); ctx.lineTo(b.x + 48, b.y + 26); ctx.lineTo(b.x + 36, b.y + 42); ctx.closePath(); ctx.fill();
-        }
-        // Circular rooftop vent pipe
-        ctx.beginPath(); ctx.arc(b.x + b.w - 28, b.y + 28, 9, 0, Math.PI * 2);
+        drawOutlinedRect(b.x + 20, b.y + 20, 32, 22, '#364d57', 3, 2);
+        ctx.beginPath(); ctx.arc(b.x + b.w - 26, b.y + 26, 8, 0, Math.PI * 2);
         ctx.fillStyle = '#5c595e'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUTLINE; ctx.stroke();
-        ctx.beginPath(); ctx.arc(b.x + b.w - 28, b.y + 28, 4, 0, Math.PI * 2);
-        ctx.fillStyle = '#242228'; ctx.fill();
-        // Front stoop awning facing sidewalk
         drawOutlinedRect(b.doorX - 24, b.doorY - 2, 48, 12, '#7c3f34', 3, 2.2);
         ctx.fillStyle = '#e8dfc7'; ctx.fillRect(b.doorX - 18, b.doorY, 36, 4);
+      } else if (b.id === 'library') {
+        // Quiet slate-green roof with brass skylight & book crest
+        drawOutlinedRect(b.x + b.w / 2 - 26, b.y + 18, 52, 22, '#2d4540', 3, 2);
+        ctx.strokeStyle = '#d9b566'; ctx.lineWidth = 1.6;
+        ctx.strokeRect(b.x + b.w / 2 - 23, b.y + 21, 46, 16);
+        ctx.beginPath(); ctx.moveTo(b.x + b.w / 2, b.y + 21); ctx.lineTo(b.x + b.w / 2, b.y + 37); ctx.stroke();
+        // Open book crest near south edge
+        const bx = b.x + b.w / 2, by = b.y + b.h - 24;
+        ctx.fillStyle = '#f2e6c9'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.8;
+        ctx.fillRect(bx - 13, by - 7, 12, 13); ctx.strokeRect(bx - 13, by - 7, 12, 13);
+        ctx.fillRect(bx + 1, by - 7, 12, 13); ctx.strokeRect(bx + 1, by - 7, 12, 13);
+        drawOutlinedRect(b.doorX - 22, b.doorY - 2, 44, 11, '#314742', 3, 2.2);
+        ctx.fillStyle = '#a8d9c7'; ctx.fillRect(b.doorX - 18, b.doorY + 5, 36, 2.5);
       } else if (b.id === 'foundry') {
-        // Corrugated steel roof ribs
         ctx.strokeStyle = 'rgba(20,18,24,0.3)'; ctx.lineWidth = 2;
         for (let sy = ry + 10; sy < ry + rh - 6; sy += 12) {
           ctx.beginPath(); ctx.moveTo(rx + 2, sy); ctx.lineTo(rx + rw - 2, sy); ctx.stroke();
         }
-        // Industrial skylight grate
         drawOutlinedRect(b.x + 22, b.y + 24, 52, 26, '#2b363d', 2, 2);
-        ctx.strokeStyle = '#6f787d'; ctx.lineWidth = 1.4;
-        for (let gx = b.x + 32; gx < b.x + 70; gx += 10) {
-          ctx.beginPath(); ctx.moveTo(gx, b.y + 24); ctx.lineTo(gx, b.y + 50); ctx.stroke();
-        }
-        // Two circular brick smokestacks (T5+ steam emits directly from 762,132 & 762,190)
-        [ { cx: b.x + 206, cy: b.y + 44 }, { cx: b.x + 206, cy: b.y + 102 } ].forEach(s => {
+        // Two brick smokestacks aligned to ambient emitter (740, 122) & (740, 180)
+        [{ cx: b.x + 204, cy: b.y + 42 }, { cx: b.x + 204, cy: b.y + 100 }].forEach(s => {
           if (state.tier >= 2) {
             ctx.fillStyle = 'rgba(15,12,18,0.38)';
             ctx.beginPath(); ctx.arc(s.cx + 3, s.cy + 4, 16, 0, Math.PI * 2); ctx.fill();
@@ -2826,26 +3252,59 @@
           ctx.beginPath(); ctx.arc(s.cx, s.cy, 9, 0, Math.PI * 2);
           ctx.fillStyle = '#1f1c20'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
         });
-        // Steel loading bay awning
         drawOutlinedRect(b.doorX - 28, b.doorY - 2, 56, 12, '#3d393f', 2, 2.2);
         ctx.fillStyle = '#d99e4e'; ctx.fillRect(b.doorX - 24, b.doorY + 6, 48, 2.5);
+      } else if (b.id === 'armory') {
+        // Crossed-blade rooftop emblem
+        const ex = b.x + b.w / 2, ey = b.y + 28;
+        ctx.strokeStyle = OUTLINE; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(ex - 16, ey - 10); ctx.lineTo(ex + 16, ey + 10); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ex + 16, ey - 10); ctx.lineTo(ex - 16, ey + 10); ctx.stroke();
+        ctx.strokeStyle = '#e5edf2'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(ex - 16, ey - 10); ctx.lineTo(ex + 16, ey + 10); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ex + 16, ey - 10); ctx.lineTo(ex - 16, ey + 10); ctx.stroke();
+        drawOutlinedRect(b.doorX - 24, b.doorY - 2, 48, 12, '#5c262b', 2, 2.2);
+        ctx.fillStyle = '#f2a879'; ctx.fillRect(b.doorX - 20, b.doorY + 6, 40, 2.5);
+      } else if (b.id === 'bastion') {
+        // Steel-blue roof with shield crest emblem
+        const ex = b.x + b.w / 2, ey = b.y + 30;
+        ctx.fillStyle = '#8ed6f0'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(ex, ey - 14);
+        ctx.lineTo(ex + 14, ey - 8);
+        ctx.lineTo(ex + 12, ey + 6);
+        ctx.lineTo(ex, ey + 15);
+        ctx.lineTo(ex - 12, ey + 6);
+        ctx.lineTo(ex - 14, ey - 8);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#2d4660';
+        ctx.beginPath(); ctx.arc(ex, ey, 4, 0, Math.PI * 2); ctx.fill();
+        drawOutlinedRect(b.doorX - 26, b.doorY - 2, 52, 12, '#273c52', 2, 2.2);
+        ctx.fillStyle = '#8ed6f0'; ctx.fillRect(b.doorX - 22, b.doorY + 6, 44, 2.5);
+      } else if (b.id === 'tavern') {
+        // Warm timber pub roof with glowing mug sign
+        if (state.tier >= 3) drawGlow(b.x + b.w / 2, b.y + 28, 36, 'rgba(255,205,110,0.4)');
+        const mx = b.x + b.w / 2, my = b.y + 28;
+        drawOutlinedRect(mx - 10, my - 10, 18, 20, '#d99e4e', 3, 2.2);
+        ctx.strokeStyle = '#f5ca72'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(mx + 9, my, 5, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+        ctx.fillStyle = '#fff5dc'; ctx.fillRect(mx - 9, my - 12, 16, 5);
+        drawOutlinedRect(b.doorX - 24, b.doorY - 2, 48, 12, '#4f321e', 3, 2.2);
+        ctx.fillStyle = '#f5ca72'; ctx.fillRect(b.doorX - 18, b.doorY + 5, 36, 3);
       } else if (b.id === 'clock') {
-        // Corner turret stone caps
-        [ [b.x + 2, b.y + 2], [b.x + b.w - 18, b.y + 2], [b.x + 2, b.y + b.h - 18], [b.x + b.w - 18, b.y + b.h - 18] ].forEach(([cx, cy]) => {
+        [[b.x + 2, b.y + 2], [b.x + b.w - 18, b.y + 2], [b.x + 2, b.y + b.h - 18], [b.x + b.w - 18, b.y + b.h - 18]].forEach(([cx, cy]) => {
           drawOutlinedRect(cx, cy, 16, 16, '#b3ab9e', 2, 2);
         });
-        // Animated rotating brass Clocktower gears peeking cleanly from recessed rim (T8+)
         if (state.tier >= 8) {
           drawGear(b.x + 26, b.y + 28, 22, 9, gTime * 0.38, '#c79a44', 5);
           drawGear(b.x + b.w - 26, b.y + 28, 19, 8, -gTime * 0.52, '#a37a32', 4);
         }
-        // Inset circular clock / compass dial plate
         const dcx = b.x + b.w / 2, dcy = b.y + b.h / 2 + 8;
         ctx.beginPath(); ctx.arc(dcx, dcy, 30, 0, Math.PI * 2);
         ctx.fillStyle = '#263438'; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = OUTLINE; ctx.stroke();
         ctx.beginPath(); ctx.arc(dcx, dcy, 24, 0, Math.PI * 2);
         ctx.fillStyle = '#ebe2cc'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#c29c4a'; ctx.stroke();
-        // Dial ticks & hands
         ctx.strokeStyle = '#1f1a20'; ctx.lineWidth = 2;
         for (let i = 0; i < 12; i++) {
           const ang = (i / 12) * Math.PI * 2;
@@ -2860,28 +3319,14 @@
         ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.moveTo(dcx, dcy); ctx.lineTo(dcx + Math.cos(mAng) * 17, dcy + Math.sin(mAng) * 17); ctx.stroke();
         ctx.beginPath(); ctx.arc(dcx, dcy, 2.8, 0, Math.PI * 2); ctx.fillStyle = '#b88635'; ctx.fill();
-        // Entrance brass canopy
         drawOutlinedRect(b.doorX - 24, b.doorY - 2, 48, 12, '#37585e', 3, 2.2);
         ctx.fillStyle = '#e9c675'; ctx.fillRect(b.doorX - 20, b.doorY + 6, 40, 2.5);
       } else if (b.id === 'market') {
-        // Subtle tar-and-gravel roof texture dots
-        ctx.fillStyle = 'rgba(20,18,24,0.22)';
-        for (let gx = rx + 14; gx < rx + rw - 10; gx += 22) {
-          for (let gy = ry + 12; gy < ry + rh - 10; gy += 18) {
-            ctx.fillRect(gx, gy, 3, 3);
-          }
-        }
-        // Rooftop HVAC vent unit & skylight
-        drawOutlinedRect(b.x + 22, b.y + 20, 32, 24, '#7c818a', 3, 2);
-        ctx.beginPath(); ctx.arc(b.x + 38, b.y + 32, 7.5, 0, Math.PI * 2);
+        drawOutlinedRect(b.x + 20, b.y + 18, 30, 22, '#7c818a', 3, 2);
+        ctx.beginPath(); ctx.arc(b.x + 35, b.y + 29, 7, 0, Math.PI * 2);
         ctx.fillStyle = '#2d3036'; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = OUTLINE; ctx.stroke();
-        drawOutlinedRect(b.x + b.w - 50, b.y + 22, 28, 22, '#39525e', 2, 2);
-        // Striped industrial canvas awning projecting over south sidewalk entrance
-        const ax = b.x + 26, ay = b.doorY - 2, aw = b.w - 52, ah = 16;
-        if (state.tier >= 2) {
-          ctx.fillStyle = 'rgba(15,12,18,0.28)';
-          ctx.fillRect(ax + 3, ay + 4, aw, ah);
-        }
+        drawOutlinedRect(b.x + b.w - 46, b.y + 20, 26, 20, '#39525e', 2, 2);
+        const ax = b.x + 20, ay = b.doorY - 2, aw = b.w - 40, ah = 15;
         ctx.save();
         ctx.beginPath(); ctx.rect(ax, ay, aw, ah); ctx.clip();
         for (let sx = 0; sx < aw; sx += 14) {
@@ -2893,10 +3338,9 @@
         ctx.strokeRect(ax, ay, aw, ah);
       }
 
-      // Bold painted rooftop sign plaque (iconic Stick RPG readability)
+      // Bold painted rooftop sign plaque
       const sw = b.id === 'clock' ? 98 : 84;
       const sy = b.id === 'clock' ? b.y + 18 : b.y + b.h / 2 - 11;
-      // T4+: Illuminated Storefront Sign halo
       if (state.tier >= 4) {
         drawGlow(b.x + b.w / 2, sy + 11, 56, 'rgba(245,210,120,0.28)');
       }
@@ -2914,13 +3358,13 @@
       ctx.fill(); ctx.stroke();
 
       if (isNear) {
-        drawOutlinedRect(b.doorX - 34, b.doorY - 26, 68, 18, '#141218', 5, 2);
+        drawOutlinedRect(b.doorX - 38, b.doorY - 26, 76, 18, '#141218', 5, 2);
         ctx.fillStyle = '#f7d87c'; ctx.font = '900 9.5px sans-serif';
         ctx.fillText(`USE · ${b.action}`, b.doorX, b.doorY - 13.5);
       }
     });
 
-    // T5+: Walkable Sparring Ring (RING) pad on SW avenue sidewalk
+    // T5+: Walkable Sparring Ring (RING) pad
     if (state.tier >= RING_PAD.reqTier) {
       const rp = RING_PAD;
       if (state.tier >= 2) {
@@ -2929,10 +3373,9 @@
       }
       drawOutlinedRect(rp.x, rp.y, rp.w, rp.h, '#4a3d39', 4, 2.5);
       drawOutlinedRect(rp.x + 5, rp.y + 5, rp.w - 10, rp.h - 10, '#78483f', 3, 1.8);
-      // Corner ring ropes
       ctx.strokeStyle = '#f0cc75'; ctx.lineWidth = 2;
       ctx.strokeRect(rp.x + 3, rp.y + 3, rp.w - 6, rp.h - 6);
-      [ [rp.x+2, rp.y+2], [rp.x+rp.w-2, rp.y+2], [rp.x+2, rp.y+rp.h-2], [rp.x+rp.w-2, rp.y+rp.h-2] ].forEach(([cx, cy]) => {
+      [[rp.x+2, rp.y+2], [rp.x+rp.w-2, rp.y+2], [rp.x+2, rp.y+rp.h-2], [rp.x+rp.w-2, rp.y+rp.h-2]].forEach(([cx, cy]) => {
         ctx.fillStyle = '#d9a44a'; ctx.beginPath(); ctx.arc(cx, cy, 3.2, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.4; ctx.stroke();
       });
@@ -2961,13 +3404,10 @@
     // Clean sidewalk corner lampposts (radial gaslight pools gated at T3+)
     TOWN_LAMPS.forEach(l => {
       if (state.tier >= 3) drawGlow(l.x, l.y - 12, 58, 'rgba(255,212,120,0.3)');
-      // Base plate on sidewalk
       ctx.beginPath(); ctx.arc(l.x, l.y + 3, 6, 0, Math.PI * 2);
       ctx.fillStyle = '#2d2b33'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUTLINE; ctx.stroke();
-      // Post
       ctx.strokeStyle = OUTLINE; ctx.lineWidth = 4.5;
       ctx.beginPath(); ctx.moveTo(l.x, l.y + 3); ctx.lineTo(l.x, l.y - 13); ctx.stroke();
-      // Warm bulb globe
       ctx.beginPath(); ctx.arc(l.x, l.y - 15, 5.5, 0, Math.PI * 2);
       ctx.fillStyle = '#ffe59c'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
     });
@@ -3460,38 +3900,41 @@
     if (state.tier < 7) return;
     ctx.save();
     if (state.phase === 'day') {
-      const mw = 84, mh = 61, mx = W - mw - 8, my = 8;
+      const mw = 92, mh = 64, mx = W - mw - 8, my = 8;
       drawOutlinedRect(mx, my, mw, mh, '#3d4049', 5, 2);
       const sx = mw / TOWN_W, sy = mh / TOWN_H;
-      // Organic street blocks & brick alley
-      ctx.fillStyle = '#5c4b46';
-      ctx.fillRect(mx + 846 * sx, my, 50 * sx, 358 * sy);
+      // Sidewalk blocks
       ctx.fillStyle = '#8b867b';
-      ctx.fillRect(mx + 16 * sx,  my + 16 * sy,  318 * sx, 292 * sy);
-      ctx.fillRect(mx + 434 * sx, my + 16 * sy,  402 * sx, 326 * sy);
-      ctx.fillRect(mx + 16 * sx,  my + 396 * sy, 396 * sx, 146 * sy);
-      ctx.fillRect(mx + 516 * sx, my + 438 * sy, 488 * sx, 286 * sy);
-      ctx.fillRect(mx + 52 * sx,  my + 544 * sy, 192 * sx, 164 * sy);
+      ctx.fillRect(mx + 16 * sx,  my + 16 * sy,  380 * sx, 304 * sy);
+      ctx.fillRect(mx + 504 * sx, my + 16 * sy,  716 * sx, 340 * sy);
+      ctx.fillRect(mx + 16 * sx,  my + 416 * sy, 458 * sx, 162 * sy);
+      ctx.fillRect(mx + 590 * sx, my + 462 * sy, 634 * sx, 382 * sy);
+      ctx.fillRect(mx + 56 * sx,  my + 670 * sy, 416 * sx, 166 * sy);
       // Central plaza fountain
       ctx.fillStyle = '#3b6d75';
       ctx.beginPath();
       ctx.arc(mx + TOWN_FOUNTAIN.x * sx, my + TOWN_FOUNTAIN.y * sy, Math.max(2, TOWN_FOUNTAIN.r * sx), 0, Math.PI * 2);
       ctx.fill();
-      // Subtle amber avenue dashes
-      ctx.strokeStyle = 'rgba(230,185,91,0.75)'; ctx.lineWidth = 0.8;
-      ctx.beginPath(); ctx.moveTo(mx + 384 * sx, my + 2); ctx.lineTo(mx + 384 * sx, my + 266 * sy); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(mx + 464 * sx, my + 482 * sy); ctx.lineTo(mx + 464 * sx, my + mh - 2); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(mx + 2, my + 353 * sy); ctx.lineTo(mx + 286 * sx, my + 353 * sy); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(mx + 598 * sx, my + 393 * sy); ctx.lineTo(mx + mw - 2, my + 393 * sy); ctx.stroke();
-      // Buildings
+      // Amber avenue dashes
+      ctx.strokeStyle = 'rgba(230,185,91,0.7)'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(mx + 450 * sx, my + 2); ctx.lineTo(mx + 450 * sx, my + 280 * sy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(mx + 534 * sx, my + 494 * sy); ctx.lineTo(mx + 534 * sx, my + mh - 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(mx + 2, my + 367 * sy); ctx.lineTo(mx + 356 * sx, my + 367 * sy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(mx + 672 * sx, my + 409 * sy); ctx.lineTo(mx + mw - 2, my + 409 * sy); ctx.stroke();
+      // Non-interactive filler buildings in muted gray
+      ctx.fillStyle = '#5c5b63';
+      FILLER_BLDGS.forEach(f => {
+        ctx.fillRect(mx + f.x * sx, my + f.y * sy, Math.max(2, f.w * sx), Math.max(2, f.h * sy));
+      });
+      // Interactive landmarks with distinct colors
       townBuildings().forEach(b => {
         const bx = mx + b.x * sx;
         const by = my + b.y * sy;
-        const bw = Math.max(6, b.w * sx);
-        const bh = Math.max(5, b.h * sy);
+        const bw = Math.max(5, b.w * sx);
+        const bh = Math.max(4, b.h * sy);
         ctx.fillStyle = b.trim;
         ctx.fillRect(bx, by, bw, bh);
-        ctx.strokeStyle = OUTLINE; ctx.lineWidth = 0.9;
+        ctx.strokeStyle = OUTLINE; ctx.lineWidth = 0.8;
         ctx.strokeRect(bx, by, bw, bh);
       });
       // Sparring Ring marker (T5+)
@@ -3708,7 +4151,7 @@
   }
   function releaseAtkHold() {
     if (!ctrl.atkHolding) return;
-    const charged = state.tier >= 3 && ctrl.atkHoldT >= 0.60;
+    const charged = state.tier >= 3 && ctrl.atkHoldT >= chargeHoldThreshold();
     ctrl.atkHolding = false;
     ctrl.atkHoldT = 0;
     triggerAttack(charged);
