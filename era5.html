@@ -1601,14 +1601,19 @@
     if (ctrl.empNext) { dmg *= 1.65; ctrl.empNext = false; addPop(pl.x, pl.y - 28, 'EMPOWERED!', '#7bf5ea'); }
     if (isCharged) {
       addPop(pl.x, pl.y - 30, 'HEAVY!', '#ffe07a', true);
-      shockwaves.push({ x: pl.x, y: pl.y - 6, r: 16, maxR: 62, color: '#ffe07a', t: 0, dur: 0.28 });
+      shockwaves.push({
+        x: pl.x, y: pl.y - 4,
+        r: 14, maxR: 78,
+        color: '#ffe07a', t: 0, dur: 0.28,
+        cone: true, angle: pl.swingAngle, half: 0.68
+      });
       if (state.tier >= 5) shake = Math.max(shake, 6.5);
     } else if (isDashStrike) {
       addPop(pl.x, pl.y - 28, 'DASH STRIKE!', '#7ef6ec', true);
     }
 
-    const reach = isCharged ? 82 : isDashStrike ? 72 : isFinisher ? 68 : 54;
-    const arcHalf = isCharged ? Math.PI : isDashStrike ? 1.35 : isFinisher ? 1.2 : 0.95;
+    const reach = isCharged ? 78 : isDashStrike ? 72 : isFinisher ? 68 : 54;
+    const arcHalf = isCharged ? 0.68 : isDashStrike ? 1.35 : isFinisher ? 1.2 : 0.95;
 
     // Tactical forward lunge
     pl.x += Math.cos(pl.swingAngle) * (isCharged ? 12 : isDashStrike ? 16 : isFinisher ? 9 : 4);
@@ -1624,7 +1629,7 @@
         const ang = Math.atan2(dy, dx);
         let diff = Math.abs(ang - pl.swingAngle);
         if (diff > Math.PI) diff = Math.PI * 2 - diff;
-        if (diff <= arcHalf || d < e.r + 18) {
+        if (diff <= arcHalf || (!isCharged && d < e.r + 18)) {
           applyEnemyDamage(e, dmg, ang, isCharged || isFinisher || isDashStrike, true, {
             heavy: isCharged || isFinisher || isDashStrike,
             stun: isCharged ? 0.65 : 0,
@@ -1639,23 +1644,33 @@
       shake = Math.max(shake, isCharged ? 7.5 : isFinisher ? 5.5 : 3);
     }
 
+    const inHitArea = (tx, ty, pad) => {
+      const dx = tx - pl.x, dy = ty - pl.y;
+      const d = Math.hypot(dx, dy);
+      if (d > reach + pad) return false;
+      if (!isCharged) return true;
+      let diff = Math.abs(Math.atan2(dy, dx) - pl.swingAngle);
+      if (diff > Math.PI) diff = Math.PI * 2 - diff;
+      return diff <= arcHalf;
+    };
+
     // Smash crates (always smashable, even post-clear)
     crates.forEach(c => {
       if (c.smashed) return;
       const cx = c.x + c.w / 2, cy = c.y + c.h / 2;
-      if (Math.hypot(cx - pl.x, cy - pl.y) <= reach + 22) smashCrate(c, dmg);
+      if (inHitArea(cx, cy, 22)) smashCrate(c, dmg);
     });
 
     // Smash brass shard generators (T3+)
     generators.forEach(g => {
       if (g.smashed) return;
-      if (Math.hypot(g.x - pl.x, g.y - pl.y) <= reach + g.r + 10) hitGenerator(g, dmg);
+      if (inHitArea(g.x, g.y, g.r + 10)) hitGenerator(g, dmg);
     });
 
     // Hit explosive oil barrels (T6+)
     barrels.forEach(b => {
       if (b.blown) return;
-      if (Math.hypot(b.x - pl.x, b.y - pl.y) <= reach + b.r + 8) hitBarrel(b, dmg);
+      if (inHitArea(b.x, b.y, b.r + 8)) hitBarrel(b, dmg);
     });
 
     // Combo-3 vector bolt at T3+ aligned to hero torso center
@@ -2250,14 +2265,37 @@
       ctx.beginPath(); ctx.arc(0, -10, 24 + Math.sin(gTime * 28) * 1.5, 0, Math.PI * 2); ctx.stroke();
     }
 
-    // Hold-to-Charge Heavy Strike glow ring (T3+)
+    // Hold-to-Charge Heavy Strike directional aim cone preview (T3+)
     if (ctrl.atkHolding && state.phase === 'night' && state.tier >= 3 && ctrl.atkHoldT > 0.06) {
       const p = Math.min(1, ctrl.atkHoldT / 0.60);
       const ready = p >= 1;
-      if (ready) drawGlow(0, -10, 38, 'rgba(255,216,95,0.65)');
+      const coneR = 78;
+      const coneHalf = 0.68;
+      const pulse = ready ? Math.sin(gTime * 22) * 0.08 : 0;
+      // Forward ground aim cone
+      ctx.save();
+      ctx.translate(0, -2);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, coneR, aim - coneHalf, aim + coneHalf);
+      ctx.closePath();
+      ctx.fillStyle = ready ? `rgba(255,224,110,${0.18 + pulse})` : 'rgba(255,216,105,0.08)';
+      ctx.fill();
+      ctx.strokeStyle = ready ? 'rgba(255,244,170,0.85)' : 'rgba(255,216,105,0.38)';
+      ctx.lineWidth = ready ? 2.4 : 1.6;
+      ctx.stroke();
+      // Inner fill expanding toward full reach as charge completes
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, 14 + (coneR - 14) * p, aim - coneHalf, aim + coneHalf);
+      ctx.closePath();
+      ctx.fillStyle = ready ? 'rgba(255,243,160,0.34)' : 'rgba(255,216,105,0.22)';
+      ctx.fill();
+      ctx.restore();
+      if (ready) drawGlow(0, -10, 36, 'rgba(255,216,95,0.58)');
       ctx.strokeStyle = ready ? '#fff3a0' : 'rgba(255,216,105,0.55)';
-      ctx.lineWidth = ready ? 4 : 3;
-      ctx.beginPath(); ctx.arc(0, -10, 18 + p * 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); ctx.stroke();
+      ctx.lineWidth = ready ? 3.5 : 2.5;
+      ctx.beginPath(); ctx.arc(0, -10, 18 + p * 8, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); ctx.stroke();
     }
 
     ctx.scale(sx, sy);
@@ -2945,21 +2983,85 @@
 
     // Timed Floor Steam Vents (T6+)
     vents.forEach(v => {
-      drawOutlinedRect(v.x - 18, v.y - 14, 36, 28, '#2d313b', 4, 2.2);
-      ctx.strokeStyle = v.state === 'hiss' ? '#ffe07a' : v.state === 'burst' ? '#e8fffc' : '#5f6778';
-      ctx.lineWidth = 2;
-      for (let gx = v.x - 12; gx <= v.x + 12; gx += 6) {
-        ctx.beginPath(); ctx.moveTo(gx, v.y - 10); ctx.lineTo(gx, v.y + 10); ctx.stroke();
+      const isHiss = v.state === 'hiss';
+      const isBurst = v.state === 'burst';
+      const hissP = isHiss ? (1 - Math.max(0, v.timer / 1.1)) : 0;
+      const shakeX = isHiss ? Math.sin(gTime * 55 + v.x) * (1.2 * hissP) : 0;
+      ctx.save();
+      ctx.translate(v.x + shakeX, v.y);
+      // Riveted outer brass/steel frame
+      drawOutlinedRect(-21, -17, 42, 34, isHiss ? '#c9883b' : '#7b8089', 5, 2.6);
+      // Recessed dark iron pit
+      drawOutlinedRect(-16, -12, 32, 24, '#20242b', 3, 2);
+      // Inner pressure sheen during hiss / burst
+      if (isHiss) {
+        ctx.fillStyle = `rgba(255,148,48,${0.28 + hissP * 0.5})`;
+        roundRectPath(-15, -11, 30, 22, 2);
+        ctx.fill();
+      } else if (isBurst) {
+        ctx.fillStyle = 'rgba(220,252,250,0.85)';
+        roundRectPath(-15, -11, 30, 22, 2);
+        ctx.fill();
       }
-      if (v.state === 'hiss') {
-        const p = 1 - Math.max(0, v.timer / 1.1);
-        ctx.strokeStyle = '#ffd26b'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.arc(v.x, v.y, 18 + p * 12, 0, Math.PI * 2); ctx.stroke();
-      } else if (v.state === 'burst') {
-        drawGlow(v.x, v.y - 10, 44, 'rgba(232,252,250,0.68)');
-        ctx.fillStyle = 'rgba(240,252,250,0.62)';
-        ctx.beginPath(); ctx.arc(v.x, v.y - 10, 24, 0, Math.PI * 2); ctx.fill();
+      // 5 crisp parallel metal slat bars
+      for (let i = 0; i < 5; i++) {
+        const bx = -12 + i * 6;
+        ctx.fillStyle = isBurst ? '#e8fffc' : isHiss ? '#f4be66' : '#68707d';
+        ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.4;
+        ctx.fillRect(bx - 1.5, -11, 3, 22);
+        ctx.strokeRect(bx - 1.5, -11, 3, 22);
       }
+      // Corner rivets
+      ctx.fillStyle = '#333840';
+      [[-18.2, -14.2], [18.2, -14.2], [-18.2, 14.2], [18.2, 14.2]].forEach(([rx, ry]) => {
+        ctx.beginPath(); ctx.arc(rx, ry, 1.8, 0, Math.PI * 2); ctx.fill();
+      });
+      // Idle subtle rising wisps
+      if (v.state === 'idle') {
+        for (let w = 0; w < 2; w++) {
+          const wt = (gTime * 0.8 + w * 0.5 + (v.x * 0.01)) % 1;
+          ctx.fillStyle = `rgba(235,244,248,${(1 - wt) * 0.34})`;
+          ctx.beginPath();
+          ctx.ellipse(Math.sin(wt * 5 + w) * 6, -4 - wt * 18, 4 + wt * 4, 2.5 + wt * 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (isHiss) {
+        // Rapid hiss puffs & glowing amber pressure pulse
+        ctx.strokeStyle = '#ffbe4a'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(0, 0, 19 + hissP * 12, 0, Math.PI * 2); ctx.stroke();
+        for (let w = 0; w < 3; w++) {
+          const wt = (gTime * 3.4 + w * 0.33) % 1;
+          ctx.fillStyle = `rgba(255,232,190,${(1 - wt) * 0.65})`;
+          ctx.beginPath();
+          ctx.arc((w - 1) * 9 + Math.sin(wt * 8) * 3, -6 - wt * 22, 3.5 + wt * 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (isBurst) {
+        // Bold vertical jetting steam column (layered billowing Flash vector puffs)
+        drawGlow(0, -18, 48, 'rgba(232,252,250,0.72)');
+        const colH = 38 + Math.sin(gTime * 26) * 6;
+        // Core column outline + cream/white fill
+        ctx.fillStyle = '#e8f5f2';
+        ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-12, 2);
+        ctx.quadraticCurveTo(-18, -colH * 0.45, -13, -colH);
+        ctx.arc(0, -colH, 13, Math.PI, 0, false);
+        ctx.quadraticCurveTo(18, -colH * 0.45, 12, 2);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Billowing white crown puffs
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(-9, -colH * 0.62, 8.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(9, -colH * 0.68, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -colH * 0.96, 10.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -14, 11, 0, Math.PI * 2); ctx.fill();
+        // Bold crisp comic highlight arcs
+        ctx.strokeStyle = '#9ec4c2'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(-7, -colH * 0.72, 5, Math.PI * 0.7, Math.PI * 1.45); ctx.stroke();
+        ctx.beginPath(); ctx.arc(6, -colH * 0.82, 4.5, -Math.PI * 0.3, Math.PI * 0.4); ctx.stroke();
+      }
+      ctx.restore();
     });
 
     // Inner cover pillars
@@ -2974,66 +3076,186 @@
       }
     });
 
-    // Smashable Supply Crates
+    // Smashable Supply Crates (warm timber planks, diagonal cross-brace, riveted corner brackets, brass latch)
     crates.forEach(c => {
       if (c.smashed) return;
+      const flash = state.tier >= 5 && c.hitFlash > 0;
       if (state.tier >= 2) {
         ctx.fillStyle = 'rgba(10,8,14,0.38)';
         ctx.fillRect(c.x + 4, c.y + 6, c.w, c.h);
       }
-      drawOutlinedRect(c.x, c.y, c.w, c.h, (state.tier >= 5 && c.hitFlash > 0) ? '#fff5d1' : '#a8763e', 5, 2.6);
-      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(c.x + 4, c.y + 4); ctx.lineTo(c.x + c.w - 4, c.y + c.h - 4); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(c.x + c.w - 4, c.y + 4); ctx.lineTo(c.x + 4, c.y + c.h - 4); ctx.stroke();
+      // Outer timber frame
+      drawOutlinedRect(c.x, c.y, c.w, c.h, flash ? '#fff5d1' : '#b27a3e', 4, 2.6);
+      // Recessed inner plank panel
+      drawOutlinedRect(c.x + 4, c.y + 4, c.w - 8, c.h - 8, flash ? '#ffeab0' : '#96612d', 2, 1.8);
+      // Horizontal plank seams
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(c.x + 4, c.y + c.h * 0.36); ctx.lineTo(c.x + c.w - 4, c.y + c.h * 0.36);
+      ctx.moveTo(c.x + 4, c.y + c.h * 0.64); ctx.lineTo(c.x + c.w - 4, c.y + c.h * 0.64);
+      ctx.stroke();
+      // Diagonal wooden cross-brace
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 6.2; ctx.lineCap = 'butt';
+      ctx.beginPath(); ctx.moveTo(c.x + 5, c.y + c.h - 5); ctx.lineTo(c.x + c.w - 5, c.y + 5); ctx.stroke();
+      ctx.strokeStyle = flash ? '#fff5d1' : '#c78c49'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.moveTo(c.x + 5, c.y + c.h - 5); ctx.lineTo(c.x + c.w - 5, c.y + 5); ctx.stroke();
+      // Dark riveted corner brackets
+      ctx.fillStyle = '#3d4048'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.4;
+      const bs = 7;
+      [[c.x, c.y], [c.x + c.w - bs, c.y], [c.x, c.y + c.h - bs], [c.x + c.w - bs, c.y + c.h - bs]].forEach(([bx, by]) => {
+        ctx.fillRect(bx, by, bs, bs);
+        ctx.strokeRect(bx, by, bs, bs);
+        ctx.fillStyle = '#9aa1ad';
+        ctx.beginPath(); ctx.arc(bx + bs / 2, by + bs / 2, 1.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#3d4048';
+      });
+      // Small brass latch/band at top center
+      drawOutlinedRect(c.x + c.w / 2 - 4, c.y + 1, 8, 5, '#e0b04f', 1.5, 1.4);
     });
 
-    // Destructible Brass Shard Generators (T3+)
+    // Destructible Brass Shard Generators (T3+) — tall brass/copper capacitor unit
     generators.forEach(g => {
       if (g.smashed) return;
-      if (state.tier >= 2) {
-        ctx.fillStyle = 'rgba(10,8,14,0.42)';
-        ctx.beginPath(); ctx.ellipse(g.x, g.y + 10, 16, 7, 0, 0, Math.PI * 2); ctx.fill();
-      }
-      drawGlow(g.x, g.y - 6, 28 + Math.sin(gTime * 7) * 4, 'rgba(108,229,216,0.45)');
       const flash = state.tier >= 5 && g.hitFlash > 0;
-      drawOutlinedRect(g.x - 12, g.y - 18, 24, 28, flash ? '#ffffff' : '#b88a3e', 5, 2.6);
-      ctx.fillStyle = '#6ce5d8'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(g.x, g.y - 5, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const pulse = 0.5 + 0.5 * Math.sin(gTime * 7 + g.x);
+      ctx.save();
+      ctx.translate(g.x, g.y);
+      if (state.tier >= 2) {
+        ctx.fillStyle = 'rgba(10,8,14,0.44)';
+        ctx.beginPath(); ctx.ellipse(0, 12, 17, 7, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      drawGlow(0, -8, 30 + pulse * 6, 'rgba(108,229,216,0.48)');
+      // Bolted steel base plate
+      drawOutlinedRect(-15, 2, 30, 10, flash ? '#ffffff' : '#525965', 3, 2.4);
+      ctx.fillStyle = '#8b93a1';
+      ctx.beginPath(); ctx.arc(-10.5, 7, 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(10.5, 7, 1.5, 0, Math.PI * 2); ctx.fill();
+      // Translucent cyan glass cylinder tube
+      drawOutlinedRect(-10, -21, 20, 24, flash ? '#ffffff' : '#2a8f9a', 4, 2.4);
+      ctx.fillStyle = flash ? '#ffffff' : 'rgba(128,248,242,0.72)';
+      roundRectPath(-8, -19, 16, 20, 2.5);
+      ctx.fill();
+      // Glowing electric zigzag coil/filament inside
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      const j = Math.sin(gTime * 24 + g.x) * 1.4;
+      ctx.moveTo(0, -18);
+      ctx.lineTo(-4.5 + j, -13);
+      ctx.lineTo(4.5 - j, -8);
+      ctx.lineTo(-3.5 + j, -3);
+      ctx.lineTo(0, 1);
+      ctx.stroke();
+      // Glass specular highlight strip
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fillRect(-7, -18, 3, 18);
+      // Copper/brass top cap
+      drawOutlinedRect(-13, -27, 26, 8, flash ? '#ffffff' : '#c9823a', 3.5, 2.4);
+      // Pulsing top finial light
+      ctx.beginPath(); ctx.arc(0, -28, 3.8, 0, Math.PI * 2);
+      ctx.fillStyle = pulse > 0.45 ? '#e4ffff' : '#64e5dc';
+      ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = OUTLINE; ctx.stroke();
+      ctx.restore();
     });
 
-    // Explosive Oil Barrels (T6+)
+    // Explosive Oil Barrels (T6+) — crisp upright red industrial steel drum
     barrels.forEach(b => {
       if (b.blown) return;
+      const flash = state.tier >= 5 && b.hitFlash > 0;
+      ctx.save();
+      ctx.translate(b.x, b.y);
       if (state.tier >= 2) {
         ctx.fillStyle = 'rgba(10,8,14,0.42)';
-        ctx.beginPath(); ctx.ellipse(b.x, b.y + 10, 14, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, 11, 14.5, 6.5, 0, 0, Math.PI * 2); ctx.fill();
       }
-      const flash = state.tier >= 5 && b.hitFlash > 0;
-      drawOutlinedRect(b.x - 12, b.y - 18, 24, 28, flash ? '#ffffff' : '#b83535', 6, 2.6);
-      // Hazard band
-      ctx.fillStyle = flash ? '#ffe28a' : '#f0b84b';
-      ctx.fillRect(b.x - 10, b.y - 6, 20, 6);
-      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.6;
-      ctx.strokeRect(b.x - 10, b.y - 6, 20, 6);
-      // Top brass cap
-      ctx.beginPath(); ctx.ellipse(b.x, b.y - 16, 11, 4.5, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#c89b44'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUTLINE; ctx.stroke();
-      if (state.tier >= 2) {
-        ctx.fillStyle = 'rgba(255,255,255,0.2)';
-        ctx.fillRect(b.x - 8, b.y - 14, 4, 20);
+      // Red steel drum body
+      drawOutlinedRect(-12, -18, 24, 29, flash ? '#ffffff' : '#c72c2c', 4, 2.6);
+      // Left metallic specular highlight
+      if (!flash) {
+        ctx.fillStyle = 'rgba(255,155,135,0.34)';
+        ctx.fillRect(-9, -15, 4.5, 23);
+        ctx.fillStyle = 'rgba(40,8,8,0.28)';
+        ctx.fillRect(6, -15, 4, 23);
       }
+      // Side horizontal drum ribs
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(-12, -9); ctx.lineTo(12, -9);
+      ctx.moveTo(-12, 2); ctx.lineTo(12, 2);
+      ctx.stroke();
+      // Metallic top & bottom rims
+      ctx.fillStyle = flash ? '#ffe28a' : '#7b828d';
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(0, 9.5, 12, 3.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, -17, 12, 4.4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Bung cap on top lid
+      ctx.fillStyle = '#383d46';
+      ctx.beginPath(); ctx.arc(4.5, -17, 2.2, 0, Math.PI * 2); ctx.fill();
+      // Bright yellow/white hazard diamond centered on front
+      ctx.beginPath();
+      ctx.moveTo(0, -11.5); ctx.lineTo(7.5, -3.5); ctx.lineTo(0, 4.5); ctx.lineTo(-7.5, -3.5);
+      ctx.closePath();
+      ctx.fillStyle = flash ? '#ffffff' : '#ffd84d'; ctx.fill();
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.8; ctx.stroke();
+      // Crisp flame silhouette inside hazard diamond
+      ctx.fillStyle = '#d9381e';
+      ctx.beginPath();
+      ctx.moveTo(0, -8.5);
+      ctx.quadraticCurveTo(4.2, -4.5, 2.5, -0.5);
+      ctx.quadraticCurveTo(0, 1.5, -2.5, -0.5);
+      ctx.quadraticCurveTo(-4.2, -4.5, 0, -8.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fff3a0';
+      ctx.beginPath();
+      ctx.moveTo(0, -5.2);
+      ctx.quadraticCurveTo(1.8, -2.8, 0.9, -0.8);
+      ctx.quadraticCurveTo(0, 0.2, -0.9, -0.8);
+      ctx.quadraticCurveTo(-1.8, -2.8, 0, -5.2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
     });
 
     enemies.forEach(drawEnemy);
     drawHero();
 
-    // Shockwave rings (Charge Heavy Strike / Brute Slam)
+    // Shockwave bursts (Directional Cone Heavy Strike / Circular Brute Slam)
     shockwaves.forEach(sw => {
+      const p = sw.t / sw.dur;
+      const a = Math.max(0, 1 - p);
       ctx.save();
-      ctx.globalAlpha = Math.max(0, 1 - sw.t / sw.dur);
-      ctx.strokeStyle = sw.color;
-      ctx.lineWidth = 5 * (1 - sw.t / sw.dur) + 1.5;
-      ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = a;
+      if (sw.cone) {
+        const innerR = Math.max(8, sw.r * 0.42);
+        const startA = sw.angle - sw.half;
+        const endA = sw.angle + sw.half;
+        // Bold-outlined directional golden Flash vector wedge burst
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r, startA, endA);
+        ctx.arc(sw.x, sw.y, innerR, endA, startA, true);
+        ctx.closePath();
+        ctx.fillStyle = p < 0.35 ? '#fff7c4' : sw.color;
+        ctx.fill();
+        ctx.strokeStyle = OUTLINE;
+        ctx.lineWidth = 3.2 * a + 1.2;
+        ctx.stroke();
+        // Crisp bright leading edge arc
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, sw.r - 1.5, startA, endA);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 4.5 * a + 1;
+        ctx.stroke();
+        // Secondary inner energy rib
+        ctx.beginPath();
+        ctx.arc(sw.x, sw.y, innerR + (sw.r - innerR) * 0.55, startA + 0.08, endA - 0.08);
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+        ctx.lineWidth = 2.2 * a;
+        ctx.stroke();
+      } else {
+        ctx.strokeStyle = sw.color;
+        ctx.lineWidth = 5 * a + 1.5;
+        ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
+      }
       ctx.restore();
     });
 
