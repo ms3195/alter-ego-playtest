@@ -100,6 +100,12 @@
     <div id="stage" class="relative w-full overflow-hidden border-b-2 border-[#141218]" style="height:280px;">
       <canvas id="game"></canvas>
 
+      <!-- Day Errand / Bounty badge -->
+      <div id="day-hud" class="hidden absolute top-1.5 left-1.5 flex flex-col gap-1 text-[9px] pointer-events-none z-10">
+        <span id="day-errand" class="hidden px-2 py-0.5 rounded bg-[#141218]/85 border-2 border-[#f2cb79]/80 text-[#fce6a6] font-extrabold tracking-wide"></span>
+        <span id="day-bounty" class="hidden px-2 py-0.5 rounded bg-[#5c1f24]/90 border-2 border-[#ff8e8e]/80 text-[#ffe0e0] font-extrabold tracking-wide">BOUNTY ON · +50%</span>
+      </div>
+
       <!-- Night Room / Loot badge -->
       <div id="night-hud" class="hidden absolute top-1.5 left-1.5 right-1.5 flex justify-between items-start text-[9.5px] pointer-events-none z-10">
         <span id="night-room" class="px-2 py-0.5 rounded bg-[#141218]/85 border-2 border-[#6ce5d8]/70 text-[#d8faf5] font-extrabold tracking-wide">ROOM 1/2</span>
@@ -165,12 +171,12 @@
   // --- Background Progression Tracks (never shown as Era/Tier numbers in UI) ---
   const TRACK = [
     null,
-    { tier: 1, cost: 0,    shards: 0,  cred: 0,  label: 'Flat Cobblestone',  quip: 'Fresh brick and slate. The Market shutters stand open.' },
-    { tier: 2, cost: 120,  shards: 4,  cred: 2,  label: 'Shaded Form',       quip: 'Crisper edges and grounded shadows sharpen the street.' },
-    { tier: 3, cost: 210,  shards: 7,  cred: 3,  label: 'Gaslight & Echo',   quip: 'Warm lamps pool over the stone. Third swings crack air.' },
-    { tier: 4, cost: 320,  shards: 11, cred: 5,  label: 'Ward & Side Doors', quip: 'A new watchman walks the square. Halls branch ahead.' },
-    { tier: 5, cost: 460,  shards: 16, cred: 7,  label: 'Steam & Steel',     quip: 'Foundry steam rises thick. Every strike lands heavier.' },
-    { tier: 6, cost: 640,  shards: 22, cred: 10, label: 'Coil & Cask',       quip: 'The Market stocks attachments. Red oil casks line the halls.' },
+    { tier: 1, cost: 0,    shards: 0,  cred: 0,  label: 'Asphalt & Slate',   quip: 'Fresh asphalt and brick. The Market shutters stand open.' },
+    { tier: 2, cost: 120,  shards: 4,  cred: 2,  label: 'Shaded Form',       quip: 'Crisper shadows sharpen the street. Loose scrap glints by the curb.' },
+    { tier: 3, cost: 210,  shards: 7,  cred: 3,  label: 'Gaslight & Echo',   quip: 'Warm lamps pool over the stone. Hold to charge a heavier swing.' },
+    { tier: 4, cost: 320,  shards: 11, cred: 5,  label: 'Ward & Side Doors', quip: 'A new watchman walks the square. Signs glow and halls branch ahead.' },
+    { tier: 5, cost: 460,  shards: 16, cred: 7,  label: 'Steam & Steel',     quip: 'Foundry steam rises thick. The sparring ring is open for training.' },
+    { tier: 6, cost: 640,  shards: 22, cred: 10, label: 'Coil & Cask',       quip: 'The Market stocks attachments. Steam grates hiss beneath the halls.' },
     { tier: 7, cost: 860,  shards: 29, cred: 14, label: 'Deep Chart',        quip: 'A brass pocket chart tracks rooms four chambers deep.' },
     { tier: 8, cost: 1140, shards: 38, cred: 18, label: 'Midnight Gears',    quip: 'Great brass teeth turn behind the tower. Rest well.' },
   ];
@@ -197,8 +203,25 @@
 
   const MODS = [
     { id: 'none',  name: 'No Mod',      cost: 0,   desc: 'Bare steel' },
-    { id: 'spark', name: 'Spark Coil',  cost: 210, desc: 'Zaps & burns foes over time' },
-    { id: 'frost', name: 'Frost Valve', cost: 210, desc: 'Vents chill to slow foes' },
+    { id: 'spark', name: 'Spark Coil',  cost: 210, desc: 'Zaps & chains lightning arc' },
+    { id: 'frost', name: 'Frost Valve', cost: 210, desc: 'Chills foes; heavy hits shatter +40%' },
+  ];
+
+  // --- NPC Quick Errands (T2+) ---
+  const ERRAND_POOL = [
+    { id: 'deliver_foundry', kind: 'deliver', target: 'foundry', label: 'Deliver Rivet Pack to Foundry', short: 'Rivet Pack → FOUNDRY', cu: 45, cred: 2 },
+    { id: 'deliver_market',  kind: 'deliver', target: 'market',  label: 'Drop Brass Note at Market',    short: 'Brass Note → MARKET',  cu: 40, cred: 2 },
+    { id: 'clear_noflee',    kind: 'noflee',  target: 'night',   label: 'Clear Tonight’s Hall w/o Fleeing', short: 'Clear Hall (No Flee)', cu: 65, cred: 3 },
+  ];
+
+  // --- Temporary In-Run Boons (T4+ REPAIR rooms / T7+ Elites) ---
+  const BOON_POOL = [
+    { id: 'swift',  name: 'Swift Boots',  desc: '+15% movement speed' },
+    { id: 'rivets', name: 'Heavy Rivets', desc: '+20% ATK damage' },
+    { id: 'coat',   name: 'Thick Coat',   desc: '+25 Max HP & heal 25' },
+    { id: 'leech',  name: 'Leech Edge',   desc: 'Heal 4 HP on every kill' },
+    { id: 'static', name: 'Static Tips',  desc: '+50% bolt & charge damage' },
+    { id: 'guard',  name: 'Quick Guard',  desc: '-20% parry cooldown' },
   ];
 
   // --- In-world Townsfolk Speech Bubbles (movement-gated, 30s cd) ---
@@ -382,9 +405,16 @@
       armor: 'none',
       mod: 'none',
       bag: { c_wrap: 0, c_tonic: 0 },
+      trainedAtk: 0,
+      trainedHp: 0,
+      ringUsedDay: 0,
+      bountyOn: false,
+      errand: null,
+      scavengeDay: 0,
+      scavenges: [],
       run: null,
       log: [
-        'Evening chill lifts off the cobblestones. Lamps flicker down the block.',
+        'Evening chill lifts off the asphalt. Lamps flicker down the block.',
         'Walk to the Foundry to earn pence, or head Home to turn in.',
       ],
     };
@@ -418,15 +448,18 @@
   state.run = null;
 
   // --- Derived Stats ---
+  const hasBoon = id => !!(state.run && state.run.boons && state.run.boons[id]);
   const maxHP = () => {
-    const base = 90 + (state.tier - 1) * 14;
+    const base = 90 + (state.tier - 1) * 14 + (state.trainedHp || 0);
     const arm = SHOP.find(s => s.id === state.armor);
-    return base + (arm ? arm.hp : 0);
+    const boonHp = hasBoon('coat') ? 25 : 0;
+    return base + (arm ? arm.hp : 0) + boonHp;
   };
   const baseDMG = () => {
-    const base = 14 + (state.tier - 1) * 3;
+    const base = 14 + (state.tier - 1) * 3 + (state.trainedAtk || 0);
     const wp = SHOP.find(s => s.id === state.weapon);
-    return base + (wp ? wp.dmg : 0);
+    const raw = base + (wp ? wp.dmg : 0);
+    return hasBoon('rivets') ? Math.round(raw * 1.2) : raw;
   };
   const roomCountForTier = t => (t >= 7 ? 4 : t >= 4 ? 3 : 2);
   const fmtClock = h => `${String(Math.floor(h)).padStart(2, '0')}:00`;
@@ -441,6 +474,9 @@
   const hudCu = document.getElementById('hud-cu');
   const hudSh = document.getElementById('hud-sh');
   const hudHp = document.getElementById('hud-hp');
+  const dayHud = document.getElementById('day-hud');
+  const dayErrandEl = document.getElementById('day-errand');
+  const dayBountyEl = document.getElementById('day-bounty');
   const nightHud = document.getElementById('night-hud');
   const nightRoom = document.getElementById('night-room');
   const nightLoot = document.getElementById('night-loot');
@@ -487,6 +523,7 @@
     left: false, right: false, up: false, down: false,
     jx: 0, jy: 0,
     atkCd: 0, dashCd: 0, blkCd: 0,
+    atkHolding: false, atkHoldT: 0,
     combo: 0, comboT: 0,
     empNext: false,
   };
@@ -513,13 +550,17 @@
   // --- Town (Day Mode) World ---
   const TOWN_W = 800, TOWN_H = 620;
   function townBuildings() {
-    return [
+    const list = [
       { id: 'home',    label: 'HOME',       x: 92,  y: 120, w: 158, h: 112, roof: '#7c3f34', wall: '#c7b8a3', trim: '#e6c173', doorX: 171, doorY: 232, action: 'SLEEP',  reqTier: 1 },
       { id: 'foundry', label: 'FOUNDRY',    x: 526, y: 116, w: 184, h: 122, roof: '#4e484f', wall: '#8f4739', trim: '#d99e4e', doorX: 618, doorY: 238, action: 'WORK',   reqTier: 1 },
       { id: 'clock',   label: 'CLOCKTOWER', x: 108, y: 376, w: 148, h: 122, roof: '#37585e', wall: '#a8a29c', trim: '#e9c675', doorX: 182, doorY: 498, action: 'EVOLVE', reqTier: 1 },
       { id: 'market',  label: 'MARKET',     x: 528, y: 380, w: 176, h: 114, roof: '#3a5a68', wall: '#c9b392', trim: '#f0cc75', doorX: 616, doorY: 494, action: 'SHOP',   reqTier: 1 },
     ];
+    return list;
   }
+
+  // Interactive Sparring Ring pad (T5+, walkable on SW avenue sidewalk)
+  const RING_PAD = { id: 'ring', label: 'RING', x: 268, y: 386, w: 62, h: 52, doorX: 299, doorY: 412, action: 'TRAIN', reqTier: 5 };
 
   const TOWN_LAMPS = [
     { x: 328, y: 264 }, { x: 472, y: 264 },
@@ -528,12 +569,14 @@
   ];
 
   const npcs = [
-    { id: 'sweeper',  role: 'sweeper',  x: 274, y: 262, baseX: 274, baseY: 262, dir: 1,  range: 48, spd: 26, tint: '#5f6f78', hat: '#2c272e', reqTier: 1 },
-    { id: 'tinker',   role: 'tinker',   x: 520, y: 368, baseX: 520, baseY: 368, dir: -1, range: 44, spd: 22, tint: '#b87638', hat: '#402f22', reqTier: 1 },
-    { id: 'watchman', role: 'watchman', x: 274, y: 442, baseX: 274, baseY: 442, dir: 1,  range: 0,  spd: 0,  tint: '#34525c', hat: '#1d2b30', reqTier: 1 },
-    { id: 'courier',  role: 'courier',  x: 400, y: 210, baseX: 400, baseY: 210, dir: 1,  range: 42, spd: 32, tint: '#854e49', hat: '#2e2226', reqTier: 4 },
+    { id: 'sweeper',  role: 'sweeper',  x: 274, y: 262, baseX: 274, baseY: 262, dir: 1,  range: 48, spd: 24, tint: '#5f6f78', hat: '#2c272e', reqTier: 1 },
+    { id: 'tinker',   role: 'tinker',   x: 520, y: 368, baseX: 520, baseY: 368, dir: -1, range: 44, spd: 20, tint: '#b87638', hat: '#402f22', reqTier: 1 },
+    { id: 'watchman', role: 'watchman', x: 298, y: 492, baseX: 298, baseY: 492, dir: 1,  range: 0,  spd: 0,  tint: '#34525c', hat: '#1d2b30', reqTier: 1 },
+    { id: 'courier',  role: 'courier',  x: 400, y: 210, baseX: 400, baseY: 210, dir: 1,  range: 42, spd: 28, tint: '#854e49', hat: '#2e2226', reqTier: 4 },
   ];
   let npcBarkCd = {}, npcBubbles = [], npcWasNear = {};
+  let activeNpc = null;
+  let activeRing = false;
 
   // --- Night Room Entities ---
   const ROOM_W = 740, ROOM_H = 520;
@@ -541,8 +584,12 @@
   let pillars = [];
   let crates = [];
   let barrels = [];
+  let generators = [];
+  let vents = [];
   let enemies = [];
   let projectiles = [];
+  let arcs = [];
+  let shockwaves = [];
   let doors = [];
   let pops = [];
   let particles = [];
@@ -561,6 +608,16 @@
 
     const isNight = state.phase === 'night';
     shell.classList.toggle('night', isNight);
+    dayHud.classList.toggle('hidden', isNight);
+    if (!isNight) {
+      if (state.errand) {
+        dayErrandEl.textContent = `ERRAND: ${state.errand.short}`;
+        dayErrandEl.classList.remove('hidden');
+      } else {
+        dayErrandEl.classList.add('hidden');
+      }
+      dayBountyEl.classList.toggle('hidden', !(state.tier >= 7 && state.bountyOn));
+    }
     nightHud.classList.toggle('hidden', !isNight);
     btnDash.classList.toggle('hidden', !isNight);
     btnBlk.classList.toggle('hidden', !isNight || state.tier < 4);
@@ -575,7 +632,7 @@
       btnExtract.classList.add('hidden');
       btnFlee.classList.add('hidden');
     } else if (state.run) {
-      nightRoom.textContent = `ROOM ${state.run.room}/${state.run.totalRooms}`;
+      nightRoom.textContent = `ROOM ${state.run.room}/${state.run.totalRooms}${state.run.bounty ? ' ★' : ''}`;
       nightLoot.textContent = `${fmtCu(state.run.cu)} · ◆${state.run.shards}`;
       const finalCleared = state.run.cleared && state.run.room >= state.run.totalRooms;
       btnExtract.classList.toggle('hidden', !finalCleared);
@@ -652,6 +709,16 @@
         }, '#7be8dc'));
       });
     } else if (b.id === 'foundry') {
+      // Auto-deliver errand if carrying one for Foundry
+      if (state.errand && state.errand.kind === 'deliver' && state.errand.target === 'foundry') {
+        const er = state.errand;
+        state.errand = null;
+        state.cu += er.cu;
+        state.cred += er.cred;
+        sfx.coin();
+        logMsg(`[Foreman] Got the pack. Here’s +${fmtCu(er.cu)} and +★${er.cred}!`);
+        save(); updateHUD();
+      }
       openDrawer('FOUNDRY — SHIFTS', body => {
         const hrsLeft = 22 - state.hour;
         const info = document.createElement('div');
@@ -683,8 +750,38 @@
           note.textContent = 'Too late for another shift. Head Home to sleep.';
           body.appendChild(note);
         }
+        if (state.tier >= 7) {
+          const bHead = document.createElement('div');
+          bHead.className = 'text-[9px] font-black tracking-wider text-[#f0cb78] pt-2 pb-0.5';
+          bHead.textContent = 'BOUNTY BOARD';
+          body.appendChild(bHead);
+          body.appendChild(makeBtnRow(
+            state.bountyOn ? 'BOUNTY: ON' : 'BOUNTY: OFF',
+            'Tougher night foes for +50% pence & shards',
+            state.bountyOn ? 'ACTIVE' : 'ENABLE',
+            true,
+            () => {
+              state.bountyOn = !state.bountyOn;
+              sfx.click();
+              logMsg(state.bountyOn ? '[Foreman] Bounty posted. Watch yourself tonight (+50% haul).' : '[Foreman] Pulled the bounty notice.');
+              save(); updateHUD();
+              openBuilding(b);
+            },
+            state.bountyOn ? '#ff8e8e' : '#a9c7d4'
+          ));
+        }
       });
     } else if (b.id === 'market') {
+      // Auto-deliver errand if carrying one for Market
+      if (state.errand && state.errand.kind === 'deliver' && state.errand.target === 'market') {
+        const er = state.errand;
+        state.errand = null;
+        state.cu += er.cu;
+        state.cred += er.cred;
+        sfx.coin();
+        logMsg(`[Tinker] Much obliged for the note. (+${fmtCu(er.cu)}, +★${er.cred})`);
+        save(); updateHUD();
+      }
       openDrawer('MARKET — GOODS', body => {
         const head = (label) => {
           const d = document.createElement('div');
@@ -812,14 +909,145 @@
     }
   }
 
+  function openRingDrawer() {
+    openDrawer('SPARRING RING — TRAIN', body => {
+      const hrsLeft = 22 - state.hour;
+      const isFree = state.ringUsedDay !== state.day;
+      const fee = isFree ? 0 : 25;
+      const info = document.createElement('div');
+      info.className = 'text-[#d9cbb5] text-[10px] pb-1';
+      info.textContent = `Daylight: ${Math.max(0, hrsLeft)}h · Trained: +${state.trainedAtk || 0} ATK, +${state.trainedHp || 0} HP${isFree ? ' · First session today is free!' : ''}`;
+      body.appendChild(info);
+      const can = hrsLeft >= 4 && state.cu >= fee;
+      body.appendChild(makeBtnRow(
+        'HEAVY BAG DRILLS',
+        `4h · Permanent +2 ATK${fee ? ' · ' + fmtCu(fee) : ' · Free 1/day'}`,
+        '+2 ATK',
+        can,
+        () => {
+          state.hour += 4; state.cu -= fee; state.trainedAtk = (state.trainedAtk || 0) + 2; state.ringUsedDay = state.day;
+          sfx.work(); logMsg('Knuckles raw, swing sharper. (+2 ATK permanent)');
+          save(); updateHUD(); openRingDrawer();
+        },
+        '#f4cf7e'
+      ));
+      body.appendChild(makeBtnRow(
+        'SPARRING ROUNDS',
+        `4h · Permanent +10 Max HP${fee ? ' · ' + fmtCu(fee) : ' · Free 1/day'}`,
+        '+10 HP',
+        can,
+        () => {
+          state.hour += 4; state.cu -= fee; state.trainedHp = (state.trainedHp || 0) + 10; state.ringUsedDay = state.day;
+          sfx.work(); logMsg('Took a few hard knocks and got tougher. (+10 Max HP permanent)');
+          save(); updateHUD(); openRingDrawer();
+        },
+        '#7ce6b3'
+      ));
+      if (hrsLeft < 4) {
+        const note = document.createElement('div');
+        note.className = 'text-[#f2a495] text-[9.5px] pt-1 font-bold';
+        note.textContent = 'Too late to train today. Head Home to sleep.';
+        body.appendChild(note);
+      }
+    });
+  }
+
+  function openNpcErrandDrawer(npc) {
+    const title = npc.role.toUpperCase();
+    openDrawer(`${title} — QUICK ERRAND`, body => {
+      if (state.errand) {
+        const cur = document.createElement('div');
+        cur.className = 'text-[#f2d084] text-[10px] font-bold pb-1';
+        cur.textContent = `Active errand: ${state.errand.label}`;
+        body.appendChild(cur);
+        const sub = document.createElement('div');
+        sub.className = 'text-[#d9cbb5] text-[9.5px]';
+        sub.textContent = `Reward: +${fmtCu(state.errand.cu)} · +★${state.errand.cred} cred.`;
+        body.appendChild(sub);
+        return;
+      }
+      const offer = ERRAND_POOL[(state.day + npc.role.length) % ERRAND_POOL.length];
+      const info = document.createElement('div');
+      info.className = 'text-[#d9cbb5] text-[10px] pb-1';
+      info.textContent = '“Got a quick job if you want extra pence.”';
+      body.appendChild(info);
+      body.appendChild(makeBtnRow(
+        offer.label,
+        `Pays +${fmtCu(offer.cu)} · +★${offer.cred} cred`,
+        'ACCEPT',
+        true,
+        () => {
+          state.errand = Object.assign({}, offer);
+          sfx.coin();
+          logMsg(`[${npc.role.charAt(0).toUpperCase() + npc.role.slice(1)}] Errand taken: ${offer.short}.`);
+          save(); updateHUD(); closeDrawer();
+        },
+        '#6ce5d8'
+      ));
+    });
+  }
+
+  function openBoonPicker(reasonLabel = 'ROOM PERK') {
+    if (!state.run) return;
+    const avail = BOON_POOL.filter(b => !hasBoon(b.id));
+    if (avail.length === 0) return;
+    // Shuffle and pick up to 3
+    const shuffled = avail.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+    openDrawer(`${reasonLabel} — PICK 1 BOON`, body => {
+      const info = document.createElement('div');
+      info.className = 'text-[#d9cbb5] text-[9.5px] pb-1';
+      info.textContent = 'Choose a temporary edge for the rest of tonight:';
+      body.appendChild(info);
+      shuffled.forEach(b => {
+        body.appendChild(makeBtnRow(
+          b.name,
+          b.desc,
+          'PICK',
+          true,
+          () => {
+            state.run.boons[b.id] = true;
+            if (b.id === 'coat') state.run.hp = Math.min(maxHP(), state.run.hp + 25);
+            sfx.evolve();
+            logMsg(`Picked boon: ${b.name} (${b.desc}).`);
+            addPop(pl.x, pl.y - 28, b.name.toUpperCase() + '!', '#7ef6ec', true);
+            updateHUD();
+            closeDrawer();
+          },
+          '#7ef6ec'
+        ));
+      });
+    });
+  }
+
+  function spawnDailyScavenges() {
+    if (state.tier < 2) { state.scavenges = []; return; }
+    if (state.scavengeDay === state.day && Array.isArray(state.scavenges)) return;
+    state.scavengeDay = state.day;
+    const spots = [
+      { x: 288, y: 248 }, { x: 492, y: 246 },
+      { x: 286, y: 368 }, { x: 486, y: 372 },
+      { x: 64,  y: 256 }, { x: 736, y: 256 },
+      { x: 68,  y: 556 }, { x: 726, y: 562 },
+    ];
+    const picked = spots.slice().sort(() => Math.random() - 0.5).slice(0, 4);
+    state.scavenges = picked.map((p, idx) => ({
+      id: idx, x: p.x, y: p.y,
+      cu: 8 + Math.floor(Math.random() * 7) + state.tier,
+      sh: Math.random() < 0.25 ? 1 : 0,
+      taken: false,
+    }));
+  }
+
   // --- Day / Night Transitions ---
   function setupDay() {
     state.phase = 'day';
     state.run = null;
-    projectiles = []; enemies = []; crates = []; barrels = []; pillars = []; doors = []; particles = []; pops = []; ambientParts = []; scuffs = [];
+    projectiles = []; enemies = []; crates = []; barrels = []; generators = []; vents = []; pillars = []; doors = []; particles = []; pops = []; ambientParts = []; scuffs = []; arcs = []; shockwaves = [];
     pl.x = 400; pl.y = 306; pl.vx = 0; pl.vy = 0; pl.ax = 0; pl.ay = 1;
     pl.invulnT = 0; pl.parryT = 0; pl.dashT = 0; pl.swingT = 0; pl.trail = [];
     ctrl.atkCd = 0; ctrl.dashCd = 0; ctrl.blkCd = 0; ctrl.combo = 0; ctrl.comboT = 0; ctrl.empNext = false;
+    ctrl.atkHolding = false; ctrl.atkHoldT = 0;
+    spawnDailyScavenges();
     camX = clampNum(pl.x - W / 2, 0, Math.max(0, TOWN_W - W));
     camY = clampNum(pl.y - H / 2, 0, Math.max(0, TOWN_H - H));
     updateHUD();
@@ -837,9 +1065,15 @@
       cleared: false,
       perk: 'start',
       isBossRoom: false,
+      boons: {},
+      bounty: state.tier >= 7 && !!state.bountyOn,
+      fled: false,
+      eliteBoonDropped: false,
     };
     loadNightRoom(1, 'start');
-    logMsg('Lights drop low. A cold draft hums through the brick hall.');
+    logMsg(state.run.bounty
+      ? 'Bounty active! Tougher foes tonight for +50% pence & shards.'
+      : 'Lights drop low. A cold draft hums through the brick hall.');
     updateHUD();
   }
 
@@ -848,11 +1082,13 @@
     state.run.cleared = false;
     state.run.perk = perk;
     state.run.isBossRoom = (state.tier >= 8 && roomNum >= state.run.totalRooms);
-    projectiles = []; enemies = []; crates = []; barrels = []; doors = []; particles = []; pops = []; ambientParts = []; scuffs = [];
+    state.run.eliteBoonDropped = false;
+    projectiles = []; enemies = []; crates = []; barrels = []; generators = []; vents = []; doors = []; particles = []; pops = []; ambientParts = []; scuffs = []; arcs = []; shockwaves = [];
     pl.x = ROOM_W / 2;
     pl.y = ROOM_H - WALL_T - 44;
     pl.vx = 0; pl.vy = 0; pl.ax = 0; pl.ay = -1;
     pl.trail = []; pl.parryT = 0; pl.dashT = 0; pl.swingT = 0;
+    ctrl.atkHolding = false; ctrl.atkHoldT = 0;
 
     if (perk === 'repair') {
       const heal = Math.round(maxHP() * 0.35);
@@ -901,6 +1137,13 @@
       crates.push({ x: p.x, y: p.y, w: 32, h: 32, hp: 18, maxHp: 18, hitFlash: 0, smashed: false });
     });
 
+    // Destructible Brass Shard Generator (T3+, 1 per Night room)
+    if (state.tier >= 3) {
+      const gx = roomNum % 2 === 1 ? ROOM_W - 92 : 92;
+      const gy = 250;
+      generators.push({ x: gx, y: gy, r: 16, hp: 28, maxHp: 28, hitFlash: 0, smashed: false });
+    }
+
     // Interactive Explosive Oil Barrels (T6+)
     if (state.tier >= 6) {
       const barrelSpots = state.run.isBossRoom
@@ -914,19 +1157,35 @@
       });
     }
 
+    // Timed Floor Steam Vents (T6+, 1-2 per room)
+    if (state.tier >= 6) {
+      const ventSpots = state.run.isBossRoom
+        ? [{ x: 268, y: 372 }, { x: ROOM_W - 268, y: 372 }]
+        : roomNum % 2 === 1
+          ? [{ x: ROOM_W / 2, y: 170 }]
+          : [{ x: 280, y: 220 }, { x: ROOM_W - 280, y: 340 }];
+      ventSpots.forEach((p, idx) => {
+        vents.push({ x: p.x, y: p.y, r: 24, state: 'idle', timer: 2.2 + idx * 1.4 });
+      });
+    }
+
+    const bountyHpMul = state.run.bounty ? 1.3 : 1.0;
+    const bountyLootMul = state.run.bounty ? 1.5 : 1.0;
+
     // Spawn Enemies
     if (state.run.isBossRoom) {
-      const hp = 360 + state.tier * 28;
+      const hp = Math.round((360 + state.tier * 28) * bountyHpMul);
       enemies.push({
         type: 'warden', x: ROOM_W / 2, y: 120, r: 30,
         hp, maxHp: hp, vx: 0, vy: 0, ax: 0, ay: 1,
-        state: 'idle', timer: 1.0, windup: 0, atkKind: 'lunge',
+        state: 'idle', timer: 1.1, windup: 0, windupMax: 1.0, atkKind: 'lunge',
         lungeVx: 0, lungeVy: 0, hitFlash: 0, stunT: 0, burnT: 0, burnTick: 0, slowT: 0,
-        cu: 180, shards: 10, walkT: 0,
+        phase: 1, helperSpawned: false, elite: false,
+        cu: Math.round(180 * bountyLootMul), shards: Math.round(10 * bountyLootMul), walkT: 0,
       });
       logMsg('Heavy brass pistons thud behind the pillars.');
     } else {
-      const baseHp = 38 + state.tier * 11 + roomNum * 8;
+      const baseHp = Math.round((38 + state.tier * 11 + roomNum * 8) * bountyHpMul);
       const count = Math.min(6, 2 + Math.floor(roomNum * 0.8) + (state.tier >= 5 ? 1 : 0));
       for (let i = 0; i < count; i++) {
         const ang = (Math.PI / (count + 1)) * (i + 1);
@@ -935,15 +1194,23 @@
         let type = 'bruiser';
         if (i === 1 && (state.tier >= 2 || roomNum >= 2)) type = 'gunner';
         else if (i === 2 && (state.tier >= 4 || roomNum >= 2)) type = 'shield';
+        else if (i === 3 && state.tier >= 5) type = 'heavy';
         else if (i === 4) type = 'gunner';
-        const hp = type === 'shield' ? Math.round(baseHp * 1.25) : type === 'gunner' ? Math.round(baseHp * 0.82) : baseHp;
+        const isElite = (state.tier >= 7 && roomNum >= 2 && i === 0);
+        let hp = type === 'heavy' ? Math.round(baseHp * 1.45) : type === 'shield' ? Math.round(baseHp * 1.25) : type === 'gunner' ? Math.round(baseHp * 0.82) : baseHp;
+        if (isElite) hp = Math.round(hp * 1.8);
+        const baseCu = 18 + state.tier * 4 + (type === 'shield' ? 6 : type === 'heavy' ? 10 : 0);
+        const baseSh = 3 + Math.floor(state.tier * 0.6);
         enemies.push({
-          type, x: ex, y: ey, r: type === 'shield' ? 16 : 14,
+          type, x: ex, y: ey, r: type === 'heavy' ? 20 : type === 'shield' ? 16 : (isElite ? 17 : 14),
           hp, maxHp: hp, vx: 0, vy: 0, ax: 0, ay: 1,
-          state: 'idle', timer: 0.7 + Math.random() * 0.9, windup: 0, atkKind: type === 'gunner' ? 'shot' : 'lunge',
+          state: 'idle', timer: 0.9 + Math.random() * 0.9, windup: 0, windupMax: 0.78,
+          atkKind: type === 'gunner' ? 'shot' : type === 'heavy' ? 'slam' : 'lunge',
+          slamR: 78,
           lungeVx: 0, lungeVy: 0, hitFlash: 0, stunT: 0, burnT: 0, burnTick: 0, slowT: 0,
-          cu: 18 + state.tier * 4 + (type === 'shield' ? 6 : 0),
-          shards: 3 + Math.floor(state.tier * 0.6),
+          elite: isElite,
+          cu: Math.round(baseCu * (isElite ? 2.0 : 1.0) * bountyLootMul),
+          shards: Math.round(baseSh * (isElite ? 2.0 : 1.0) * bountyLootMul),
           walkT: Math.random() * 6,
         });
       }
@@ -971,6 +1238,10 @@
         ];
       }
       logMsg('Room cleared! Step into an unlocked door ahead.');
+      // T4+: Offer a temporary in-run boon on clearing a REPAIR/mid-run room
+      if (state.tier >= 4 && (state.run.perk === 'repair' || (state.run.room === 1 && !nextIsFinal && state.tier >= 4)) && !state.run.eliteBoonDropped) {
+        setTimeout(() => { if (state.phase === 'night' && state.run && state.run.cleared && !drawerOpen) openBoonPicker('ROOM CLEARED'); }, 350);
+      }
     }
     updateHUD();
   }
@@ -984,6 +1255,14 @@
       state.hour = 6;
       state.day++;
       logMsg(`Woke at dawn. Kept ${fmtCu(state.run.cu)} and ◆${state.run.shards}.`);
+      // Check active no-flee errand
+      if (state.errand && state.errand.kind === 'noflee' && !state.run.fled) {
+        const er = state.errand;
+        state.errand = null;
+        state.cu += er.cu;
+        state.cred += er.cred;
+        logMsg(`Errand complete! ${er.label} (+${fmtCu(er.cu)}, +★${er.cred}).`);
+      }
       sfx.coin();
     } else {
       state.injured = true;
@@ -1023,7 +1302,7 @@
   }
 
   // --- Combat Actions ---
-  function applyEnemyDamage(e, amt, fromAngle, bypassShield = false, isMelee = false) {
+  function applyEnemyDamage(e, amt, fromAngle, bypassShield = false, isMelee = false, opts = {}) {
     if (e.hp <= 0) return;
     if (e.type === 'shield' && !bypassShield && e.stunT <= 0) {
       const hitDx = Math.cos(fromAngle + Math.PI);
@@ -1035,15 +1314,90 @@
         return;
       }
     }
-    e.hp -= amt;
+
+    let finalAmt = amt;
+    let isCrit = false;
+    let isShatter = false;
+
+    // T5+: Flank / Backstab or Stunned Crits (1.5x)
+    if (isMelee && state.tier >= 5) {
+      const behindDot = Math.cos(fromAngle) * e.ax + Math.sin(fromAngle) * e.ay;
+      if (e.stunT > 0 || behindDot > 0.35) {
+        finalAmt *= 1.5;
+        isCrit = true;
+      }
+    }
+
+    // T6+: Frost Valve shatter bonus (+40% when hitting slowed foe with heavy/charge/combo-3)
+    if (isMelee && state.mod === 'frost' && state.tier >= 6 && e.slowT > 0 && opts.heavy) {
+      finalAmt *= 1.4;
+      isShatter = true;
+      e.slowT = 0;
+      burst(e.x, e.y, '#8ef4ff', 10, 130);
+    }
+
+    e.hp -= finalAmt;
     if (state.tier >= 5) e.hitFlash = 0.14;
     if (isMelee && state.mod === 'spark') { e.burnT = 2.6; e.burnTick = 0.6; }
-    if (isMelee && state.mod === 'frost') { e.slowT = 2.8; }
-    e.vx += Math.cos(fromAngle) * (e.type === 'warden' ? 40 : 110);
-    e.vy += Math.sin(fromAngle) * (e.type === 'warden' ? 40 : 110);
-    addPop(e.x + (Math.random() - 0.5) * 14, e.y - e.r - 8, `${Math.round(amt)}`, e.type === 'warden' ? '#ffd07d' : '#fff5d1');
+    if (isMelee && state.mod === 'frost' && !isShatter) { e.slowT = 3.0; }
+    if (opts.stun && e.type !== 'warden') e.stunT = Math.max(e.stunT, opts.stun);
+
+    const kb = (opts.kbMul || 1.0) * (e.type === 'warden' ? 35 : e.type === 'heavy' ? 70 : 110);
+    e.vx += Math.cos(fromAngle) * kb;
+    e.vy += Math.sin(fromAngle) * kb;
+
+    const popColor = isShatter ? '#78f5ff' : isCrit ? '#ffd84d' : (e.type === 'warden' ? '#ffd07d' : '#fff5d1');
+    addPop(e.x + (Math.random() - 0.5) * 14, e.y - e.r - 8, `${Math.round(finalAmt)}`, popColor, isCrit || isShatter);
+    if (isShatter) addPop(e.x, e.y - e.r - 22, 'SHATTER!', '#78f5ff', true);
+    else if (isCrit) addPop(e.x, e.y - e.r - 22, 'CRIT!', '#ffd84d', true);
+
     burst(e.x, e.y, e.type === 'warden' ? '#f5b858' : '#ffe3a8', 6, 95);
     if (e.type === 'warden') sfx.bossHit(); else sfx.hit();
+
+    // T6+: Spark Coil lightning arc chain to 1 nearby enemy on melee hit / combo-3
+    if (isMelee && state.mod === 'spark' && state.tier >= 6 && !opts.isChain) {
+      let near = null, nearD = 155;
+      enemies.forEach(other => {
+        if (other !== e && other.hp > 0) {
+          const od = Math.hypot(other.x - e.x, other.y - e.y);
+          if (od < nearD) { nearD = od; near = other; }
+        }
+      });
+      if (near) {
+        arcs.push({ x1: e.x, y1: e.y - 10, x2: near.x, y2: near.y - 10, t: 0, dur: 0.22 });
+        tone(760, 0.06, 'sawtooth', 0.025, 1180);
+        applyEnemyDamage(near, Math.max(4, Math.round(finalAmt * 0.45)), Math.atan2(near.y - e.y, near.x - e.x), true, false, { isChain: true });
+      }
+    }
+
+    // T8: Multi-Phase Clockwork Warden transition below 50% HP
+    if (e.type === 'warden' && e.phase === 1 && e.hp > 0 && e.hp <= e.maxHp * 0.5) {
+      e.phase = 2;
+      e.state = 'windup';
+      e.atkKind = 'radial';
+      e.windup = 1.1;
+      e.windupMax = 1.1;
+      shake = Math.max(shake, 10);
+      hitstop = 0.08;
+      sfx.boom();
+      addPop(e.x, e.y - e.r - 28, 'PHASE 2!', '#ff6b57', true);
+      logMsg('The Warden’s core flares crimson! Steam grates roar to life.');
+      // Trigger all room steam vents immediately
+      vents.forEach(v => { v.state = 'hiss'; v.timer = 0.6; });
+      // Summon 1 helper (max once)
+      if (!e.helperSpawned) {
+        e.helperSpawned = true;
+        const hHp = Math.round((44 + state.tier * 10) * (state.run && state.run.bounty ? 1.3 : 1.0));
+        const bLoot = state.run && state.run.bounty ? 1.5 : 1.0;
+        enemies.push({
+          type: 'bruiser', x: ROOM_W / 2 + (pl.x < ROOM_W / 2 ? 160 : -160), y: 150, r: 14,
+          hp: hHp, maxHp: hHp, vx: 0, vy: 0, ax: 0, ay: 1,
+          state: 'idle', timer: 1.1, windup: 0, windupMax: 0.78, atkKind: 'lunge',
+          slamR: 0, lungeVx: 0, lungeVy: 0, hitFlash: 0, stunT: 0, burnT: 0, burnTick: 0, slowT: 0,
+          elite: false, cu: Math.round(24 * bLoot), shards: Math.round(4 * bLoot), walkT: 0,
+        });
+      }
+    }
 
     if (e.hp <= 0) killEnemy(e);
   }
@@ -1055,12 +1409,23 @@
   }
 
   function killEnemy(e) {
-    burst(e.x, e.y, e.type === 'warden' ? '#ffd97a' : '#f28b66', e.type === 'warden' ? 22 : 12, e.type === 'warden' ? 165 : 115);
+    burst(e.x, e.y, e.type === 'warden' ? '#ffd97a' : e.elite ? '#d89eff' : '#f28b66', e.type === 'warden' ? 22 : 12, e.type === 'warden' ? 165 : 115);
     addScuff(e.x, e.y + 4, e.type === 'warden' ? 26 : 13, 'scorch', Math.random() * Math.PI);
     if (state.run) {
       state.run.cu += e.cu;
       state.run.shards += e.shards;
-      addPop(e.x, e.y - 16, `+${fmtCu(e.cu)} · ◆${e.shards}`, '#f5d27b', e.type === 'warden');
+      addPop(e.x, e.y - 16, `+${fmtCu(e.cu)} · ◆${e.shards}`, '#f5d27b', e.type === 'warden' || e.elite);
+      // Leech Edge boon: heal 4 HP on kill
+      if (hasBoon('leech') && state.run.hp < maxHP()) {
+        state.run.hp = Math.min(maxHP(), state.run.hp + 4);
+        addPop(pl.x, pl.y - 26, '+4 HP', '#7cf2c0');
+      }
+      // T7+: Elite Champion drops a boon pick
+      if (e.elite && !state.run.eliteBoonDropped) {
+        state.run.eliteBoonDropped = true;
+        logMsg('Champion felled! Claim a bonus boon.');
+        setTimeout(() => { if (state.phase === 'night' && state.run && !drawerOpen) openBoonPicker('CHAMPION BOON'); }, 260);
+      }
     }
     if (e.type === 'warden') {
       state.e5Cleared = true;
@@ -1096,6 +1461,29 @@
     }
   }
 
+  function hitGenerator(g, dmg) {
+    if (g.smashed) return;
+    g.hp -= dmg;
+    if (state.tier >= 5) g.hitFlash = 0.14;
+    sfx.crate();
+    burst(g.x, g.y - 6, '#7ef6ec', 6, 90);
+    if (g.hp <= 0) {
+      g.smashed = true;
+      const sh = 2 + Math.floor(Math.random() * 3);
+      const heal = 18;
+      if (state.run) {
+        state.run.shards += sh;
+        state.run.hp = Math.min(maxHP(), state.run.hp + heal);
+      }
+      addScuff(g.x, g.y + 4, 18, 'scorch', 0);
+      burst(g.x, g.y - 6, '#6ce5d8', 14, 130);
+      addPop(g.x, g.y - 18, `+◆${sh} · +${heal} HP`, '#7ef6ec', true);
+      logMsg(`Shattered the brass capacitor (+◆${sh}, +${heal} HP).`);
+      sfx.coin();
+      updateHUD();
+    }
+  }
+
   function detonateBarrel(b) {
     if (b.blown) return;
     b.blown = true;
@@ -1121,6 +1509,9 @@
       if (c.smashed) return;
       if (Math.hypot(c.x + c.w / 2 - b.x, c.y + c.h / 2 - b.y) <= blastR + 18) smashCrate(c, blastDmg);
     });
+    generators.forEach(g => {
+      if (!g.smashed && Math.hypot(g.x - b.x, g.y - b.y) <= blastR + g.r) hitGenerator(g, blastDmg);
+    });
     if (Math.hypot(pl.x - b.x, pl.y - b.y) < 56) {
       hurtPlayer(Math.round(12 + state.tier * 1.5), b.x, b.y);
     }
@@ -1140,34 +1531,88 @@
     if (b.hp <= 0) detonateBarrel(b);
   }
 
-  function triggerAttack() {
+  function collectScavenge(s) {
+    if (!s || s.taken) return;
+    s.taken = true;
+    state.cu += s.cu;
+    if (s.sh) state.shards += s.sh;
+    sfx.coin();
+    addPop(s.x, s.y - 16, s.sh ? `+${fmtCu(s.cu)} · ◆${s.sh}` : `+${fmtCu(s.cu)}`, '#f5d27b', true);
+    burst(s.x, s.y, '#f5d27b', 6, 75);
+    logMsg(`Scavenged ${fmtCu(s.cu)}${s.sh ? ` and ◆${s.sh}` : ''} from the curb.`);
+    save(); updateHUD();
+  }
+
+  function triggerDayInteract() {
+    if (activeBuilding) { openBuilding(activeBuilding); return; }
+    if (activeRing && state.tier >= 5) { openRingDrawer(); return; }
+    if (activeNpc && state.tier >= 2) { openNpcErrandDrawer(activeNpc); return; }
+    if (state.tier >= 2 && Array.isArray(state.scavenges)) {
+      const s = state.scavenges.find(p => !p.taken && Math.hypot(pl.x - p.x, pl.y - p.y) < 38);
+      if (s) { collectScavenge(s); return; }
+    }
+  }
+
+  function triggerAttack(isCharged = false) {
     if (drawerOpen) return;
     if (state.phase === 'day') {
-      if (activeBuilding) openBuilding(activeBuilding);
+      triggerDayInteract();
       return;
     }
     if (!state.run || ctrl.atkCd > 0) return;
 
-    ctrl.combo = ctrl.comboT > 0 ? (ctrl.combo % 3) + 1 : 1;
-    ctrl.comboT = 0.85;
-    const isFinisher = ctrl.combo === 3;
-    ctrl.atkCd = isFinisher ? 0.55 : 0.32;
-    pl.swingDur = isFinisher ? 0.28 : 0.20;
+    // T2+: Dash-Strike (pressing ATK while dashing)
+    const isDashStrike = !isCharged && state.tier >= 2 && pl.dashT > 0;
+
+    if (isCharged) {
+      ctrl.combo = 0;
+      ctrl.comboT = 0;
+      ctrl.atkCd = 0.68;
+      pl.swingDur = 0.32;
+      pl.swingCombo = 3;
+    } else if (isDashStrike) {
+      ctrl.combo = 2;
+      ctrl.comboT = 1.0;
+      ctrl.atkCd = 0.42;
+      pl.swingDur = 0.26;
+      pl.swingCombo = 3;
+      pl.dashT = Math.min(pl.dashT, 0.08);
+    } else {
+      ctrl.combo = ctrl.comboT > 0 ? (ctrl.combo % 3) + 1 : 1;
+      ctrl.comboT = 1.0;
+      const isFin = ctrl.combo === 3;
+      ctrl.atkCd = isFin ? 0.68 : 0.42;
+      pl.swingDur = isFin ? 0.30 : 0.22;
+      pl.swingCombo = ctrl.combo;
+    }
+
+    const isFinisher = !isCharged && !isDashStrike && ctrl.combo === 3;
     pl.swingT = pl.swingDur;
-    pl.swingCombo = ctrl.combo;
     pl.swingAngle = Math.atan2(pl.ay, pl.ax);
-    pl.squash = 0.2;
-    sfx.swing(ctrl.combo);
+    pl.squash = isCharged ? 0.32 : 0.2;
+    sfx.swing(isCharged || isDashStrike ? 3 : ctrl.combo);
 
-    let dmg = baseDMG() * (isFinisher ? 1.48 : ctrl.combo === 2 ? 1.12 : 1.0);
+    const staticMul = hasBoon('static') ? 1.5 : 1.0;
+    let dmg = baseDMG();
+    if (isCharged) dmg *= 1.75 * staticMul;
+    else if (isDashStrike) dmg *= 1.4;
+    else dmg *= (isFinisher ? 1.48 : ctrl.combo === 2 ? 1.12 : 1.0);
+
     if (ctrl.empNext) { dmg *= 1.65; ctrl.empNext = false; addPop(pl.x, pl.y - 28, 'EMPOWERED!', '#7bf5ea'); }
+    if (isCharged) {
+      addPop(pl.x, pl.y - 30, 'HEAVY!', '#ffe07a', true);
+      shockwaves.push({ x: pl.x, y: pl.y - 6, r: 16, maxR: 88, color: '#ffe07a', t: 0, dur: 0.28 });
+      if (state.tier >= 5) shake = Math.max(shake, 6.5);
+    } else if (isDashStrike) {
+      addPop(pl.x, pl.y - 28, 'DASH STRIKE!', '#7ef6ec', true);
+    }
 
-    const reach = isFinisher ? 68 : 54;
-    const arcHalf = isFinisher ? 1.2 : 0.95;
+    const reach = isCharged ? 82 : isDashStrike ? 72 : isFinisher ? 68 : 54;
+    const arcHalf = isCharged ? Math.PI : isDashStrike ? 1.35 : isFinisher ? 1.2 : 0.95;
 
-    // Slight forward lunge
-    pl.x += Math.cos(pl.swingAngle) * (isFinisher ? 10 : 5);
-    pl.y += Math.sin(pl.swingAngle) * (isFinisher ? 10 : 5);
+    // Tactical forward lunge
+    pl.x += Math.cos(pl.swingAngle) * (isCharged ? 12 : isDashStrike ? 16 : isFinisher ? 9 : 4);
+    pl.y += Math.sin(pl.swingAngle) * (isCharged ? 12 : isDashStrike ? 16 : isFinisher ? 9 : 4);
 
     // Hit enemies
     let landed = false;
@@ -1180,14 +1625,18 @@
         let diff = Math.abs(ang - pl.swingAngle);
         if (diff > Math.PI) diff = Math.PI * 2 - diff;
         if (diff <= arcHalf || d < e.r + 18) {
-          applyEnemyDamage(e, dmg, ang, isFinisher, true);
+          applyEnemyDamage(e, dmg, ang, isCharged || isFinisher || isDashStrike, true, {
+            heavy: isCharged || isFinisher || isDashStrike,
+            stun: isCharged ? 1.1 : 0,
+            kbMul: isCharged ? 1.8 : isDashStrike ? 1.55 : 1.0,
+          });
           landed = true;
         }
       }
     });
     if (landed && state.tier >= 5) {
-      hitstop = isFinisher ? 0.055 : 0.032;
-      shake = Math.max(shake, isFinisher ? 5.5 : 3);
+      hitstop = isCharged ? 0.075 : isFinisher ? 0.055 : 0.032;
+      shake = Math.max(shake, isCharged ? 7.5 : isFinisher ? 5.5 : 3);
     }
 
     // Smash crates (always smashable, even post-clear)
@@ -1197,6 +1646,12 @@
       if (Math.hypot(cx - pl.x, cy - pl.y) <= reach + 22) smashCrate(c, dmg);
     });
 
+    // Smash brass shard generators (T3+)
+    generators.forEach(g => {
+      if (g.smashed) return;
+      if (Math.hypot(g.x - pl.x, g.y - pl.y) <= reach + g.r + 10) hitGenerator(g, dmg);
+    });
+
     // Hit explosive oil barrels (T6+)
     barrels.forEach(b => {
       if (b.blown) return;
@@ -1204,26 +1659,29 @@
     });
 
     // Combo-3 vector bolt at T3+ aligned to hero torso center
-    if (isFinisher && state.tier >= 3) {
-      const spd = 330;
+    if ((isFinisher || isCharged) && state.tier >= 3) {
+      const spd = 270;
       projectiles.push({
         x: pl.x + Math.cos(pl.swingAngle) * 16,
         y: pl.y + Math.sin(pl.swingAngle) * 16,
         vx: Math.cos(pl.swingAngle) * spd,
         vy: Math.sin(pl.swingAngle) * spd,
-        r: 7, fromPlayer: true, dmg: Math.round(baseDMG() * 0.85), life: 0.72, color: state.mod === 'frost' ? '#70e8ff' : '#ffd26b',
+        r: isCharged ? 9 : 7, fromPlayer: true,
+        dmg: Math.round(baseDMG() * (isCharged ? 1.1 : 0.85) * staticMul),
+        life: 0.78, color: state.mod === 'frost' ? '#70e8ff' : '#ffd26b',
       });
     }
   }
 
   function triggerDash() {
     if (drawerOpen || state.phase !== 'night' || !state.run || ctrl.dashCd > 0) return;
-    ctrl.dashCd = 1.0;
-    pl.dashT = 0.17;
-    pl.invulnT = Math.max(pl.invulnT, 0.24);
+    ctrl.dashCd = 1.25;
+    ctrl.atkHolding = false; ctrl.atkHoldT = 0;
+    pl.dashT = 0.19;
+    pl.invulnT = Math.max(pl.invulnT, 0.28);
     const len = Math.hypot(pl.ax, pl.ay) || 1;
-    pl.dashVx = (pl.ax / len) * 390;
-    pl.dashVy = (pl.ay / len) * 390;
+    pl.dashVx = (pl.ax / len) * 340;
+    pl.dashVy = (pl.ay / len) * 340;
     pl.squash = 0.28;
     sfx.dash();
     addScuff(pl.x, pl.y + 4, 9, 'scuff', Math.atan2(pl.ay, pl.ax));
@@ -1232,8 +1690,9 @@
 
   function triggerBlock() {
     if (drawerOpen || state.phase !== 'night' || !state.run || state.tier < 4 || ctrl.blkCd > 0) return;
-    ctrl.blkCd = 0.85;
-    pl.parryT = 0.34;
+    ctrl.blkCd = hasBoon('guard') ? 0.80 : 1.0;
+    ctrl.atkHolding = false; ctrl.atkHoldT = 0;
+    pl.parryT = 0.38;
     pl.squash = -0.15;
     tone(480, 0.08, 'triangle', 0.036, 720);
   }
@@ -1241,7 +1700,7 @@
   function hurtPlayer(dmg, fromX, fromY) {
     if (!state.run || pl.invulnT > 0 || pl.parryT > 0) return;
     state.run.hp = Math.max(0, state.run.hp - dmg);
-    pl.invulnT = 0.65;
+    pl.invulnT = 0.68;
     if (state.tier >= 5) { pl.hurtFlash = 0.22; shake = Math.max(shake, 6.5); }
     const a = Math.atan2(pl.y - fromY, pl.x - fromX);
     pl.x += Math.cos(a) * 14;
@@ -1261,15 +1720,22 @@
     ctrl.dashCd = Math.max(0, ctrl.dashCd - dt);
     ctrl.blkCd = Math.max(0, ctrl.blkCd - dt);
     ctrl.comboT = Math.max(0, ctrl.comboT - dt);
+    if (ctrl.atkHolding && state.phase === 'night' && state.tier >= 3 && !drawerOpen) {
+      ctrl.atkHoldT += dt;
+    }
     pl.swingT = Math.max(0, pl.swingT - dt);
     pl.invulnT = Math.max(0, pl.invulnT - dt);
     pl.parryT = Math.max(0, pl.parryT - dt);
     pl.hurtFlash = Math.max(0, pl.hurtFlash - dt);
     pl.squash *= Math.pow(0.01, dt);
 
-    // Particles & Floating text
+    // Particles, arcs, shockwaves & Floating text
     particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.92; p.vy *= 0.92; p.t += dt; });
     particles = particles.filter(p => p.t < p.dur);
+    arcs.forEach(a => { a.t += dt; });
+    arcs = arcs.filter(a => a.t < a.dur);
+    shockwaves.forEach(sw => { sw.t += dt; sw.r = 16 + (sw.maxR - 16) * (sw.t / sw.dur); });
+    shockwaves = shockwaves.filter(sw => sw.t < sw.dur);
     pops.forEach(p => { p.y += p.vy * dt; p.vy *= 0.92; p.t += dt; });
     pops = pops.filter(p => p.t < p.dur);
 
@@ -1308,7 +1774,7 @@
     const isMoving = mag > 0.14;
 
     if (state.phase === 'day') {
-      const spd = 162;
+      const spd = 158;
       pl.vx = mx * spd; pl.vy = my * spd;
       pl.x = clampNum(pl.x + pl.vx * dt, 26, TOWN_W - 26);
       pl.y = clampNum(pl.y + pl.vy * dt, 36, TOWN_H - 26);
@@ -1321,7 +1787,19 @@
         if (Math.hypot(pl.x - b.doorX, pl.y - b.doorY) < 46) activeBuilding = b;
       });
 
-      // NPC walk & movement-gated passing speech bubbles (30s cd)
+      // Sparring Ring interaction (T5+)
+      activeRing = (state.tier >= RING_PAD.reqTier && Math.hypot(pl.x - RING_PAD.doorX, pl.y - RING_PAD.doorY) < 40);
+
+      // Daily street scavenge auto-collect on walk-over (T2+)
+      if (state.tier >= 2 && Array.isArray(state.scavenges)) {
+        state.scavenges.forEach(s => {
+          if (!s.taken && Math.hypot(pl.x - s.x, pl.y - s.y) < 22) collectScavenge(s);
+        });
+      }
+
+      // NPC walk, errand interact proximity & movement-gated passing speech bubbles (30s cd)
+      activeNpc = null;
+      let nearestNpcD = 42;
       npcs.forEach(n => {
         if (state.tier < n.reqTier) return;
         if (n.range > 0) {
@@ -1329,7 +1807,12 @@
           if (n.x > n.baseX + n.range) n.dir = -1;
           if (n.x < n.baseX - n.range) n.dir = 1;
         }
-        const near = Math.hypot(pl.x - n.x, pl.y - n.y) < 58;
+        const d = Math.hypot(pl.x - n.x, pl.y - n.y);
+        if (state.tier >= 2 && !activeBuilding && !activeRing && d < nearestNpcD) {
+          nearestNpcD = d;
+          activeNpc = n;
+        }
+        const near = d < 58;
         if (near && isMoving && !npcWasNear[n.id]) {
           const last = npcBarkCd[n.id] || -999;
           if (gTime - last >= 30) {
@@ -1358,25 +1841,64 @@
       pl.y += pl.dashVy * dt;
       if (state.tier >= 5) pl.trail.push({ x: pl.x, y: pl.y, ax: pl.ax, ay: pl.ay, t: 0.22 });
     } else {
-      const slow = pl.swingT > 0 ? 0.52 : 1.0;
-      const spd = 166 * slow;
+      // Slower tactical Night pace (132 base, sharp slow during swing/charge)
+      const swingSlow = pl.swingT > 0 ? 0.36 : 1.0;
+      const chargeSlow = (ctrl.atkHolding && state.tier >= 3) ? 0.38 : 1.0;
+      const boonSpd = hasBoon('swift') ? 1.15 : 1.0;
+      const spd = 132 * boonSpd * Math.min(swingSlow, chargeSlow);
       pl.vx = mx * spd; pl.vy = my * spd;
       pl.x += pl.vx * dt; pl.y += pl.vy * dt;
-      if (isMoving) pl.walkT += dt * 12;
+      if (isMoving) pl.walkT += dt * 10;
     }
     pl.trail.forEach(tr => tr.t -= dt);
     pl.trail = pl.trail.filter(tr => tr.t > 0);
 
-    // Room bounds + pillars + unbroken crates + barrels
+    // Room bounds + pillars + unbroken crates + generators + barrels
     pl.x = clampNum(pl.x, WALL_T + pl.r, ROOM_W - WALL_T - pl.r);
     pl.y = clampNum(pl.y, WALL_T + pl.r, ROOM_H - WALL_T - pl.r);
     pillars.forEach(p => circleRectResolve(pl, p.x, p.y, p.w, p.h));
     crates.forEach(c => { if (!c.smashed) { c.hitFlash = Math.max(0, c.hitFlash - dt); circleRectResolve(pl, c.x, c.y, c.w, c.h); } });
+    generators.forEach(g => {
+      if (g.smashed) return;
+      g.hitFlash = Math.max(0, g.hitFlash - dt);
+      const dx = pl.x - g.x, dy = pl.y - g.y, d = Math.hypot(dx, dy), minD = pl.r + g.r;
+      if (d > 0.001 && d < minD) { pl.x += (dx / d) * (minD - d); pl.y += (dy / d) * (minD - d); }
+    });
     barrels.forEach(b => {
       if (b.blown) return;
       b.hitFlash = Math.max(0, b.hitFlash - dt);
       const dx = pl.x - b.x, dy = pl.y - b.y, d = Math.hypot(dx, dy), minD = pl.r + b.r;
       if (d > 0.001 && d < minD) { pl.x += (dx / d) * (minD - d); pl.y += (dy / d) * (minD - d); }
+    });
+
+    // Timed Floor Steam Vents (T6+)
+    vents.forEach(v => {
+      v.timer -= dt;
+      if (v.state === 'idle' && v.timer <= 0) {
+        v.state = 'hiss';
+        v.timer = 1.1;
+        tone(340, 0.09, 'triangle', 0.025, 620);
+      } else if (v.state === 'hiss' && v.timer <= 0) {
+        v.state = 'burst';
+        v.timer = 0.65;
+        noiseBurst(0.28, 0.075, 1400);
+        burst(v.x, v.y, '#e8f7f5', 14, 120);
+        // Damage & knockback enemies in vent radius
+        enemies.forEach(e => {
+          if (e.hp <= 0) return;
+          if (Math.hypot(e.x - v.x, e.y - v.y) <= v.r + e.r + 12) {
+            const ang = Math.atan2(e.y - v.y, e.x - v.x);
+            applyEnemyDamage(e, Math.round(14 + state.tier * 2.5), ang, true, false, { kbMul: 1.5 });
+          }
+        });
+        // Light damage to player if standing on it (respects invuln/parry)
+        if (Math.hypot(pl.x - v.x, pl.y - v.y) <= v.r + pl.r) {
+          hurtPlayer(Math.round(7 + state.tier), v.x, v.y);
+        }
+      } else if (v.state === 'burst' && v.timer <= 0) {
+        v.state = 'idle';
+        v.timer = 3.2 + Math.random() * 1.1;
+      }
     });
 
     // Check unlocked doors when room cleared
@@ -1390,6 +1912,8 @@
         }
       }
     }
+
+    const bountyDmgMul = state.run.bounty ? 1.2 : 1.0;
 
     // Update enemies
     let alive = 0;
@@ -1417,45 +1941,72 @@
       } else if (e.state === 'idle') {
         e.ax = dx / dist; e.ay = dy / dist;
         e.timer -= dt * slowMul;
-        const spd = (e.type === 'warden' ? 68 : e.type === 'gunner' ? 54 : 74) * slowMul;
+        const spd = (e.type === 'warden' ? (e.phase === 2 ? 64 : 56) : e.type === 'heavy' ? 48 : e.type === 'gunner' ? 46 : 62) * slowMul;
         if (e.type === 'gunner') {
           if (dist < 130) { e.vx -= (dx / dist) * spd * 0.5; e.vy -= (dy / dist) * spd * 0.5; }
           else if (dist > 220) { e.vx += (dx / dist) * spd * 0.6; e.vy += (dy / dist) * spd * 0.6; }
-          if (e.timer <= 0) { e.state = 'windup'; e.windup = 0.78; e.atkKind = 'shot'; }
+          if (e.timer <= 0) { e.state = 'windup'; e.windup = 0.95; e.windupMax = 0.95; e.atkKind = 'shot'; }
+        } else if (e.type === 'heavy') {
+          if (dist > e.r + pl.r + 24) { e.vx += (dx / dist) * spd * 0.7; e.vy += (dy / dist) * spd * 0.7; }
+          if (e.timer <= 0 && dist < 110) {
+            e.state = 'windup'; e.atkKind = 'slam'; e.windup = 1.05; e.windupMax = 1.05; e.slamR = 78;
+          }
         } else {
           if (dist > e.r + pl.r + 16) { e.vx += (dx / dist) * spd * 0.7; e.vy += (dy / dist) * spd * 0.7; }
           if (e.timer <= 0 && (dist < (e.type === 'warden' ? 230 : 120) || e.type === 'warden')) {
             e.state = 'windup';
             if (e.type === 'warden') {
-              e.atkKind = Math.random() < 0.45 ? 'radial' : Math.random() < 0.5 ? 'aimed' : 'lunge';
-              e.windup = e.atkKind === 'lunge' ? 0.72 : 0.85;
+              const r = Math.random();
+              if (e.phase === 2) {
+                e.atkKind = r < 0.52 ? 'radial' : r < 0.78 ? 'aimed' : 'lunge';
+              } else {
+                e.atkKind = r < 0.35 ? 'radial' : r < 0.68 ? 'aimed' : 'lunge';
+              }
+              e.windup = e.atkKind === 'radial' ? 1.1 : e.atkKind === 'aimed' ? 0.95 : 0.85;
+              e.windupMax = e.windup;
             } else {
               e.atkKind = 'lunge';
-              e.windup = 0.65;
+              e.windup = 0.78;
+              e.windupMax = 0.78;
             }
-            e.lungeVx = (dx / dist) * (e.type === 'warden' ? 275 : 230);
-            e.lungeVy = (dy / dist) * (e.type === 'warden' ? 275 : 230);
+            e.lungeVx = (dx / dist) * (e.type === 'warden' ? 235 : 195);
+            e.lungeVy = (dy / dist) * (e.type === 'warden' ? 235 : 195);
           }
         }
-        e.walkT += dt * 7;
+        e.walkT += dt * 6;
       } else if (e.state === 'windup') {
         e.windup -= dt;
         if (e.windup <= 0) {
           if (e.atkKind === 'shot') {
-            projectiles.push({ x: e.x + e.ax * 18, y: e.y + e.ay * 18, vx: e.ax * 215, vy: e.ay * 215, r: 6, fromPlayer: false, dmg: 12 + state.tier * 2, life: 2.2, color: '#ff7b57' });
-            e.state = 'recover'; e.timer = 1.65;
+            projectiles.push({ x: e.x + e.ax * 18, y: e.y + e.ay * 18, vx: e.ax * 160, vy: e.ay * 160, r: 6, fromPlayer: false, dmg: Math.round((12 + state.tier * 2) * bountyDmgMul), life: 2.8, color: '#ff7b57' });
+            e.state = 'recover'; e.timer = 2.5;
+          } else if (e.atkKind === 'slam') {
+            shockwaves.push({ x: e.x, y: e.y, r: 16, maxR: e.slamR, color: '#ff8e52', t: 0, dur: 0.3 });
+            sfx.boom();
+            if (state.tier >= 5) shake = Math.max(shake, 6);
+            addScuff(e.x, e.y + 4, 24, 'scorch', 0);
+            if (dist <= e.slamR + pl.r) {
+              if (pl.parryT > 0) {
+                e.stunT = 1.5; ctrl.empNext = true; sfx.parry();
+                addPop(pl.x, pl.y - 26, 'PARRY!', '#7ef6ec', true);
+              } else {
+                hurtPlayer(Math.round((15 + state.tier * 2) * bountyDmgMul), e.x, e.y);
+              }
+            }
+            e.state = 'recover'; e.timer = 2.3;
           } else if (e.atkKind === 'aimed') {
             [-0.22, 0, 0.22].forEach(off => {
               const a = angToPl + off;
-              projectiles.push({ x: e.x + Math.cos(a) * 24, y: e.y + Math.sin(a) * 24, vx: Math.cos(a) * 220, vy: Math.sin(a) * 220, r: 7, fromPlayer: false, dmg: 16 + state.tier * 2, life: 2.4, color: '#ff904f' });
+              projectiles.push({ x: e.x + Math.cos(a) * 24, y: e.y + Math.sin(a) * 24, vx: Math.cos(a) * 165, vy: Math.sin(a) * 165, r: 7, fromPlayer: false, dmg: Math.round((16 + state.tier * 2) * bountyDmgMul), life: 2.9, color: '#ff904f' });
             });
-            e.state = 'recover'; e.timer = 1.6;
+            e.state = 'recover'; e.timer = 2.2;
           } else if (e.atkKind === 'radial') {
-            for (let i = 0; i < 8; i++) {
-              const a = (Math.PI * 2 / 8) * i + gTime * 0.5;
-              projectiles.push({ x: e.x + Math.cos(a) * 22, y: e.y + Math.sin(a) * 22, vx: Math.cos(a) * 165, vy: Math.sin(a) * 165, r: 6.5, fromPlayer: false, dmg: 14 + state.tier * 2, life: 2.6, color: '#ffd166' });
+            const count = e.phase === 2 ? 12 : 8;
+            for (let i = 0; i < count; i++) {
+              const a = (Math.PI * 2 / count) * i + gTime * 0.5;
+              projectiles.push({ x: e.x + Math.cos(a) * 22, y: e.y + Math.sin(a) * 22, vx: Math.cos(a) * 124, vy: Math.sin(a) * 124, r: 6.5, fromPlayer: false, dmg: Math.round((14 + state.tier * 2) * bountyDmgMul), life: 3.4, color: e.phase === 2 ? '#ff7c5e' : '#ffd166' });
             }
-            e.state = 'recover'; e.timer = 1.9;
+            e.state = 'recover'; e.timer = 2.4;
           } else {
             e.state = 'lunge'; e.timer = 0.28;
           }
@@ -1465,21 +2016,21 @@
         e.timer -= dt;
         if (dist < e.r + pl.r + 6) {
           if (pl.parryT > 0) {
-            e.stunT = 1.4; e.state = 'recover'; e.timer = 1.5;
+            e.stunT = 1.6; e.state = 'recover'; e.timer = 1.9;
             e.vx = -e.lungeVx * 0.45; e.vy = -e.lungeVy * 0.45;
             ctrl.empNext = true; sfx.parry();
             if (state.tier >= 5) { hitstop = 0.06; shake = 6; }
             addPop(pl.x, pl.y - 26, 'PARRY!', '#7ef6ec', true);
             burst(pl.x, pl.y, '#7ef6ec', 10, 125);
           } else {
-            hurtPlayer(e.type === 'warden' ? 18 + state.tier * 2 : 10 + state.tier * 2, e.x, e.y);
-            e.state = 'recover'; e.timer = 1.55;
+            hurtPlayer(Math.round((e.type === 'warden' ? 18 + state.tier * 2 : 10 + state.tier * 2) * bountyDmgMul), e.x, e.y);
+            e.state = 'recover'; e.timer = 1.9;
           }
         }
-        if (e.timer <= 0) { e.state = 'recover'; e.timer = e.type === 'warden' ? 1.5 : 1.7 + Math.random() * 0.5; }
+        if (e.timer <= 0) { e.state = 'recover'; e.timer = e.type === 'warden' ? 2.0 : 1.9; }
       } else if (e.state === 'recover') {
         e.timer -= dt;
-        if (e.timer <= 0) { e.state = 'idle'; e.timer = 0.55 + Math.random() * 0.45; }
+        if (e.timer <= 0) { e.state = 'idle'; e.timer = 0.65 + Math.random() * 0.45; }
       }
 
       e.x = clampNum(e.x + e.vx * dt, WALL_T + e.r, ROOM_W - WALL_T - e.r);
@@ -1505,6 +2056,9 @@
         });
         crates.forEach(c => {
           if (!c.smashed && pointInRect(pr.x, pr.y, c.x, c.y, c.w, c.h)) { smashCrate(c, pr.dmg); pr.life = 0; }
+        });
+        generators.forEach(g => {
+          if (!g.smashed && Math.hypot(g.x - pr.x, g.y - pr.y) < g.r + pr.r) { hitGenerator(g, pr.dmg); pr.life = 0; }
         });
         barrels.forEach(b => {
           if (!b.blown && Math.hypot(b.x - pr.x, b.y - pr.y) < b.r + pr.r) { hitBarrel(b, pr.dmg); pr.life = 0; }
@@ -1629,11 +2183,23 @@
       ctx.beginPath(); ctx.ellipse(0, 6, 13, 6.5, 0, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Parry dome
+    // Parry dome (clearer shield feedback: translucent fill + pulsing outer ring)
     if (pl.parryT > 0) {
-      if (state.tier >= 3) drawGlow(0, -10, 34, 'rgba(110,245,232,0.55)');
-      ctx.strokeStyle = '#7ef6ec'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(0, -10, 22, 0, Math.PI * 2); ctx.stroke();
+      if (state.tier >= 3) drawGlow(0, -10, 38, 'rgba(110,245,232,0.62)');
+      ctx.fillStyle = 'rgba(126,246,236,0.22)';
+      ctx.beginPath(); ctx.arc(0, -10, 24, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#7ef6ec'; ctx.lineWidth = 3.2;
+      ctx.beginPath(); ctx.arc(0, -10, 24 + Math.sin(gTime * 28) * 1.5, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // Hold-to-Charge Heavy Strike glow ring (T3+)
+    if (ctrl.atkHolding && state.phase === 'night' && state.tier >= 3 && ctrl.atkHoldT > 0.06) {
+      const p = Math.min(1, ctrl.atkHoldT / 0.42);
+      const ready = p >= 1;
+      if (ready) drawGlow(0, -10, 38, 'rgba(255,216,95,0.65)');
+      ctx.strokeStyle = ready ? '#fff3a0' : 'rgba(255,216,105,0.55)';
+      ctx.lineWidth = ready ? 4 : 3;
+      ctx.beginPath(); ctx.arc(0, -10, 18 + p * 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p); ctx.stroke();
     }
 
     ctx.scale(sx, sy);
@@ -1723,6 +2289,8 @@
     ctx.save();
     ctx.translate(e.x, e.y);
     const isBoss = e.type === 'warden';
+    const isHeavy = e.type === 'heavy';
+    const isP2 = isBoss && e.phase === 2;
     const bob = state.tier >= 2 ? Math.sin(e.walkT) * (isBoss ? 3 : 2) : 0;
 
     // Shadow oval (T2+)
@@ -1731,8 +2299,30 @@
       ctx.beginPath(); ctx.ellipse(0, isBoss ? 14 : 6, e.r * 1.05, e.r * 0.52, 0, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Telegraph ring & `!`
+    // Elite Champion aura ring (T7+)
+    if (e.elite) {
+      drawGlow(0, -6, e.r + 16, 'rgba(218,150,255,0.42)');
+      ctx.strokeStyle = '#f5d27b'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.ellipse(0, 4, e.r + 8 + Math.sin(gTime * 6) * 2, (e.r + 8) * 0.52, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // Telegraph ring, ground slam AoE ring & `!`
     if (e.state === 'windup') {
+      const wMax = e.windupMax || 0.78;
+      const prog = Math.min(1, 1 - e.windup / wMax);
+      if (e.atkKind === 'slam') {
+        const sr = e.slamR || 78;
+        ctx.fillStyle = `rgba(255,110,60,${0.12 + prog * 0.22})`;
+        ctx.beginPath(); ctx.arc(0, 0, sr, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ff7b57'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, sr, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#fff0a6'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, sr * prog, 0, Math.PI * 2); ctx.stroke();
+      } else if (isBoss && e.atkKind === 'radial') {
+        const rr = 48 + prog * 54;
+        ctx.strokeStyle = isP2 ? '#ff6b57' : '#ffd166'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, -6, rr, 0, Math.PI * 2); ctx.stroke();
+      }
       ctx.strokeStyle = e.atkKind === 'shot' || e.atkKind === 'aimed' ? '#ff9155' : '#ff4d5e';
       ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(0, -8, e.r + 7 + Math.sin(gTime * 28) * 2, 0, Math.PI * 2); ctx.stroke();
@@ -1742,9 +2332,9 @@
       ctx.fillText('!', 0, -e.r - 22);
     }
 
-    const bodyCol = (state.tier >= 5 && e.hitFlash > 0) ? '#ffffff' : isBoss ? '#b88a3e' : e.type === 'shield' ? '#4f6d7d' : e.type === 'gunner' ? '#6c4d66' : '#8a433e';
+    const bodyCol = (state.tier >= 5 && e.hitFlash > 0) ? '#ffffff' : isBoss ? (isP2 ? '#9c4e38' : '#b88a3e') : isHeavy ? '#4b444f' : e.type === 'shield' ? '#4f6d7d' : e.type === 'gunner' ? '#6c4d66' : '#8a433e';
     const r = e.r;
-    drawOutlinedRect(-r * 0.78, -r * 1.45 - bob, r * 1.56, r * 1.55, bodyCol, isBoss ? 12 : 7, isBoss ? 3.4 : 2.6);
+    drawOutlinedRect(-r * 0.78, -r * 1.45 - bob, r * 1.56, r * 1.55, bodyCol, isBoss ? 12 : (isHeavy ? 9 : 7), isBoss || isHeavy ? 3.4 : 2.6);
 
     // 2-tone cel highlight & shade (T2+)
     if (state.tier >= 2) {
@@ -1754,20 +2344,41 @@
       ctx.fillRect(r * 0.25, -r * 1.25 - bob, r * 0.32, r * 1.05);
     }
 
+    if (isHeavy) {
+      // Brass shoulder rivets on Armored Brute
+      ctx.fillStyle = '#d9a44a';
+      ctx.beginPath(); ctx.arc(-r * 0.5, -r * 1.1 - bob, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.5, -r * 1.1 - bob, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(-r * 0.5, -r * 0.3 - bob, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(r * 0.5, -r * 0.3 - bob, 3, 0, Math.PI * 2); ctx.fill();
+    }
+
     if (isBoss) {
-      // Brass shoulder gears + glowing core
-      ctx.fillStyle = '#53f2e3';
+      // Brass shoulder gears + glowing core (shifts teal -> red/amber in Phase 2)
+      ctx.fillStyle = isP2 ? '#ff5e47' : '#53f2e3';
       ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(0, -r * 0.72 - bob, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      drawGlow(0, -r * 0.72 - bob, 26, 'rgba(83,242,227,0.45)');
+      ctx.beginPath(); ctx.arc(0, -r * 0.72 - bob, 9 + (isP2 ? Math.sin(gTime * 14) * 1.5 : 0), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      drawGlow(0, -r * 0.72 - bob, isP2 ? 36 : 26, isP2 ? 'rgba(255,94,71,0.58)' : 'rgba(83,242,227,0.45)');
       // Head dome
       ctx.beginPath(); ctx.arc(0, -r * 1.72 - bob, 14, 0, Math.PI * 2);
-      ctx.fillStyle = '#d2aa5e'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = isP2 ? '#e08b55' : '#d2aa5e'; ctx.fill(); ctx.stroke();
     } else {
       // Round head
-      ctx.beginPath(); ctx.arc(0, -r * 1.75 - bob, 8.5, 0, Math.PI * 2);
-      ctx.fillStyle = e.type === 'gunner' ? '#d8c8be' : '#c9b59d'; ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -r * 1.75 - bob, isHeavy ? 10 : 8.5, 0, Math.PI * 2);
+      ctx.fillStyle = isHeavy ? '#7e7885' : e.type === 'gunner' ? '#d8c8be' : '#c9b59d'; ctx.fill();
       ctx.lineWidth = 2.4; ctx.strokeStyle = OUTLINE; ctx.stroke();
+    }
+
+    // Elite Champion crown
+    if (e.elite) {
+      ctx.fillStyle = '#ffd84d'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-7, -r * 2.1 - bob);
+      ctx.lineTo(-5, -r * 2.45 - bob);
+      ctx.lineTo(0, -r * 2.2 - bob);
+      ctx.lineTo(5, -r * 2.45 - bob);
+      ctx.lineTo(7, -r * 2.1 - bob);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
     }
 
     // Directional shield plate
@@ -1782,7 +2393,7 @@
     // Status tint dots
     if (e.stunT > 0) {
       ctx.fillStyle = '#7ef6ec'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('STUN', 0, -r * 2.4);
+      ctx.fillText('STUN', 0, -r * 2.4 - (e.elite ? 8 : 0));
     } else if (e.burnT > 0) {
       drawGlow(0, -10, r + 6, 'rgba(255,155,60,0.35)');
     } else if (e.slowT > 0) {
@@ -1790,11 +2401,12 @@
     }
 
     // Mini HP bar
-    const bw = isBoss ? 68 : 28;
-    const bx = -bw / 2, by = -r * 2.35 - (isBoss ? 14 : 6);
+    const bw = isBoss ? 68 : (e.elite || isHeavy ? 36 : 28);
+    const bx = -bw / 2, by = -r * 2.35 - (isBoss ? 14 : (e.elite ? 12 : 6));
     ctx.fillStyle = OUTLINE; ctx.fillRect(bx - 1, by - 1, bw + 2, 6);
     ctx.fillStyle = '#332933'; ctx.fillRect(bx, by, bw, 4);
-    ctx.fillStyle = isBoss ? '#f5b84b' : '#e85d5d'; ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), 4);
+    ctx.fillStyle = isBoss ? (isP2 ? '#ff6b57' : '#f5b84b') : e.elite ? '#d89eff' : '#e85d5d';
+    ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), 4);
     ctx.restore();
   }
 
@@ -2073,6 +2685,10 @@
       // Bold painted rooftop sign plaque (iconic Stick RPG readability)
       const sw = b.id === 'clock' ? 98 : 84;
       const sy = b.id === 'clock' ? b.y + 18 : b.y + b.h / 2 - 11;
+      // T4+: Illuminated Storefront Sign halo
+      if (state.tier >= 4) {
+        drawGlow(b.x + b.w / 2, sy + 11, 56, 'rgba(245,210,120,0.28)');
+      }
       drawOutlinedRect(b.x + b.w / 2 - sw / 2, sy, sw, 22, '#1f1a20', 4, 2.2);
       ctx.fillStyle = b.trim; ctx.font = '900 10.5px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(b.label, b.x + b.w / 2, sy + 14.5);
@@ -2092,6 +2708,44 @@
         ctx.fillText(`USE · ${b.action}`, b.doorX, b.doorY - 13.5);
       }
     });
+
+    // T5+: Walkable Sparring Ring (RING) pad on SW avenue sidewalk
+    if (state.tier >= RING_PAD.reqTier) {
+      const rp = RING_PAD;
+      if (state.tier >= 2) {
+        ctx.fillStyle = 'rgba(15,12,18,0.32)';
+        ctx.fillRect(rp.x + 4, rp.y + 5, rp.w, rp.h);
+      }
+      drawOutlinedRect(rp.x, rp.y, rp.w, rp.h, '#4a3d39', 4, 2.5);
+      drawOutlinedRect(rp.x + 5, rp.y + 5, rp.w - 10, rp.h - 10, '#78483f', 3, 1.8);
+      // Corner ring ropes
+      ctx.strokeStyle = '#f0cc75'; ctx.lineWidth = 2;
+      ctx.strokeRect(rp.x + 3, rp.y + 3, rp.w - 6, rp.h - 6);
+      [ [rp.x+2, rp.y+2], [rp.x+rp.w-2, rp.y+2], [rp.x+2, rp.y+rp.h-2], [rp.x+rp.w-2, rp.y+rp.h-2] ].forEach(([cx, cy]) => {
+        ctx.fillStyle = '#d9a44a'; ctx.beginPath(); ctx.arc(cx, cy, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.4; ctx.stroke();
+      });
+      ctx.fillStyle = '#f6e3b3'; ctx.font = '900 9.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('RING', rp.x + rp.w / 2, rp.y + rp.h / 2 + 3.5);
+      if (activeRing) {
+        drawOutlinedRect(rp.doorX - 34, rp.y - 22, 68, 18, '#141218', 5, 2);
+        ctx.fillStyle = '#f7d87c'; ctx.font = '900 9.5px sans-serif';
+        ctx.fillText('USE · TRAIN', rp.doorX, rp.y - 9.5);
+      }
+    }
+
+    // T2+: Daily Street Scavenge pickups
+    if (state.tier >= 2 && Array.isArray(state.scavenges)) {
+      state.scavenges.forEach(s => {
+        if (s.taken) return;
+        const pulse = Math.sin(gTime * 5 + s.id) * 2;
+        if (state.tier >= 3) drawGlow(s.x, s.y, 18, 'rgba(245,210,120,0.45)');
+        ctx.fillStyle = '#f5d27b'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(s.x, s.y - pulse * 0.5, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff9d6';
+        ctx.beginPath(); ctx.arc(s.x - 1.5, s.y - 1.5 - pulse * 0.5, 2, 0, Math.PI * 2); ctx.fill();
+      });
+    }
 
     // Clean sidewalk corner lampposts (radial gaslight pools gated at T3+)
     TOWN_LAMPS.forEach(l => {
@@ -2118,6 +2772,11 @@
       ctx.beginPath(); ctx.arc(n.x, n.y - 24, 8, 0, Math.PI * 2);
       ctx.fillStyle = '#efe3cf'; ctx.fill(); ctx.lineWidth = 2.3; ctx.strokeStyle = OUTLINE; ctx.stroke();
       drawOutlinedRect(n.x - 9, n.y - 32, 18, 6, n.hat, 3, 2);
+      if (activeNpc && activeNpc.id === n.id) {
+        drawOutlinedRect(n.x - 36, n.y - 54, 72, 17, '#141218', 5, 2);
+        ctx.fillStyle = '#7ef6ec'; ctx.font = '900 9px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('USE · ERRAND', n.x, n.y - 42);
+      }
     });
 
     drawHero();
@@ -2203,12 +2862,39 @@
       ctx.fillStyle = '#a3fff5'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUTLINE; ctx.stroke();
     });
 
-    // Unlocked Exit Doors
+    // Unlocked Exit Doors (T4+: pulsing beacon ring + glow)
     doors.forEach(d => {
-      if (state.tier >= 3) drawGlow(d.x + d.w / 2, WALL_T + 4, 64, d.color === '#f5cd6d' ? 'rgba(245,205,109,0.4)' : 'rgba(91,230,180,0.4)');
+      if (state.tier >= 3) drawGlow(d.x + d.w / 2, WALL_T + 4, 68, d.color === '#f5cd6d' ? 'rgba(245,205,109,0.45)' : 'rgba(91,230,180,0.45)');
+      if (state.tier >= 4) {
+        const bp = 14 + ((gTime * 28) % 24);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - (bp - 14) / 24);
+        ctx.strokeStyle = d.color; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(d.x + d.w / 2, WALL_T + 10, bp, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
       drawOutlinedRect(d.x, 4, d.w, WALL_T + 2, d.color, 6, 3);
       ctx.fillStyle = OUTLINE; ctx.font = '900 9.5px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(d.label, d.x + d.w / 2, 24);
+    });
+
+    // Timed Floor Steam Vents (T6+)
+    vents.forEach(v => {
+      drawOutlinedRect(v.x - 18, v.y - 14, 36, 28, '#2d313b', 4, 2.2);
+      ctx.strokeStyle = v.state === 'hiss' ? '#ffe07a' : v.state === 'burst' ? '#e8fffc' : '#5f6778';
+      ctx.lineWidth = 2;
+      for (let gx = v.x - 12; gx <= v.x + 12; gx += 6) {
+        ctx.beginPath(); ctx.moveTo(gx, v.y - 10); ctx.lineTo(gx, v.y + 10); ctx.stroke();
+      }
+      if (v.state === 'hiss') {
+        const p = 1 - Math.max(0, v.timer / 1.1);
+        ctx.strokeStyle = '#ffd26b'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(v.x, v.y, 18 + p * 12, 0, Math.PI * 2); ctx.stroke();
+      } else if (v.state === 'burst') {
+        drawGlow(v.x, v.y - 10, 44, 'rgba(232,252,250,0.68)');
+        ctx.fillStyle = 'rgba(240,252,250,0.62)';
+        ctx.beginPath(); ctx.arc(v.x, v.y - 10, 24, 0, Math.PI * 2); ctx.fill();
+      }
     });
 
     // Inner cover pillars
@@ -2236,6 +2922,20 @@
       ctx.beginPath(); ctx.moveTo(c.x + c.w - 4, c.y + 4); ctx.lineTo(c.x + 4, c.y + c.h - 4); ctx.stroke();
     });
 
+    // Destructible Brass Shard Generators (T3+)
+    generators.forEach(g => {
+      if (g.smashed) return;
+      if (state.tier >= 2) {
+        ctx.fillStyle = 'rgba(10,8,14,0.42)';
+        ctx.beginPath(); ctx.ellipse(g.x, g.y + 10, 16, 7, 0, 0, Math.PI * 2); ctx.fill();
+      }
+      drawGlow(g.x, g.y - 6, 28 + Math.sin(gTime * 7) * 4, 'rgba(108,229,216,0.45)');
+      const flash = state.tier >= 5 && g.hitFlash > 0;
+      drawOutlinedRect(g.x - 12, g.y - 18, 24, 28, flash ? '#ffffff' : '#b88a3e', 5, 2.6);
+      ctx.fillStyle = '#6ce5d8'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(g.x, g.y - 5, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+
     // Explosive Oil Barrels (T6+)
     barrels.forEach(b => {
       if (b.blown) return;
@@ -2261,6 +2961,27 @@
 
     enemies.forEach(drawEnemy);
     drawHero();
+
+    // Shockwave rings (Charge Heavy Strike / Brute Slam)
+    shockwaves.forEach(sw => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - sw.t / sw.dur);
+      ctx.strokeStyle = sw.color;
+      ctx.lineWidth = 5 * (1 - sw.t / sw.dur) + 1.5;
+      ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    });
+
+    // Spark Coil lightning chain arcs (T6+)
+    arcs.forEach(a => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - a.t / a.dur);
+      const mx = (a.x1 + a.x2) / 2 + (Math.random() - 0.5) * 18;
+      const my = (a.y1 + a.y2) / 2 + (Math.random() - 0.5) * 18;
+      ctx.strokeStyle = '#fff59c'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(a.x1, a.y1); ctx.lineTo(mx, my); ctx.lineTo(a.x2, a.y2); ctx.stroke();
+      ctx.restore();
+    });
 
     // Projectiles
     projectiles.forEach(pr => {
@@ -2310,6 +3031,17 @@
         ctx.strokeStyle = OUTLINE; ctx.lineWidth = 0.9;
         ctx.strokeRect(bx, by, bw, bh);
       });
+      // Sparring Ring marker (T5+)
+      if (state.tier >= RING_PAD.reqTier) {
+        const rx = mx + (RING_PAD.x / TOWN_W) * mw;
+        const ry = my + (RING_PAD.y / TOWN_H) * mh;
+        const rw = Math.max(4, (RING_PAD.w / TOWN_W) * mw);
+        const rh = Math.max(4, (RING_PAD.h / TOWN_H) * mh);
+        ctx.fillStyle = '#d96b59';
+        ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeStyle = OUTLINE; ctx.lineWidth = 0.8;
+        ctx.strokeRect(rx, ry, rw, rh);
+      }
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(mx + (pl.x / TOWN_W) * mw, my + (pl.y / TOWN_H) * mh, 2.8, 0, Math.PI * 2);
@@ -2486,7 +3218,28 @@
     el.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); }, { passive: false });
     el.addEventListener('mousedown', e => { if (usingTouch) return; e.preventDefault(); e.stopPropagation(); ensureAudio(); fn(); });
   }
-  bindTap(btnAtk, () => triggerAttack());
+  // Hold-to-charge support on #c-atk (quick taps still feel snappy; Day USE fires immediately)
+  function startAtkHold() {
+    if (state.phase === 'day' || state.tier < 3 || drawerOpen) {
+      triggerAttack(false);
+      return;
+    }
+    ctrl.atkHolding = true;
+    ctrl.atkHoldT = 0;
+  }
+  function releaseAtkHold() {
+    if (!ctrl.atkHolding) return;
+    const charged = state.tier >= 3 && ctrl.atkHoldT >= 0.42;
+    ctrl.atkHolding = false;
+    ctrl.atkHoldT = 0;
+    triggerAttack(charged);
+  }
+  btnAtk.addEventListener('touchstart', e => { usingTouch = true; e.preventDefault(); e.stopPropagation(); ensureAudio(); startAtkHold(); }, { passive: false });
+  btnAtk.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); releaseAtkHold(); }, { passive: false });
+  btnAtk.addEventListener('touchcancel', e => { e.preventDefault(); e.stopPropagation(); releaseAtkHold(); }, { passive: false });
+  btnAtk.addEventListener('mousedown', e => { if (usingTouch) return; e.preventDefault(); e.stopPropagation(); ensureAudio(); startAtkHold(); });
+  window.addEventListener('mouseup', () => { if (!usingTouch && ctrl.atkHolding) releaseAtkHold(); });
+
   bindTap(btnDash, () => triggerDash());
   bindTap(btnBlk, () => triggerBlock());
   bindTap(btnHeal, () => {
@@ -2501,6 +3254,7 @@
   });
   bindTap(btnFlee, () => {
     if (state.phase === 'night' && state.run && !state.run.cleared) {
+      state.run.fled = true;
       state.run.cu = Math.floor(state.run.cu * 0.5);
       state.run.shards = Math.floor(state.run.shards * 0.5);
       logMsg('Slipped back to the street early. Kept half your haul.');
@@ -2546,7 +3300,7 @@
     else if (e.code === 'ArrowRight' || e.code === 'KeyD') ctrl.right = true;
     else if (e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); ctrl.up = true; }
     else if (e.code === 'ArrowDown' || e.code === 'KeyS') { e.preventDefault(); ctrl.down = true; }
-    else if (e.code === 'Space' || e.code === 'KeyJ' || e.code === 'KeyE' || e.code === 'KeyF') { e.preventDefault(); triggerAttack(); }
+    else if (e.code === 'Space' || e.code === 'KeyJ' || e.code === 'KeyE' || e.code === 'KeyF') { e.preventDefault(); startAtkHold(); }
     else if (e.code === 'KeyK' || e.code === 'ShiftLeft') triggerDash();
     else if (e.code === 'KeyL' || e.code === 'KeyB') triggerBlock();
   });
@@ -2555,6 +3309,7 @@
     else if (e.code === 'ArrowRight' || e.code === 'KeyD') ctrl.right = false;
     else if (e.code === 'ArrowUp' || e.code === 'KeyW') ctrl.up = false;
     else if (e.code === 'ArrowDown' || e.code === 'KeyS') ctrl.down = false;
+    else if (e.code === 'Space' || e.code === 'KeyJ' || e.code === 'KeyE' || e.code === 'KeyF') { releaseAtkHold(); }
   });
 
   renderLog(); fitStage(); resize(); setupDay();
