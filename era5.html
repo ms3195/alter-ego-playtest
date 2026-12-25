@@ -548,31 +548,34 @@
   let camX = 0, camY = 0;
 
   // --- Town (Day Mode) World ---
-  const TOWN_W = 800, TOWN_H = 620;
+  const TOWN_W = 1020, TOWN_H = 740;
+  // Solid circular central plaza clockwork fountain/planter
+  const TOWN_FOUNTAIN = { x: 452, y: 368, r: 30 };
   function townBuildings() {
     const list = [
-      { id: 'home',    label: 'HOME',       x: 92,  y: 120, w: 158, h: 112, roof: '#7c3f34', wall: '#c7b8a3', trim: '#e6c173', doorX: 171, doorY: 232, action: 'SLEEP',  reqTier: 1 },
-      { id: 'foundry', label: 'FOUNDRY',    x: 526, y: 116, w: 184, h: 122, roof: '#4e484f', wall: '#8f4739', trim: '#d99e4e', doorX: 618, doorY: 238, action: 'WORK',   reqTier: 1 },
-      { id: 'clock',   label: 'CLOCKTOWER', x: 108, y: 376, w: 148, h: 122, roof: '#37585e', wall: '#a8a29c', trim: '#e9c675', doorX: 182, doorY: 498, action: 'EVOLVE', reqTier: 1 },
-      { id: 'market',  label: 'MARKET',     x: 528, y: 380, w: 176, h: 114, roof: '#3a5a68', wall: '#c9b392', trim: '#f0cc75', doorX: 616, doorY: 494, action: 'SHOP',   reqTier: 1 },
+      { id: 'home',    label: 'HOME',       x: 84,  y: 122, w: 174, h: 124, roof: '#7c3f34', wall: '#c7b8a3', trim: '#e6c173', doorX: 171, doorY: 246, action: 'SLEEP',  reqTier: 1 },
+      { id: 'foundry', label: 'FOUNDRY',    x: 556, y: 88,  w: 248, h: 162, roof: '#4e484f', wall: '#8f4739', trim: '#d99e4e', doorX: 668, doorY: 250, action: 'WORK',   reqTier: 1 },
+      { id: 'clock',   label: 'CLOCKTOWER', x: 196, y: 408, w: 154, h: 124, roof: '#37585e', wall: '#a8a29c', trim: '#e9c675', doorX: 273, doorY: 532, action: 'EVOLVE', reqTier: 1 },
+      { id: 'market',  label: 'MARKET',     x: 618, y: 468, w: 212, h: 128, roof: '#3a5a68', wall: '#c9b392', trim: '#f0cc75', doorX: 724, doorY: 596, action: 'SHOP',   reqTier: 1 },
     ];
     return list;
   }
 
-  // Interactive Sparring Ring pad (T5+, walkable on SW avenue sidewalk)
-  const RING_PAD = { id: 'ring', label: 'RING', x: 268, y: 386, w: 62, h: 52, doorX: 299, doorY: 412, action: 'TRAIN', reqTier: 5 };
+  // Interactive Sparring Ring pad (T5+, tucked into gritty SW back-alley courtyard)
+  const RING_PAD = { id: 'ring', label: 'RING', x: 96, y: 574, w: 86, h: 74, doorX: 139, doorY: 611, action: 'TRAIN', reqTier: 5 };
 
   const TOWN_LAMPS = [
-    { x: 328, y: 264 }, { x: 472, y: 264 },
-    { x: 328, y: 368 }, { x: 472, y: 368 },
-    { x: 328, y: 128 }, { x: 472, y: 504 },
+    { x: 326, y: 292 }, { x: 444, y: 272 },
+    { x: 318, y: 398 }, { x: 562, y: 342 },
+    { x: 568, y: 446 }, { x: 408, y: 618 },
+    { x: 830, y: 338 }, { x: 830, y: 452 },
   ];
 
   const npcs = [
-    { id: 'sweeper',  role: 'sweeper',  x: 274, y: 262, baseX: 274, baseY: 262, dir: 1,  range: 48, spd: 24, tint: '#5f6f78', hat: '#2c272e', reqTier: 1 },
-    { id: 'tinker',   role: 'tinker',   x: 520, y: 368, baseX: 520, baseY: 368, dir: -1, range: 44, spd: 20, tint: '#b87638', hat: '#402f22', reqTier: 1 },
-    { id: 'watchman', role: 'watchman', x: 298, y: 492, baseX: 298, baseY: 492, dir: 1,  range: 0,  spd: 0,  tint: '#34525c', hat: '#1d2b30', reqTier: 1 },
-    { id: 'courier',  role: 'courier',  x: 400, y: 210, baseX: 400, baseY: 210, dir: 1,  range: 42, spd: 28, tint: '#854e49', hat: '#2e2226', reqTier: 4 },
+    { id: 'sweeper',  role: 'sweeper',  x: 294, y: 286, baseX: 294, baseY: 286, dir: 1,  range: 36, spd: 22, tint: '#5f6f78', hat: '#2c272e', reqTier: 1 },
+    { id: 'tinker',   role: 'tinker',   x: 590, y: 452, baseX: 590, baseY: 452, dir: -1, range: 34, spd: 20, tint: '#b87638', hat: '#402f22', reqTier: 1 },
+    { id: 'watchman', role: 'watchman', x: 392, y: 504, baseX: 392, baseY: 504, dir: 1,  range: 0,  spd: 0,  tint: '#34525c', hat: '#1d2b30', reqTier: 1 },
+    { id: 'courier',  role: 'courier',  x: 660, y: 312, baseX: 660, baseY: 312, dir: 1,  range: 54, spd: 28, tint: '#854e49', hat: '#2e2226', reqTier: 4 },
   ];
   let npcBarkCd = {}, npcBubbles = [], npcWasNear = {};
   let activeNpc = null;
@@ -1024,10 +1027,10 @@
     if (state.scavengeDay === state.day && Array.isArray(state.scavenges)) return;
     state.scavengeDay = state.day;
     const spots = [
-      { x: 288, y: 248 }, { x: 492, y: 246 },
-      { x: 286, y: 368 }, { x: 486, y: 372 },
-      { x: 64,  y: 256 }, { x: 736, y: 256 },
-      { x: 68,  y: 556 }, { x: 726, y: 562 },
+      { x: 274, y: 276 }, { x: 528, y: 286 },
+      { x: 870, y: 170 }, { x: 870, y: 310 },
+      { x: 112, y: 458 }, { x: 374, y: 642 },
+      { x: 760, y: 446 }, { x: 882, y: 642 },
     ];
     const picked = spots.slice().sort(() => Math.random() - 0.5).slice(0, 4);
     state.scavenges = picked.map((p, idx) => ({
@@ -1043,7 +1046,7 @@
     state.phase = 'day';
     state.run = null;
     projectiles = []; enemies = []; crates = []; barrels = []; generators = []; vents = []; pillars = []; doors = []; particles = []; pops = []; ambientParts = []; scuffs = []; arcs = []; shockwaves = [];
-    pl.x = 400; pl.y = 306; pl.vx = 0; pl.vy = 0; pl.ax = 0; pl.ay = 1;
+    pl.x = 452; pl.y = 426; pl.vx = 0; pl.vy = 0; pl.ax = 0; pl.ay = 1;
     pl.invulnT = 0; pl.parryT = 0; pl.dashT = 0; pl.swingT = 0; pl.trail = [];
     ctrl.atkCd = 0; ctrl.dashCd = 0; ctrl.blkCd = 0; ctrl.combo = 0; ctrl.comboT = 0; ctrl.empNext = false;
     ctrl.atkHolding = false; ctrl.atkHoldT = 0;
@@ -1103,68 +1106,110 @@
       sfx.coin();
     }
 
-    // Cover pillars (block movement & enemy shots!)
-    if (state.run.isBossRoom) {
-      pillars = [
-        { x: 150, y: 180, w: 60, h: 60 },
-        { x: ROOM_W - 210, y: 180, w: 60, h: 60 },
-        { x: 150, y: 340, w: 60, h: 60 },
-        { x: ROOM_W - 210, y: 340, w: 60, h: 60 },
-      ];
-    } else if (roomNum % 2 === 1) {
-      pillars = [
-        { x: 168, y: 170, w: 68, h: 52 },
-        { x: ROOM_W - 236, y: 170, w: 68, h: 52 },
-        { x: ROOM_W / 2 - 44, y: 266, w: 88, h: 48 },
-      ];
-    } else {
-      pillars = [
-        { x: 130, y: 235, w: 56, h: 90 },
-        { x: ROOM_W - 186, y: 235, w: 56, h: 90 },
-        { x: ROOM_W / 2 - 34, y: 145, w: 68, h: 44 },
-        { x: ROOM_W / 2 - 34, y: 335, w: 68, h: 44 },
-      ];
+    // 4 Organic Handcrafted Night Combat Room Templates
+    // Solid wall bump-outs, alcoves, furnaces, containers & cover blocks all live in `pillars`
+    // so player, enemy, projectile, and pairwise separation clamping treat them identically.
+    function pickRoomTemplate(rNum) {
+      if (state.run.isBossRoom || (rNum >= state.run.totalRooms && state.tier >= 8)) return 'hall';
+      if (rNum === 1) return (state.day % 2 === 1) ? 'courtyard' : 'yard';
+      const midPool = ['boiler', 'yard', 'courtyard'];
+      return midPool[(state.day + rNum - 1) % midPool.length];
     }
+    const ROOM_TEMPLATES = {
+      courtyard: {
+        pillars: [
+          { x: 36,  y: 36,  w: 68,  h: 64,  kind: 'wall' },
+          { x: 636, y: 36,  w: 68,  h: 64,  kind: 'wall' },
+          { x: 36,  y: 404, w: 74,  h: 80,  kind: 'wall' },
+          { x: 630, y: 404, w: 74,  h: 80,  kind: 'wall' },
+          { x: 162, y: 180, w: 94,  h: 38,  kind: 'cover' },
+          { x: 472, y: 212, w: 94,  h: 38,  kind: 'cover' },
+          { x: 298, y: 324, w: 112, h: 36,  kind: 'cover' },
+        ],
+        crates:  [{ x: 122, y: 114 }, { x: 586, y: 114 }, { x: 132, y: 392 }, { x: 576, y: 392 }],
+        gen:     { x: 638, y: 248 },
+        barrels: [{ x: 422, y: 256 }, { x: 168, y: 300 }],
+        vents:   [{ x: 230, y: 280 }, { x: 496, y: 148 }],
+        spawns:  [{ x: 168, y: 126 }, { x: 312, y: 132 }, { x: 432, y: 126 }, { x: 548, y: 162 }, { x: 284, y: 246 }, { x: 468, y: 308 }],
+      },
+      boiler: {
+        pillars: [
+          { x: 36,  y: 36,  w: 86,  h: 52,  kind: 'wall' },
+          { x: 616, y: 412, w: 88,  h: 72,  kind: 'wall' },
+          { x: 650, y: 168, w: 54,  h: 118, kind: 'wall' },
+          { x: 266, y: 204, w: 166, h: 88,  kind: 'furnace' },
+          { x: 118, y: 266, w: 54,  h: 96,  kind: 'cover' },
+        ],
+        crates:  [{ x: 62, y: 142 }, { x: 590, y: 98 }, { x: 64, y: 422 }, { x: 548, y: 418 }],
+        gen:     { x: 84, y: 220 },
+        barrels: [{ x: 496, y: 176 }, { x: 232, y: 356 }],
+        vents:   [{ x: 214, y: 248 }, { x: 516, y: 296 }],
+        spawns:  [{ x: 166, y: 134 }, { x: 310, y: 134 }, { x: 446, y: 134 }, { x: 576, y: 196 }, { x: 228, y: 158 }, { x: 552, y: 352 }],
+      },
+      yard: {
+        pillars: [
+          { x: 620, y: 36,  w: 84,  h: 76,  kind: 'wall' },
+          { x: 36,  y: 392, w: 88,  h: 92,  kind: 'wall' },
+          { x: 124, y: 158, w: 108, h: 42,  kind: 'container', color: '#475966' },
+          { x: 426, y: 164, w: 96,  h: 44,  kind: 'container', color: '#6b453b' },
+          { x: 256, y: 274, w: 46,  h: 98,  kind: 'container', color: '#58614a' },
+          { x: 512, y: 288, w: 110, h: 42,  kind: 'container', color: '#4b5563' },
+        ],
+        crates:  [{ x: 56, y: 106 }, { x: 556, y: 102 }, { x: 152, y: 412 }, { x: 628, y: 418 }],
+        gen:     { x: 642, y: 356 },
+        barrels: [{ x: 178, y: 258 }, { x: 576, y: 232 }],
+        vents:   [{ x: 364, y: 210 }, { x: 418, y: 356 }],
+        spawns:  [{ x: 154, y: 112 }, { x: 318, y: 126 }, { x: 472, y: 114 }, { x: 578, y: 164 }, { x: 344, y: 278 }, { x: 464, y: 252 }],
+      },
+      hall: {
+        pillars: [
+          { x: 36,  y: 36,  w: 72,  h: 72,  kind: 'wall' },
+          { x: 36,  y: 108, w: 32,  h: 44,  kind: 'wall' },
+          { x: 632, y: 36,  w: 72,  h: 72,  kind: 'wall' },
+          { x: 672, y: 108, w: 32,  h: 44,  kind: 'wall' },
+          { x: 36,  y: 412, w: 72,  h: 72,  kind: 'wall' },
+          { x: 36,  y: 368, w: 32,  h: 44,  kind: 'wall' },
+          { x: 632, y: 412, w: 72,  h: 72,  kind: 'wall' },
+          { x: 672, y: 368, w: 32,  h: 44,  kind: 'wall' },
+          { x: 154, y: 184, w: 54,  h: 54,  kind: 'cover' },
+          { x: 532, y: 184, w: 54,  h: 54,  kind: 'cover' },
+          { x: 154, y: 318, w: 54,  h: 54,  kind: 'cover' },
+          { x: 532, y: 318, w: 54,  h: 54,  kind: 'cover' },
+        ],
+        crates:  [{ x: 118, y: 122 }, { x: 590, y: 122 }, { x: 118, y: 404 }, { x: 590, y: 404 }],
+        gen:     { x: 86, y: 268 },
+        barrels: [{ x: 262, y: 196 }, { x: 478, y: 196 }],
+        vents:   [{ x: 274, y: 274 }, { x: 466, y: 274 }],
+        spawns:  [{ x: 236, y: 132 }, { x: 370, y: 128 }, { x: 504, y: 132 }, { x: 268, y: 332 }, { x: 472, y: 332 }, { x: 370, y: 222 }],
+      },
+    };
+    const tplName = pickRoomTemplate(roomNum);
+    const tpl = ROOM_TEMPLATES[tplName];
+    state.run.roomTemplate = tplName;
+    pillars = tpl.pillars.map(p => Object.assign({}, p));
 
     // Smashable Supply Crates (always smashable, even post-clear)
-    const crateSpots = [
-      { x: 86, y: 112 },
-      { x: ROOM_W - 118, y: 112 },
-      { x: 96, y: ROOM_H - 118 },
-      { x: ROOM_W - 128, y: ROOM_H - 118 },
-    ];
-    crateSpots.slice(0, perk === 'vault' ? 4 : 3).forEach(p => {
+    tpl.crates.slice(0, perk === 'vault' ? 4 : 3).forEach(p => {
       crates.push({ x: p.x, y: p.y, w: 32, h: 32, hp: 18, maxHp: 18, hitFlash: 0, smashed: false });
     });
 
     // Destructible Brass Shard Generator (T3+, 1 per Night room)
     if (state.tier >= 3) {
-      const gx = roomNum % 2 === 1 ? ROOM_W - 92 : 92;
-      const gy = 250;
-      generators.push({ x: gx, y: gy, r: 16, hp: 28, maxHp: 28, hitFlash: 0, smashed: false });
+      generators.push({ x: tpl.gen.x, y: tpl.gen.y, r: 16, hp: 28, maxHp: 28, hitFlash: 0, smashed: false });
     }
 
     // Interactive Explosive Oil Barrels (T6+)
     if (state.tier >= 6) {
-      const barrelSpots = state.run.isBossRoom
-        ? [{ x: 265, y: 270 }, { x: ROOM_W - 265, y: 270 }]
-        : roomNum % 2 === 1
-          ? [{ x: 272, y: 210 }, { x: ROOM_W - 272, y: 210 }]
-          : [{ x: 256, y: 280 }, { x: ROOM_W - 256, y: 280 }];
       const bCount = state.run.isBossRoom ? 2 : (roomNum % 2 === 0 ? 2 : 1);
-      barrelSpots.slice(0, bCount).forEach(p => {
+      tpl.barrels.slice(0, bCount).forEach(p => {
         barrels.push({ x: p.x, y: p.y, r: 15, hp: 14, hitFlash: 0, blown: false });
       });
     }
 
     // Timed Floor Steam Vents (T6+, 1-2 per room)
     if (state.tier >= 6) {
-      const ventSpots = state.run.isBossRoom
-        ? [{ x: 268, y: 372 }, { x: ROOM_W - 268, y: 372 }]
-        : roomNum % 2 === 1
-          ? [{ x: ROOM_W / 2, y: 170 }]
-          : [{ x: 280, y: 220 }, { x: ROOM_W - 280, y: 340 }];
-      ventSpots.forEach((p, idx) => {
+      const vList = (state.run.isBossRoom || roomNum % 2 === 0) ? tpl.vents : tpl.vents.slice(0, 1);
+      vList.forEach((p, idx) => {
         vents.push({ x: p.x, y: p.y, r: 24, state: 'idle', timer: 2.2 + idx * 1.4 });
       });
     }
@@ -1176,21 +1221,20 @@
     if (state.run.isBossRoom) {
       const hp = Math.round((468 + state.tier * 36) * bountyHpMul);
       enemies.push({
-        type: 'warden', x: ROOM_W / 2, y: 120, r: 30,
+        type: 'warden', x: ROOM_W / 2, y: 128, r: 30,
         hp, maxHp: hp, vx: 0, vy: 0, ax: 0, ay: 1,
         state: 'idle', timer: 1.1, windup: 0, windupMax: 1.0, atkKind: 'lunge',
         lungeVx: 0, lungeVy: 0, hitFlash: 0, stunT: 0, burnT: 0, burnTick: 0, slowT: 0,
         phase: 1, helperSpawned: false, elite: false,
         cu: Math.round(180 * bountyLootMul), shards: Math.round(10 * bountyLootMul), walkT: 0,
       });
-      logMsg('Heavy brass pistons thud behind the pillars.');
+      logMsg('Heavy brass pistons thud behind the vaulted piers.');
     } else {
       const baseHp = Math.round((50 + state.tier * 14 + roomNum * 11) * bountyHpMul);
       const count = Math.min(6, 2 + Math.floor(roomNum * 0.8) + (state.tier >= 5 ? 1 : 0));
       for (let i = 0; i < count; i++) {
-        const ang = (Math.PI / (count + 1)) * (i + 1);
-        const ex = clampNum(ROOM_W / 2 + Math.cos(Math.PI - ang) * 230, WALL_T + 50, ROOM_W - WALL_T - 50);
-        const ey = clampNum(110 + (i % 2) * 58, WALL_T + 46, 210);
+        const sp = tpl.spawns[i % tpl.spawns.length];
+        const ex = sp.x, ey = sp.y;
         let type = 'bruiser';
         if (i === 1 && (state.tier >= 2 || roomNum >= 2)) type = 'gunner';
         else if (i === 2 && (state.tier >= 4 || roomNum >= 2)) type = 'shield';
@@ -1760,8 +1804,8 @@
       if (ambientSpawnT <= 0) {
         if (state.phase === 'day') {
           ambientSpawnT = 0.24;
-          const sy = Math.random() < 0.55 ? 150 : 194;
-          ambientParts.push({ x: 676 + (Math.random() - 0.5) * 6, y: sy, vx: 11 + Math.random() * 14, vy: -22 - Math.random() * 14, r: 6 + Math.random() * 4.5, t: 0, dur: 2.2, kind: 'steam' });
+          const sy = Math.random() < 0.55 ? 132 : 190;
+          ambientParts.push({ x: 762 + (Math.random() - 0.5) * 6, y: sy, vx: 11 + Math.random() * 14, vy: -22 - Math.random() * 14, r: 6 + Math.random() * 4.5, t: 0, dur: 2.2, kind: 'steam' });
         } else {
           ambientSpawnT = 0.26;
           ambientParts.push({ x: WALL_T + Math.random() * (ROOM_W - WALL_T * 2), y: ROOM_H - WALL_T - 10, vx: (Math.random() - 0.5) * 18, vy: -18 - Math.random() * 20, r: 1.5 + Math.random() * 2, t: 0, dur: 3.1, kind: Math.random() < 0.45 ? 'ember' : 'soot' });
@@ -1802,8 +1846,18 @@
         if (Math.hypot(pl.x - b.doorX, pl.y - b.doorY) < 46) activeBuilding = b;
       });
 
+      // Solid central plaza fountain collision
+      {
+        const fdx = pl.x - TOWN_FOUNTAIN.x, fdy = pl.y - TOWN_FOUNTAIN.y;
+        const fd = Math.hypot(fdx, fdy), fMin = pl.r + TOWN_FOUNTAIN.r;
+        if (fd > 0.001 && fd < fMin) {
+          pl.x = TOWN_FOUNTAIN.x + (fdx / fd) * fMin;
+          pl.y = TOWN_FOUNTAIN.y + (fdy / fd) * fMin;
+        }
+      }
+
       // Sparring Ring interaction (T5+)
-      activeRing = (state.tier >= RING_PAD.reqTier && Math.hypot(pl.x - RING_PAD.doorX, pl.y - RING_PAD.doorY) < 40);
+      activeRing = (state.tier >= RING_PAD.reqTier && Math.hypot(pl.x - RING_PAD.doorX, pl.y - RING_PAD.doorY) < 48);
 
       // Daily street scavenge auto-collect on walk-over (T2+)
       if (state.tier >= 2 && Array.isArray(state.scavenges)) {
@@ -2514,135 +2568,189 @@
   }
 
   function drawTown() {
-    // --- Top-Down Stick RPG Asphalt Street Grid ---
-    ctx.fillStyle = '#3f424c';
+    // --- Organic Asymmetric Stick RPG Town (1020x740) ---
+    ctx.fillStyle = '#3d4049';
     ctx.fillRect(0, 0, TOWN_W, TOWN_H);
 
-    // Subtle outer road curb shadow / lane sheen
+    // Asphalt streets (stepped main avenues, T-junction side street, SW alley & rounded central plaza)
     ctx.fillStyle = '#474a54';
-    ctx.fillRect(0, 286, TOWN_W, 60);
-    ctx.fillRect(350, 0, 100, TOWN_H);
+    ctx.fillRect(344, 0, 80, 340);       // North main avenue (shifted west)
+    ctx.fillRect(422, 434, 84, 306);     // South main avenue (stepped east)
+    ctx.fillRect(0, 318, 344, 70);       // West T-junction side street
+    ctx.fillRect(540, 356, 480, 74);     // East main avenue (offset south)
+    ctx.fillRect(132, 546, 294, 72);     // SW back-alley leading to RING courtyard
 
-    // Intersection asphalt pad
-    ctx.fillStyle = '#3b3d46';
-    ctx.fillRect(342, 278, 116, 76);
+    // Narrow brick service alley east of Foundry
+    ctx.fillStyle = '#5c4b46';
+    ctx.fillRect(846, 0, 50, 358);
+    ctx.strokeStyle = 'rgba(20,18,24,0.22)'; ctx.lineWidth = 1.2;
+    for (let by = 12; by < 358; by += 14) {
+      ctx.beginPath(); ctx.moveTo(846, by); ctx.lineTo(896, by); ctx.stroke();
+    }
+
+    // Rounded/angled central plaza asphalt apron
+    ctx.fillStyle = '#3b3e47';
+    roundRectPath(318, 292, 244, 156, 38);
+    ctx.fill();
+    ctx.strokeStyle = '#9a9488'; ctx.lineWidth = 3;
+    ctx.stroke();
 
     // Dashed amber center lane lines
     ctx.save();
     ctx.strokeStyle = '#e6b95b';
     ctx.lineWidth = 3;
     ctx.setLineDash([18, 14]);
-    // Horizontal avenue
-    ctx.beginPath(); ctx.moveTo(0, 316); ctx.lineTo(314, 316); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(486, 316); ctx.lineTo(TOWN_W, 316); ctx.stroke();
-    // Vertical avenue
-    ctx.beginPath(); ctx.moveTo(400, 0); ctx.lineTo(400, 248); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(400, 384); ctx.lineTo(400, TOWN_H); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(384, 0); ctx.lineTo(384, 266); ctx.stroke();       // N ave
+    ctx.beginPath(); ctx.moveTo(464, 482); ctx.lineTo(464, TOWN_H); ctx.stroke(); // S ave
+    ctx.beginPath(); ctx.moveTo(0, 353); ctx.lineTo(286, 353); ctx.stroke();      // W side street
+    ctx.beginPath(); ctx.moveTo(598, 393); ctx.lineTo(TOWN_W, 393); ctx.stroke(); // E main ave
     ctx.restore();
 
-    // Crisp zebra crosswalks around central intersection
-    ctx.fillStyle = '#ebe5d6';
-    ctx.strokeStyle = OUTLINE;
-    ctx.lineWidth = 1.6;
+    // Crisp zebra crosswalks at T-junctions & central plaza entries
+    ctx.fillStyle = '#ebe5d6'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.5;
     for (let i = 0; i < 4; i++) {
-      const yy = 286 + i * 18;
-      ctx.fillRect(318, yy, 20, 10); ctx.strokeRect(318, yy, 20, 10);
-      ctx.fillRect(462, yy, 20, 10); ctx.strokeRect(462, yy, 20, 10);
+      ctx.fillRect(292, 326 + i * 16, 20, 9); ctx.strokeRect(292, 326 + i * 16, 20, 9);
+      ctx.fillRect(570, 364 + i * 17, 20, 9); ctx.strokeRect(570, 364 + i * 17, 20, 9);
     }
-    for (let i = 0; i < 5; i++) {
-      const xx = 352 + i * 21;
-      ctx.fillRect(xx, 254, 12, 20); ctx.strokeRect(xx, 254, 12, 20);
-      ctx.fillRect(xx, 358, 12, 20); ctx.strokeRect(xx, 358, 12, 20);
+    for (let i = 0; i < 4; i++) {
+      ctx.fillRect(352 + i * 18, 272, 10, 18); ctx.strokeRect(352 + i * 18, 272, 10, 18);
+      ctx.fillRect(430 + i * 19, 456, 10, 18); ctx.strokeRect(430 + i * 19, 456, 10, 18);
     }
 
-    // Subtle manhole covers & storm grates on asphalt
+    // Subtle manhole covers & storm grates
     [
-      { x: 400, y: 316, r: 10 },
-      { x: 180, y: 316, r: 7 },
-      { x: 620, y: 316, r: 7 },
+      { x: 384, y: 184, r: 8 },
+      { x: 702, y: 393, r: 8 },
+      { x: 464, y: 560, r: 8 },
+      { x: 184, y: 353, r: 7 },
     ].forEach(m => {
       ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-      ctx.fillStyle = '#2d2f38'; ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = '#141218'; ctx.stroke();
+      ctx.fillStyle = '#2d2f38'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#141218'; ctx.stroke();
       ctx.strokeStyle = 'rgba(200,196,184,0.28)'; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(m.x - m.r * 0.55, m.y); ctx.lineTo(m.x + m.r * 0.55, m.y); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(m.x, m.y - m.r * 0.55); ctx.lineTo(m.x, m.y + m.r * 0.55); ctx.stroke();
     });
-    // Storm drain grates along curbs
-    [
-      { x: 240, y: 280, w: 18, h: 6 },
-      { x: 540, y: 280, w: 18, h: 6 },
-      { x: 240, y: 346, w: 18, h: 6 },
-      { x: 540, y: 346, w: 18, h: 6 },
-    ].forEach(g => {
-      ctx.fillStyle = '#1f2026';
-      ctx.fillRect(g.x, g.y, g.w, g.h);
-      ctx.strokeStyle = '#5c5e69'; ctx.lineWidth = 1;
-      for (let gx = g.x + 4; gx < g.x + g.w - 1; gx += 4) {
-        ctx.beginPath(); ctx.moveTo(gx, g.y); ctx.lineTo(gx, g.y + g.h); ctx.stroke();
-      }
-    });
 
-    // Concrete city block sidewalks framing all 4 blocks
+    // Asymmetric city block concrete sidewalks
     const blocks = [
-      { x: 18,  y: 18,  w: 324, h: 260, yard: { x: 46, y: 46, w: 260, h: 196 } }, // NW: HOME
-      { x: 458, y: 18,  w: 324, h: 260, yard: { x: 486, y: 46, w: 262, h: 198 } }, // NE: FOUNDRY
-      { x: 18,  y: 354, w: 324, h: 248, yard: { x: 46, y: 374, w: 260, h: 198 } }, // SW: CLOCKTOWER
-      { x: 458, y: 354, w: 324, h: 248, yard: { x: 486, y: 374, w: 262, h: 198 } }, // SE: MARKET
+      { x: 16,  y: 16,  w: 318, h: 292, yard: { x: 44,  y: 78,  w: 244, h: 196 }, r: 12 }, // NW: HOME
+      { x: 434, y: 16,  w: 402, h: 326, yard: { x: 526, y: 56,  w: 296, h: 222 }, r: 12 }, // NE: FOUNDRY + loading strip
+      { x: 16,  y: 396, w: 396, h: 146, yard: { x: 170, y: 402, w: 204, h: 136 }, r: 18 }, // Central-W: CLOCKTOWER apron
+      { x: 516, y: 438, w: 488, h: 286, yard: { x: 586, y: 454, w: 276, h: 182 }, r: 12 }, // SE: MARKET commercial block
+      { x: 52,  y: 544, w: 192, h: 164, yard: { x: 68,  y: 556, w: 158, h: 134 }, r: 10 }, // SW: RING gritty courtyard
     ];
     blocks.forEach(bl => {
-      // Raised curb lip shadow against asphalt
       ctx.fillStyle = '#8b8579';
-      ctx.fillRect(bl.x, bl.y, bl.w, bl.h);
-      // Main concrete sidewalk slab
-      drawOutlinedRect(bl.x, bl.y, bl.w, bl.h, '#b9b4a8', 10, 2.8);
-      // Crisp straight sidewalk expansion seams
-      ctx.strokeStyle = 'rgba(20,18,24,0.16)';
-      ctx.lineWidth = 1.4;
-      for (let sx = bl.x + 36; sx < bl.x + bl.w - 10; sx += 36) {
-        ctx.beginPath(); ctx.moveTo(sx, bl.y + 2); ctx.lineTo(sx, bl.y + bl.h - 2); ctx.stroke();
+      roundRectPath(bl.x + 2, bl.y + 3, bl.w, bl.h, bl.r);
+      ctx.fill();
+      drawOutlinedRect(bl.x, bl.y, bl.w, bl.h, '#b9b4a8', bl.r, 2.8);
+      ctx.strokeStyle = 'rgba(20,18,24,0.14)'; ctx.lineWidth = 1.4;
+      for (let sx = bl.x + 42; sx < bl.x + bl.w - 10; sx += 42) {
+        ctx.beginPath(); ctx.moveTo(sx, bl.y + 3); ctx.lineTo(sx, bl.y + bl.h - 3); ctx.stroke();
       }
-      for (let sy = bl.y + 36; sy < bl.y + bl.h - 10; sy += 36) {
-        ctx.beginPath(); ctx.moveTo(bl.x + 2, sy); ctx.lineTo(bl.x + bl.w - 2, sy); ctx.stroke();
+      for (let sy = bl.y + 42; sy < bl.y + bl.h - 10; sy += 42) {
+        ctx.beginPath(); ctx.moveTo(bl.x + 3, sy); ctx.lineTo(bl.x + bl.w - 3, sy); ctx.stroke();
       }
-      // Subtle inner alley / yard lot border
       ctx.fillStyle = '#9c968a';
       ctx.fillRect(bl.yard.x, bl.yard.y, bl.yard.w, bl.yard.h);
-      ctx.strokeStyle = 'rgba(20,18,24,0.28)';
-      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = 'rgba(20,18,24,0.26)'; ctx.lineWidth = 1.8;
       ctx.strokeRect(bl.yard.x, bl.yard.y, bl.yard.w, bl.yard.h);
     });
 
-    // Post-clear subtle bright dawn/prism glow above the town crossroads
+    // Paved rounded plaza cobblestone ring around the central fountain
+    ctx.beginPath(); ctx.arc(TOWN_FOUNTAIN.x, TOWN_FOUNTAIN.y, 70, 0, Math.PI * 2);
+    ctx.fillStyle = '#b4aea0'; ctx.fill();
+    ctx.lineWidth = 2.8; ctx.strokeStyle = OUTLINE; ctx.stroke();
+    ctx.beginPath(); ctx.arc(TOWN_FOUNTAIN.x, TOWN_FOUNTAIN.y, 56, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(20,18,24,0.24)'; ctx.lineWidth = 1.6; ctx.stroke();
+
+    // Non-blocking outer context filler roofs & brick courtyard walls
+    // Far NE neighbor warehouse roof strip (past brick service alley)
+    drawOutlinedRect(906, 0, 118, 294, '#59535b', 2, 3);
+    drawOutlinedRect(920, 14, 92, 266, '#47434a', 2, 2);
+    // Far SE neighbor warehouse roof cap
+    drawOutlinedRect(928, 520, 96, 224, '#5b4d47', 2, 3);
+    drawOutlinedRect(942, 534, 72, 198, '#4a3d38', 2, 2);
+    // Far NW corner tenement cap
+    drawOutlinedRect(0, 0, 62, 74, '#6b5c55', 2, 3);
+    // SW brick courtyard perimeter wall framing RING
+    ctx.fillStyle = '#73453c'; ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.4;
+    ctx.fillRect(46, 540, 10, 174); ctx.strokeRect(46, 540, 10, 174);
+    ctx.fillRect(46, 704, 210, 10); ctx.strokeRect(46, 704, 210, 10);
+
+    // Bold Flash overhead park trees
+    const drawTree = (tx, ty, r) => {
+      if (state.tier >= 2) {
+        ctx.fillStyle = 'rgba(15,12,18,0.28)';
+        ctx.beginPath(); ctx.arc(tx + 5, ty + 6, r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#4e7048'; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = OUTLINE; ctx.stroke();
+      ctx.beginPath(); ctx.arc(tx - r * 0.25, ty - r * 0.22, r * 0.56, 0, Math.PI * 2);
+      ctx.fillStyle = '#6f9660'; ctx.fill();
+      ctx.beginPath(); ctx.arc(tx - r * 0.35, ty - r * 0.32, r * 0.22, 0, Math.PI * 2);
+      ctx.fillStyle = '#92b87e'; ctx.fill();
+    };
+    drawTree(52, 266, 20);
+    drawTree(286, 168, 17);
+    drawTree(288, 224, 15);
+    drawTree(548, 510, 19);
+    drawTree(562, 646, 22);
+    drawTree(884, 626, 20);
+
+    // Post-clear subtle bright dawn/prism glow above the town plaza
     if (state.e5Cleared) {
-      drawGlow(400, 316, 150, 'rgba(255,232,175,0.34)');
-      drawGlow(400, 290, 95, 'rgba(130,245,235,0.2)');
+      drawGlow(TOWN_FOUNTAIN.x, TOWN_FOUNTAIN.y, 170, 'rgba(255,232,175,0.34)');
+      drawGlow(TOWN_FOUNTAIN.x, TOWN_FOUNTAIN.y - 24, 105, 'rgba(130,245,235,0.2)');
+    }
+
+    // Solid Central Clockwork Fountain / Planter (cel-shaded at T2+)
+    {
+      const fx = TOWN_FOUNTAIN.x, fy = TOWN_FOUNTAIN.y, fr = TOWN_FOUNTAIN.r;
+      if (state.tier >= 2) {
+        ctx.fillStyle = 'rgba(15,12,18,0.32)';
+        ctx.beginPath(); ctx.arc(fx + 5, fy + 6, fr, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.beginPath(); ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+      ctx.fillStyle = '#9e978b'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUTLINE; ctx.stroke();
+      ctx.beginPath(); ctx.arc(fx, fy, fr - 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#3b6d75'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#c49b4a'; ctx.stroke();
+      if (state.tier >= 2) {
+        ctx.strokeStyle = 'rgba(210,248,252,0.45)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(fx, fy, fr - 12, gTime * 0.8, gTime * 0.8 + 1.4); ctx.stroke();
+        ctx.beginPath(); ctx.arc(fx, fy, fr - 16, -gTime * 0.6, -gTime * 0.6 + 1.1); ctx.stroke();
+      }
+      drawGear(fx, fy, 11, 8, gTime * 0.45, '#d4a64a', 3);
     }
 
     // Small non-blocking urban sidewalk/alley props
-    // NW HOME: wooden bench + side crate/planter
-    drawOutlinedRect(54, 158, 16, 44, '#6e4c36', 3, 2);
-    ctx.strokeStyle = 'rgba(20,18,24,0.35)'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.moveTo(62, 160); ctx.lineTo(62, 200); ctx.stroke();
-    drawOutlinedRect(262, 134, 24, 24, '#4e6346', 4, 2);
-    ctx.fillStyle = '#6c875e'; ctx.beginPath(); ctx.arc(274, 146, 8, 0, Math.PI * 2); ctx.fill();
+    // NW HOME: wooden bench + fenced yard planter
+    drawOutlinedRect(54, 152, 16, 48, '#6e4c36', 3, 2);
+    ctx.strokeStyle = '#73543e'; ctx.lineWidth = 2;
+    ctx.strokeRect(48, 86, 232, 30);
     // NE FOUNDRY: industrial oil barrels + shipping crate in alley
-    [ { x: 500, y: 146 }, { x: 500, y: 170 } ].forEach(d => {
+    [{ x: 538, y: 146 }, { x: 538, y: 172 }, { x: 862, y: 84 }].forEach(d => {
       ctx.beginPath(); ctx.arc(d.x, d.y, 9, 0, Math.PI * 2);
       ctx.fillStyle = '#3c4952'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = OUTLINE; ctx.stroke();
       ctx.fillStyle = '#c46c3e'; ctx.beginPath(); ctx.arc(d.x, d.y, 3.2, 0, Math.PI * 2); ctx.fill();
     });
-    drawOutlinedRect(488, 66, 26, 20, '#8a6b48', 3, 2);
+    drawOutlinedRect(528, 64, 28, 20, '#8a6b48', 3, 2);
     // SW CLOCKTOWER: iron bollards & stone bench
-    drawOutlinedRect(58, 412, 16, 46, '#87837a', 3, 2);
-    [ { x: 140, y: 540 }, { x: 224, y: 540 } ].forEach(b => {
+    drawOutlinedRect(174, 456, 14, 46, '#87837a', 3, 2);
+    [{ x: 222, y: 540 }, { x: 326, y: 540 }].forEach(b => {
       ctx.beginPath(); ctx.arc(b.x, b.y, 5, 0, Math.PI * 2);
       ctx.fillStyle = '#2d2b33'; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = OUTLINE; ctx.stroke();
     });
-    // SE MARKET: stacked crates & alley dumpster
-    drawOutlinedRect(714, 416, 22, 22, '#9a7549', 2, 2);
-    drawOutlinedRect(716, 444, 18, 18, '#7e603d', 2, 2);
-    drawOutlinedRect(708, 520, 32, 20, '#3a4f45', 3, 2);
+    // SE MARKET: 2 sidewalk crate stalls (T1+) & alley dumpster
+    drawOutlinedRect(840, 492, 26, 26, '#a87c4a', 2, 2.2);
+    drawOutlinedRect(842, 524, 22, 22, '#8c6538', 2, 2.2);
+    drawOutlinedRect(634, 616, 42, 20, '#b58852', 3, 2.2);
+    ctx.strokeStyle = '#c94a3f'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(636, 622); ctx.lineTo(674, 622); ctx.stroke();
+    drawOutlinedRect(776, 618, 42, 20, '#9c7849', 3, 2.2);
+    ctx.strokeStyle = '#3a6875'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(778, 624); ctx.lineTo(816, 624); ctx.stroke();
+    drawOutlinedRect(850, 562, 32, 20, '#3a4f45', 3, 2);
 
     // --- Flat Straight-Overhead Stick RPG Buildings ---
     townBuildings().forEach(b => {
@@ -2707,15 +2815,15 @@
         for (let gx = b.x + 32; gx < b.x + 70; gx += 10) {
           ctx.beginPath(); ctx.moveTo(gx, b.y + 24); ctx.lineTo(gx, b.y + 50); ctx.stroke();
         }
-        // Two circular brick smokestacks (T5+ steam emits directly from 676,150 & 676,194)
-        [ { cx: b.x + 150, cy: b.y + 34 }, { cx: b.x + 150, cy: b.y + 78 } ].forEach(s => {
+        // Two circular brick smokestacks (T5+ steam emits directly from 762,132 & 762,190)
+        [ { cx: b.x + 206, cy: b.y + 44 }, { cx: b.x + 206, cy: b.y + 102 } ].forEach(s => {
           if (state.tier >= 2) {
             ctx.fillStyle = 'rgba(15,12,18,0.38)';
-            ctx.beginPath(); ctx.arc(s.cx + 3, s.cy + 4, 15, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(s.cx + 3, s.cy + 4, 16, 0, Math.PI * 2); ctx.fill();
           }
-          ctx.beginPath(); ctx.arc(s.cx, s.cy, 15, 0, Math.PI * 2);
+          ctx.beginPath(); ctx.arc(s.cx, s.cy, 16, 0, Math.PI * 2);
           ctx.fillStyle = '#8f4a3c'; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = OUTLINE; ctx.stroke();
-          ctx.beginPath(); ctx.arc(s.cx, s.cy, 8.5, 0, Math.PI * 2);
+          ctx.beginPath(); ctx.arc(s.cx, s.cy, 9, 0, Math.PI * 2);
           ctx.fillStyle = '#1f1c20'; ctx.fill(); ctx.lineWidth = 2; ctx.stroke();
         });
         // Steel loading bay awning
@@ -2923,12 +3031,15 @@
       ctx.beginPath(); ctx.moveTo(WALL_T, y); ctx.lineTo(ROOM_W - WALL_T, y); ctx.stroke();
     }
 
-    // Subtle brass gears behind final Night chamber floor/north wall (T8)
-    if (state.tier >= 8 && state.run && state.run.isBossRoom) {
+    // Bold brass floor gear dial centerpiece under Grand Clockwork Hall ('hall')
+    if (state.run && state.run.roomTemplate === 'hall') {
       ctx.save();
-      ctx.globalAlpha = 0.22;
-      drawGear(ROOM_W / 2 - 95, 92, 62, 12, gTime * 0.24, '#c79a44', 18);
-      drawGear(ROOM_W / 2 + 95, 92, 54, 10, -gTime * 0.3, '#a37a32', 14);
+      ctx.globalAlpha = state.tier >= 8 ? 0.34 : 0.2;
+      drawGear(ROOM_W / 2, 268, 92, 14, gTime * 0.16, '#c79a44', 28);
+      drawGear(ROOM_W / 2 - 96, 138, 44, 10, -gTime * 0.28, '#a37a32', 12);
+      drawGear(ROOM_W / 2 + 96, 138, 44, 10, gTime * 0.28, '#a37a32', 12);
+      ctx.strokeStyle = '#d4a64a'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(ROOM_W / 2, 268, 110, 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
 
@@ -3064,15 +3175,69 @@
       ctx.restore();
     });
 
-    // Inner cover pillars
+    // Inner cover pillars, masonry wall bump-outs, boiler furnaces & cargo containers
     pillars.forEach(p => {
-      if (state.tier >= 2) {
-        ctx.fillStyle = 'rgba(10,8,14,0.42)';
-        ctx.fillRect(p.x + 6, p.y + 8, p.w, p.h);
-      }
-      drawOutlinedRect(p.x, p.y, p.w, p.h, '#4a434f', 6, 3);
-      if (state.tier >= 2) {
-        drawOutlinedRect(p.x + 6, p.y + 6, p.w - 12, p.h - 18, '#665b69', 4, 2);
+      const kind = p.kind || 'cover';
+      if (kind === 'wall') {
+        if (state.tier >= 2) {
+          ctx.fillStyle = 'rgba(10,8,14,0.44)';
+          ctx.fillRect(p.x + 5, p.y + 6, p.w, p.h);
+        }
+        drawOutlinedRect(p.x, p.y, p.w, p.h, '#3f2e33', 2, 3);
+        ctx.fillStyle = '#523c42';
+        ctx.fillRect(p.x + 4, p.y + 4, Math.max(0, p.w - 8), Math.max(0, p.h - 10));
+        ctx.strokeStyle = 'rgba(20,18,24,0.28)'; ctx.lineWidth = 1.4;
+        for (let by = p.y + 14; by < p.y + p.h - 4; by += 14) {
+          ctx.beginPath(); ctx.moveTo(p.x + 3, by); ctx.lineTo(p.x + p.w - 3, by); ctx.stroke();
+        }
+      } else if (kind === 'furnace') {
+        if (state.tier >= 2) {
+          ctx.fillStyle = 'rgba(10,8,14,0.48)';
+          ctx.fillRect(p.x + 6, p.y + 8, p.w, p.h);
+        }
+        drawOutlinedRect(p.x, p.y, p.w, p.h, '#4a3d44', 6, 3);
+        drawOutlinedRect(p.x + 8, p.y + 8, p.w - 16, p.h - 20, '#362c32', 4, 2);
+        // Warm furnace grate glow slits
+        for (let gx = p.x + 22; gx < p.x + p.w - 22; gx += 32) {
+          ctx.fillStyle = '#ff9138';
+          ctx.fillRect(gx, p.y + p.h - 24, 18, 8);
+          ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.6;
+          ctx.strokeRect(gx, p.y + p.h - 24, 18, 8);
+        }
+        // Iron pipe caps
+        [p.x + 26, p.x + p.w - 26].forEach(cx => {
+          ctx.beginPath(); ctx.arc(cx, p.y + 28, 12, 0, Math.PI * 2);
+          ctx.fillStyle = '#5c555f'; ctx.fill(); ctx.lineWidth = 2.4; ctx.strokeStyle = OUTLINE; ctx.stroke();
+          ctx.beginPath(); ctx.arc(cx, p.y + 28, 6, 0, Math.PI * 2);
+          ctx.fillStyle = '#1f1c20'; ctx.fill();
+        });
+      } else if (kind === 'container') {
+        if (state.tier >= 2) {
+          ctx.fillStyle = 'rgba(10,8,14,0.44)';
+          ctx.fillRect(p.x + 5, p.y + 7, p.w, p.h);
+        }
+        drawOutlinedRect(p.x, p.y, p.w, p.h, p.color || '#4a5763', 4, 3);
+        ctx.strokeStyle = 'rgba(20,18,24,0.34)'; ctx.lineWidth = 2;
+        if (p.w >= p.h) {
+          for (let rx = p.x + 12; rx < p.x + p.w - 8; rx += 12) {
+            ctx.beginPath(); ctx.moveTo(rx, p.y + 4); ctx.lineTo(rx, p.y + p.h - 4); ctx.stroke();
+          }
+        } else {
+          for (let ry = p.y + 12; ry < p.y + p.h - 8; ry += 12) {
+            ctx.beginPath(); ctx.moveTo(p.x + 4, ry); ctx.lineTo(p.x + p.w - 4, ry); ctx.stroke();
+          }
+        }
+        ctx.strokeStyle = 'rgba(255,244,218,0.18)'; ctx.lineWidth = 2;
+        ctx.strokeRect(p.x + 4, p.y + 4, p.w - 8, p.h - 8);
+      } else {
+        if (state.tier >= 2) {
+          ctx.fillStyle = 'rgba(10,8,14,0.42)';
+          ctx.fillRect(p.x + 6, p.y + 8, p.w, p.h);
+        }
+        drawOutlinedRect(p.x, p.y, p.w, p.h, '#4a434f', 6, 3);
+        if (state.tier >= 2) {
+          drawOutlinedRect(p.x + 6, p.y + 6, p.w - 12, p.h - 18, '#665b69', 4, 2);
+        }
       }
     });
 
@@ -3295,24 +3460,35 @@
     if (state.tier < 7) return;
     ctx.save();
     if (state.phase === 'day') {
-      const mw = 74, mh = 56, mx = W - mw - 8, my = 8;
-      drawOutlinedRect(mx, my, mw, mh, '#3f424c', 5, 2);
-      // City block sidewalks
+      const mw = 84, mh = 61, mx = W - mw - 8, my = 8;
+      drawOutlinedRect(mx, my, mw, mh, '#3d4049', 5, 2);
+      const sx = mw / TOWN_W, sy = mh / TOWN_H;
+      // Organic street blocks & brick alley
+      ctx.fillStyle = '#5c4b46';
+      ctx.fillRect(mx + 846 * sx, my, 50 * sx, 358 * sy);
       ctx.fillStyle = '#8b867b';
-      ctx.fillRect(mx + (18 / TOWN_W) * mw,  my + (18 / TOWN_H) * mh,  (324 / TOWN_W) * mw, (260 / TOWN_H) * mh);
-      ctx.fillRect(mx + (458 / TOWN_W) * mw, my + (18 / TOWN_H) * mh,  (324 / TOWN_W) * mw, (260 / TOWN_H) * mh);
-      ctx.fillRect(mx + (18 / TOWN_W) * mw,  my + (354 / TOWN_H) * mh, (324 / TOWN_W) * mw, (248 / TOWN_H) * mh);
-      ctx.fillRect(mx + (458 / TOWN_W) * mw, my + (354 / TOWN_H) * mh, (324 / TOWN_W) * mw, (248 / TOWN_H) * mh);
-      // Subtle avenue center dashes
-      ctx.strokeStyle = 'rgba(230,185,91,0.7)'; ctx.lineWidth = 0.8;
-      ctx.beginPath(); ctx.moveTo(mx + 2, my + (316 / TOWN_H) * mh); ctx.lineTo(mx + mw - 2, my + (316 / TOWN_H) * mh); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(mx + (400 / TOWN_W) * mw, my + 2); ctx.lineTo(mx + (400 / TOWN_W) * mw, my + mh - 2); ctx.stroke();
+      ctx.fillRect(mx + 16 * sx,  my + 16 * sy,  318 * sx, 292 * sy);
+      ctx.fillRect(mx + 434 * sx, my + 16 * sy,  402 * sx, 326 * sy);
+      ctx.fillRect(mx + 16 * sx,  my + 396 * sy, 396 * sx, 146 * sy);
+      ctx.fillRect(mx + 516 * sx, my + 438 * sy, 488 * sx, 286 * sy);
+      ctx.fillRect(mx + 52 * sx,  my + 544 * sy, 192 * sx, 164 * sy);
+      // Central plaza fountain
+      ctx.fillStyle = '#3b6d75';
+      ctx.beginPath();
+      ctx.arc(mx + TOWN_FOUNTAIN.x * sx, my + TOWN_FOUNTAIN.y * sy, Math.max(2, TOWN_FOUNTAIN.r * sx), 0, Math.PI * 2);
+      ctx.fill();
+      // Subtle amber avenue dashes
+      ctx.strokeStyle = 'rgba(230,185,91,0.75)'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(mx + 384 * sx, my + 2); ctx.lineTo(mx + 384 * sx, my + 266 * sy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(mx + 464 * sx, my + 482 * sy); ctx.lineTo(mx + 464 * sx, my + mh - 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(mx + 2, my + 353 * sy); ctx.lineTo(mx + 286 * sx, my + 353 * sy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(mx + 598 * sx, my + 393 * sy); ctx.lineTo(mx + mw - 2, my + 393 * sy); ctx.stroke();
       // Buildings
       townBuildings().forEach(b => {
-        const bx = mx + (b.x / TOWN_W) * mw;
-        const by = my + (b.y / TOWN_H) * mh;
-        const bw = Math.max(6, (b.w / TOWN_W) * mw);
-        const bh = Math.max(5, (b.h / TOWN_H) * mh);
+        const bx = mx + b.x * sx;
+        const by = my + b.y * sy;
+        const bw = Math.max(6, b.w * sx);
+        const bh = Math.max(5, b.h * sy);
         ctx.fillStyle = b.trim;
         ctx.fillRect(bx, by, bw, bh);
         ctx.strokeStyle = OUTLINE; ctx.lineWidth = 0.9;
@@ -3320,10 +3496,10 @@
       });
       // Sparring Ring marker (T5+)
       if (state.tier >= RING_PAD.reqTier) {
-        const rx = mx + (RING_PAD.x / TOWN_W) * mw;
-        const ry = my + (RING_PAD.y / TOWN_H) * mh;
-        const rw = Math.max(4, (RING_PAD.w / TOWN_W) * mw);
-        const rh = Math.max(4, (RING_PAD.h / TOWN_H) * mh);
+        const rx = mx + RING_PAD.x * sx;
+        const ry = my + RING_PAD.y * sy;
+        const rw = Math.max(4, RING_PAD.w * sx);
+        const rh = Math.max(4, RING_PAD.h * sy);
         ctx.fillStyle = '#d96b59';
         ctx.fillRect(rx, ry, rw, rh);
         ctx.strokeStyle = OUTLINE; ctx.lineWidth = 0.8;
@@ -3331,7 +3507,7 @@
       }
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(mx + (pl.x / TOWN_W) * mw, my + (pl.y / TOWN_H) * mh, 2.8, 0, Math.PI * 2);
+      ctx.arc(mx + pl.x * sx, my + pl.y * sy, 2.8, 0, Math.PI * 2);
       ctx.fill();
     } else if (state.run) {
       const total = state.run.totalRooms;
@@ -3351,6 +3527,22 @@
         ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.2;
         ctx.strokeRect(nx, ny, nodeW, 12);
       }
+      // Compact current-room layout silhouette
+      const rw = 58, rh = 41, rx = 8, ry = my + mh + 5;
+      drawOutlinedRect(rx, ry, rw, rh, 'rgba(18,20,28,0.82)', 4, 1.8);
+      const sx = rw / ROOM_W, sy = rh / ROOM_H;
+      ctx.fillStyle = '#5c4b52';
+      pillars.forEach(p => {
+        ctx.fillRect(rx + p.x * sx, ry + p.y * sy, Math.max(2, p.w * sx), Math.max(2, p.h * sy));
+      });
+      doors.forEach(d => {
+        ctx.fillStyle = d.color;
+        ctx.fillRect(rx + d.x * sx, ry + 1, Math.max(4, d.w * sx), 3);
+      });
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(rx + pl.x * sx, ry + pl.y * sy, 2, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   }
