@@ -191,9 +191,9 @@
 
   // --- Day-Only Market Gear (open from T1 with starter items) ---
   const SHOP = [
-    { id: 'w_pipe',  slot: 'weapon', name: 'Brass Wrench',     cost: 140, dmg: 12, reqTier: 1 },
-    { id: 'w_saber', slot: 'weapon', name: 'Gearblade Saber',  cost: 300, dmg: 22, reqTier: 5 },
-    { id: 'w_coil',  slot: 'weapon', name: 'Arc Halberd',      cost: 540, dmg: 35, reqTier: 7 },
+    { id: 'w_pipe',  slot: 'weapon', name: 'Brass Wrench',     cost: 140, dmg: 9,  reqTier: 1 },
+    { id: 'w_saber', slot: 'weapon', name: 'Gearblade Saber',  cost: 300, dmg: 17, reqTier: 5 },
+    { id: 'w_coil',  slot: 'weapon', name: 'Arc Halberd',      cost: 540, dmg: 27, reqTier: 7 },
     { id: 'a_vest',  slot: 'armor',  name: 'Riveted Vest',     cost: 150, hp: 35,  reqTier: 1 },
     { id: 'a_coat',  slot: 'armor',  name: 'Boiler Coat',      cost: 320, hp: 70,  reqTier: 5 },
     { id: 'a_aegis', slot: 'armor',  name: 'Clockwork Plate',  cost: 560, hp: 110, reqTier: 7 },
@@ -456,7 +456,7 @@
     return base + (arm ? arm.hp : 0) + boonHp;
   };
   const baseDMG = () => {
-    const base = 14 + (state.tier - 1) * 3 + (state.trainedAtk || 0);
+    const base = Math.round(11 + (state.tier - 1) * 2.2) + (state.trainedAtk || 0);
     const wp = SHOP.find(s => s.id === state.weapon);
     const raw = base + (wp ? wp.dmg : 0);
     return hasBoon('rivets') ? Math.round(raw * 1.2) : raw;
@@ -1174,7 +1174,7 @@
 
     // Spawn Enemies
     if (state.run.isBossRoom) {
-      const hp = Math.round((360 + state.tier * 28) * bountyHpMul);
+      const hp = Math.round((468 + state.tier * 36) * bountyHpMul);
       enemies.push({
         type: 'warden', x: ROOM_W / 2, y: 120, r: 30,
         hp, maxHp: hp, vx: 0, vy: 0, ax: 0, ay: 1,
@@ -1185,7 +1185,7 @@
       });
       logMsg('Heavy brass pistons thud behind the pillars.');
     } else {
-      const baseHp = Math.round((38 + state.tier * 11 + roomNum * 8) * bountyHpMul);
+      const baseHp = Math.round((50 + state.tier * 14 + roomNum * 11) * bountyHpMul);
       const count = Math.min(6, 2 + Math.floor(roomNum * 0.8) + (state.tier >= 5 ? 1 : 0));
       for (let i = 0; i < count; i++) {
         const ang = (Math.PI / (count + 1)) * (i + 1);
@@ -1205,7 +1205,7 @@
           type, x: ex, y: ey, r: type === 'heavy' ? 20 : type === 'shield' ? 16 : (isElite ? 17 : 14),
           hp, maxHp: hp, vx: 0, vy: 0, ax: 0, ay: 1,
           state: 'idle', timer: 0.9 + Math.random() * 0.9, windup: 0, windupMax: 0.78,
-          atkKind: type === 'gunner' ? 'shot' : type === 'heavy' ? 'slam' : 'lunge',
+          atkKind: type === 'gunner' ? 'shot' : type === 'heavy' ? 'slam' : isElite ? 'lunge' : 'strike',
           slamR: 78,
           lungeVx: 0, lungeVy: 0, hitFlash: 0, stunT: 0, burnT: 0, burnTick: 0, slowT: 0,
           elite: isElite,
@@ -1319,11 +1319,11 @@
     let isCrit = false;
     let isShatter = false;
 
-    // T5+: Flank / Backstab or Stunned Crits (1.5x)
+    // T5+: Flank / Backstab or Stunned Crits (1.35x)
     if (isMelee && state.tier >= 5) {
       const behindDot = Math.cos(fromAngle) * e.ax + Math.sin(fromAngle) * e.ay;
       if (e.stunT > 0 || behindDot > 0.35) {
-        finalAmt *= 1.5;
+        finalAmt *= 1.35;
         isCrit = true;
       }
     }
@@ -1387,12 +1387,12 @@
       // Summon 1 helper (max once)
       if (!e.helperSpawned) {
         e.helperSpawned = true;
-        const hHp = Math.round((44 + state.tier * 10) * (state.run && state.run.bounty ? 1.3 : 1.0));
+        const hHp = Math.round((58 + state.tier * 13) * (state.run && state.run.bounty ? 1.3 : 1.0));
         const bLoot = state.run && state.run.bounty ? 1.5 : 1.0;
         enemies.push({
           type: 'bruiser', x: ROOM_W / 2 + (pl.x < ROOM_W / 2 ? 160 : -160), y: 150, r: 14,
           hp: hHp, maxHp: hHp, vx: 0, vy: 0, ax: 0, ay: 1,
-          state: 'idle', timer: 1.1, windup: 0, windupMax: 0.78, atkKind: 'lunge',
+          state: 'idle', timer: 1.1, windup: 0, windupMax: 0.78, atkKind: 'strike',
           slamR: 0, lungeVx: 0, lungeVy: 0, hitFlash: 0, stunT: 0, burnT: 0, burnTick: 0, slowT: 0,
           elite: false, cu: Math.round(24 * bLoot), shards: Math.round(4 * bLoot), walkT: 0,
         });
@@ -1567,7 +1567,7 @@
     if (isCharged) {
       ctrl.combo = 0;
       ctrl.comboT = 0;
-      ctrl.atkCd = 0.68;
+      ctrl.atkCd = 0.85;
       pl.swingDur = 0.32;
       pl.swingCombo = 3;
     } else if (isDashStrike) {
@@ -1594,14 +1594,14 @@
 
     const staticMul = hasBoon('static') ? 1.5 : 1.0;
     let dmg = baseDMG();
-    if (isCharged) dmg *= 1.75 * staticMul;
-    else if (isDashStrike) dmg *= 1.4;
-    else dmg *= (isFinisher ? 1.48 : ctrl.combo === 2 ? 1.12 : 1.0);
+    if (isCharged) dmg *= 1.30 * staticMul;
+    else if (isDashStrike) dmg *= 1.25;
+    else dmg *= (isFinisher ? 1.30 : ctrl.combo === 2 ? 1.08 : 1.0);
 
     if (ctrl.empNext) { dmg *= 1.65; ctrl.empNext = false; addPop(pl.x, pl.y - 28, 'EMPOWERED!', '#7bf5ea'); }
     if (isCharged) {
       addPop(pl.x, pl.y - 30, 'HEAVY!', '#ffe07a', true);
-      shockwaves.push({ x: pl.x, y: pl.y - 6, r: 16, maxR: 88, color: '#ffe07a', t: 0, dur: 0.28 });
+      shockwaves.push({ x: pl.x, y: pl.y - 6, r: 16, maxR: 62, color: '#ffe07a', t: 0, dur: 0.28 });
       if (state.tier >= 5) shake = Math.max(shake, 6.5);
     } else if (isDashStrike) {
       addPop(pl.x, pl.y - 28, 'DASH STRIKE!', '#7ef6ec', true);
@@ -1627,7 +1627,7 @@
         if (diff <= arcHalf || d < e.r + 18) {
           applyEnemyDamage(e, dmg, ang, isCharged || isFinisher || isDashStrike, true, {
             heavy: isCharged || isFinisher || isDashStrike,
-            stun: isCharged ? 1.1 : 0,
+            stun: isCharged ? 0.65 : 0,
             kbMul: isCharged ? 1.8 : isDashStrike ? 1.55 : 1.0,
           });
           landed = true;
@@ -1917,7 +1917,7 @@
 
     // Update enemies
     let alive = 0;
-    enemies.forEach(e => {
+    enemies.forEach((e, idx) => {
       if (e.hp <= 0) return;
       alive++;
       e.hitFlash = Math.max(0, e.hitFlash - dt);
@@ -1941,19 +1941,28 @@
       } else if (e.state === 'idle') {
         e.ax = dx / dist; e.ay = dy / dist;
         e.timer -= dt * slowMul;
-        const spd = (e.type === 'warden' ? (e.phase === 2 ? 64 : 56) : e.type === 'heavy' ? 48 : e.type === 'gunner' ? 46 : 62) * slowMul;
+        const spd = (e.type === 'warden' ? (e.phase === 2 ? 48 : 42) : e.type === 'heavy' ? 34 : e.type === 'gunner' ? 34 : e.type === 'shield' ? 38 : 44) * slowMul;
+        const flankSign = (idx % 2 === 0 ? 1 : -1);
+        const flankBias = (dist > 58 && dist < 210) ? flankSign * 0.36 : 0;
+        const perpX = -dy / dist, perpY = dx / dist;
         if (e.type === 'gunner') {
           if (dist < 130) { e.vx -= (dx / dist) * spd * 0.5; e.vy -= (dy / dist) * spd * 0.5; }
           else if (dist > 220) { e.vx += (dx / dist) * spd * 0.6; e.vy += (dy / dist) * spd * 0.6; }
           if (e.timer <= 0) { e.state = 'windup'; e.windup = 0.95; e.windupMax = 0.95; e.atkKind = 'shot'; }
         } else if (e.type === 'heavy') {
-          if (dist > e.r + pl.r + 24) { e.vx += (dx / dist) * spd * 0.7; e.vy += (dy / dist) * spd * 0.7; }
+          if (dist > e.r + pl.r + 24) { e.vx += ((dx / dist) + perpX * flankBias) * spd * 0.7; e.vy += ((dy / dist) + perpY * flankBias) * spd * 0.7; }
           if (e.timer <= 0 && dist < 110) {
             e.state = 'windup'; e.atkKind = 'slam'; e.windup = 1.05; e.windupMax = 1.05; e.slamR = 78;
           }
         } else {
-          if (dist > e.r + pl.r + 16) { e.vx += (dx / dist) * spd * 0.7; e.vy += (dy / dist) * spd * 0.7; }
-          if (e.timer <= 0 && (dist < (e.type === 'warden' ? 230 : 120) || e.type === 'warden')) {
+          const isLungr = e.type === 'warden' || e.elite;
+          const trigDist = e.type === 'warden' ? 230 : (e.elite ? 115 : 76);
+          if (dist > e.r + pl.r + 18) {
+            const fb = e.type === 'warden' ? 0 : flankBias;
+            e.vx += ((dx / dist) + perpX * fb) * spd * 0.7;
+            e.vy += ((dy / dist) + perpY * fb) * spd * 0.7;
+          }
+          if (e.timer <= 0 && (dist < trigDist || e.type === 'warden')) {
             e.state = 'windup';
             if (e.type === 'warden') {
               const r = Math.random();
@@ -1964,21 +1973,25 @@
               }
               e.windup = e.atkKind === 'radial' ? 1.1 : e.atkKind === 'aimed' ? 0.95 : 0.85;
               e.windupMax = e.windup;
-            } else {
+            } else if (isLungr) {
               e.atkKind = 'lunge';
               e.windup = 0.78;
               e.windupMax = 0.78;
+            } else {
+              e.atkKind = 'strike';
+              e.windup = 0.78;
+              e.windupMax = 0.78;
             }
-            e.lungeVx = (dx / dist) * (e.type === 'warden' ? 235 : 195);
-            e.lungeVy = (dy / dist) * (e.type === 'warden' ? 235 : 195);
+            e.lungeVx = (dx / dist) * (e.type === 'warden' ? 190 : 155);
+            e.lungeVy = (dy / dist) * (e.type === 'warden' ? 190 : 155);
           }
         }
-        e.walkT += dt * 6;
+        e.walkT += dt * 5;
       } else if (e.state === 'windup') {
         e.windup -= dt;
         if (e.windup <= 0) {
           if (e.atkKind === 'shot') {
-            projectiles.push({ x: e.x + e.ax * 18, y: e.y + e.ay * 18, vx: e.ax * 160, vy: e.ay * 160, r: 6, fromPlayer: false, dmg: Math.round((12 + state.tier * 2) * bountyDmgMul), life: 2.8, color: '#ff7b57' });
+            projectiles.push({ x: e.x + e.ax * 18, y: e.y + e.ay * 18, vx: e.ax * 136, vy: e.ay * 136, r: 6, fromPlayer: false, dmg: Math.round((12 + state.tier * 2) * bountyDmgMul), life: 3.1, color: '#ff7b57' });
             e.state = 'recover'; e.timer = 2.5;
           } else if (e.atkKind === 'slam') {
             shockwaves.push({ x: e.x, y: e.y, r: 16, maxR: e.slamR, color: '#ff8e52', t: 0, dur: 0.3 });
@@ -1994,17 +2007,39 @@
               }
             }
             e.state = 'recover'; e.timer = 2.3;
+          } else if (e.atkKind === 'strike') {
+            // Planted short melee strike (tiny ~18px step forward, frontal arc hitbox, parryable)
+            e.x += e.ax * 18;
+            e.y += e.ay * 18;
+            const sx = e.x + e.ax * (e.r + 18), sy = e.y + e.ay * (e.r + 18);
+            shockwaves.push({ x: sx, y: sy, r: 10, maxR: 32, color: '#ff8466', t: 0, dur: 0.18 });
+            const sdx = pl.x - e.x, sdy = pl.y - e.y;
+            const sd = Math.hypot(sdx, sdy) || 1;
+            const dot = (sdx / sd) * e.ax + (sdy / sd) * e.ay;
+            if (sd <= e.r + pl.r + 36 && dot > 0.3) {
+              if (pl.parryT > 0) {
+                e.stunT = 1.6;
+                e.vx = -e.ax * 115; e.vy = -e.ay * 115;
+                ctrl.empNext = true; sfx.parry();
+                if (state.tier >= 5) { hitstop = 0.06; shake = 5.5; }
+                addPop(pl.x, pl.y - 26, 'PARRY!', '#7ef6ec', true);
+                burst(pl.x, pl.y, '#7ef6ec', 10, 125);
+              } else {
+                hurtPlayer(Math.round((10 + state.tier * 2) * bountyDmgMul), e.x, e.y);
+              }
+            }
+            e.state = 'recover'; e.timer = 1.45;
           } else if (e.atkKind === 'aimed') {
             [-0.22, 0, 0.22].forEach(off => {
               const a = angToPl + off;
-              projectiles.push({ x: e.x + Math.cos(a) * 24, y: e.y + Math.sin(a) * 24, vx: Math.cos(a) * 165, vy: Math.sin(a) * 165, r: 7, fromPlayer: false, dmg: Math.round((16 + state.tier * 2) * bountyDmgMul), life: 2.9, color: '#ff904f' });
+              projectiles.push({ x: e.x + Math.cos(a) * 24, y: e.y + Math.sin(a) * 24, vx: Math.cos(a) * 140, vy: Math.sin(a) * 140, r: 7, fromPlayer: false, dmg: Math.round((16 + state.tier * 2) * bountyDmgMul), life: 3.2, color: '#ff904f' });
             });
             e.state = 'recover'; e.timer = 2.2;
           } else if (e.atkKind === 'radial') {
             const count = e.phase === 2 ? 12 : 8;
             for (let i = 0; i < count; i++) {
               const a = (Math.PI * 2 / count) * i + gTime * 0.5;
-              projectiles.push({ x: e.x + Math.cos(a) * 22, y: e.y + Math.sin(a) * 22, vx: Math.cos(a) * 124, vy: Math.sin(a) * 124, r: 6.5, fromPlayer: false, dmg: Math.round((14 + state.tier * 2) * bountyDmgMul), life: 3.4, color: e.phase === 2 ? '#ff7c5e' : '#ffd166' });
+              projectiles.push({ x: e.x + Math.cos(a) * 22, y: e.y + Math.sin(a) * 22, vx: Math.cos(a) * 108, vy: Math.sin(a) * 108, r: 6.5, fromPlayer: false, dmg: Math.round((14 + state.tier * 2) * bountyDmgMul), life: 3.8, color: e.phase === 2 ? '#ff7c5e' : '#ffd166' });
             }
             e.state = 'recover'; e.timer = 2.4;
           } else {
@@ -2039,6 +2074,29 @@
       pillars.forEach(p => circleRectResolve(e, p.x, p.y, p.w, p.h));
       crates.forEach(c => { if (!c.smashed) circleRectResolve(e, c.x, c.y, c.w, c.h); });
     });
+
+    // Pairwise enemy-vs-enemy separation so foes never stack or march single-file
+    for (let i = 0; i < enemies.length; i++) {
+      const a = enemies[i];
+      if (a.hp <= 0) continue;
+      for (let j = i + 1; j < enemies.length; j++) {
+        const b = enemies[j];
+        if (b.hp <= 0) continue;
+        let sx = b.x - a.x, sy = b.y - a.y;
+        let sd = Math.hypot(sx, sy);
+        const minD = a.r + b.r + 16;
+        if (sd < minD) {
+          if (sd < 0.01) { sx = (i % 2 === 0 ? 1 : -1); sy = 0.5; sd = Math.hypot(sx, sy); }
+          const push = (minD - sd) * 0.52;
+          const nx = sx / sd, ny = sy / sd;
+          a.x = clampNum(a.x - nx * push, WALL_T + a.r, ROOM_W - WALL_T - a.r);
+          a.y = clampNum(a.y - ny * push, WALL_T + a.r, ROOM_H - WALL_T - a.r);
+          b.x = clampNum(b.x + nx * push, WALL_T + b.r, ROOM_W - WALL_T - b.r);
+          b.y = clampNum(b.y + ny * push, WALL_T + b.r, ROOM_H - WALL_T - b.r);
+          pillars.forEach(p => { circleRectResolve(a, p.x, p.y, p.w, p.h); circleRectResolve(b, p.x, p.y, p.w, p.h); });
+        }
+      }
+    }
 
     // Update projectiles
     projectiles.forEach(pr => {
@@ -2194,7 +2252,7 @@
 
     // Hold-to-Charge Heavy Strike glow ring (T3+)
     if (ctrl.atkHolding && state.phase === 'night' && state.tier >= 3 && ctrl.atkHoldT > 0.06) {
-      const p = Math.min(1, ctrl.atkHoldT / 0.42);
+      const p = Math.min(1, ctrl.atkHoldT / 0.60);
       const ready = p >= 1;
       if (ready) drawGlow(0, -10, 38, 'rgba(255,216,95,0.65)');
       ctx.strokeStyle = ready ? '#fff3a0' : 'rgba(255,216,105,0.55)';
@@ -2322,6 +2380,13 @@
         const rr = 48 + prog * 54;
         ctx.strokeStyle = isP2 ? '#ff6b57' : '#ffd166'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(0, -6, rr, 0, Math.PI * 2); ctx.stroke();
+      } else if (e.atkKind === 'strike') {
+        const fa = Math.atan2(e.ay, e.ax);
+        const sr = e.r + 36;
+        ctx.fillStyle = `rgba(255,95,75,${0.12 + prog * 0.22})`;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, sr, fa - 0.95, fa + 0.95); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#ff6b57'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, sr * prog, fa - 0.95, fa + 0.95); ctx.stroke();
       }
       ctx.strokeStyle = e.atkKind === 'shot' || e.atkKind === 'aimed' ? '#ff9155' : '#ff4d5e';
       ctx.lineWidth = 2.5;
@@ -3229,7 +3294,7 @@
   }
   function releaseAtkHold() {
     if (!ctrl.atkHolding) return;
-    const charged = state.tier >= 3 && ctrl.atkHoldT >= 0.42;
+    const charged = state.tier >= 3 && ctrl.atkHoldT >= 0.60;
     ctrl.atkHolding = false;
     ctrl.atkHoldT = 0;
     triggerAttack(charged);
