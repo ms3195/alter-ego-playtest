@@ -3504,7 +3504,7 @@
         ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1.4; ctx.stroke();
       });
       ctx.fillStyle = '#f6e3b3'; ctx.font = '900 9.5px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('RING', rp.x + rp.w / 2, rp.y + rp.h / 2 + 3.5);
+      ctx.fillText(rp.label, rp.x + rp.w / 2, rp.y + rp.h / 2 + 3.5);
       if (activeRing) {
         drawOutlinedRect(rp.doorX - 34, rp.y - 22, 68, 18, '#141218', 5, 2);
         ctx.fillStyle = '#f7d87c'; ctx.font = '900 9.5px sans-serif';
