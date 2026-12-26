@@ -83,18 +83,16 @@
 <body class="px-1 pb-1 pt-2">
   <div id="shell" class="game-shell">
     <!-- Top HUD -->
-    <div id="hud-top" class="px-2 py-1.5 border-b-2 border-[#141218] text-[9.5px] flex flex-wrap items-center justify-between gap-x-1.5 gap-y-0.5 bg-[#2f262d]">
-      <div class="flex items-center gap-1 min-w-0">
-        <span class="font-black whitespace-nowrap text-[#f2cb79] tracking-wide">ALTER EGO</span>
-        <span id="hud-clock" class="whitespace-nowrap text-[#ede2cc] font-bold">D1 · 06:00</span>
-        <span id="hud-inj" class="hidden px-1 py-0 rounded bg-[#7f1d28] border border-[#ff8e8e]/80 text-[#ffe0e0] text-[8.5px] font-black leading-tight tracking-wide">INJ</span>
+    <div id="hud-top" class="px-2.5 py-1.5 border-b-2 border-[#141218] text-[10.5px] flex items-center justify-between gap-2 bg-[#2f262d]">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span id="hud-clock" class="whitespace-nowrap text-[#ede2cc] font-extrabold tracking-wide">D1 · 06:00</span>
+        <span id="hud-inj" class="hidden px-1.5 py-0.5 rounded bg-[#7f1d28] border border-[#ff8e8e]/80 text-[#ffe0e0] text-[8.5px] font-black leading-none tracking-wide">INJ</span>
       </div>
-      <div class="flex items-center gap-1.5 whitespace-nowrap font-bold">
-        <span id="hud-cu" class="text-[#f5d27b]">40p</span>
-        <span id="hud-sh" class="text-[#6ce5d8]">◆0</span>
-        <span id="hud-int" class="text-[#a8c7ff]">INT 1</span>
+      <div class="flex items-center gap-2 whitespace-nowrap font-extrabold shrink-0">
         <span id="hud-hp" class="text-[#f8a08a]">HP 90</span>
-        <button id="btn-mute" type="button" class="k-btn px-1.5 py-0.5 text-[9.5px] leading-tight bg-[#463a42] text-white">🔊</button>
+        <span id="hud-cu" class="px-1.5 py-0.5 rounded bg-[#231d21] border border-[#f5d27b]/55 text-[#f5d27b] text-[10px] leading-none">40p</span>
+        <button id="btn-bag" type="button" class="k-btn px-2 py-0.5 text-[9.5px] leading-tight bg-[#3d5c6e] text-[#eef9ff] tracking-wide">BAG</button>
+        <button id="btn-mute" type="button" class="k-btn px-1.5 py-0.5 text-[10px] leading-tight bg-[#463a42] text-white">🔊</button>
       </div>
     </div>
 
@@ -568,9 +566,8 @@
   const hudClock = document.getElementById('hud-clock');
   const hudInj = document.getElementById('hud-inj');
   const hudCu = document.getElementById('hud-cu');
-  const hudSh = document.getElementById('hud-sh');
-  const hudInt = document.getElementById('hud-int');
   const hudHp = document.getElementById('hud-hp');
+  const btnBag = document.getElementById('btn-bag');
   const dayHud = document.getElementById('day-hud');
   const dayErrandEl = document.getElementById('day-errand');
   const dayBountyEl = document.getElementById('day-bounty');
@@ -737,8 +734,6 @@
     hudClock.textContent = `D${state.day} · ${fmtClock(state.hour)}`;
     if (hudInj) hudInj.classList.toggle('hidden', !state.injured);
     hudCu.textContent = `${state.cu}p`;
-    hudSh.textContent = `◆${state.shards}`;
-    if (hudInt) hudInt.textContent = `INT ${effINT()}`;
     const curHp = state.phase === 'night' && state.run ? Math.ceil(state.run.hp) : maxHP();
     hudHp.textContent = `HP ${curHp}`;
 
@@ -855,6 +850,171 @@
     if (state.buffHp) list.push('+12 HP');
     return list.length ? list.join(' · ') : 'None';
   }
+  function openBagDrawer() {
+    openDrawer('BAG — STATS & GEAR', body => {
+      const isNight = state.phase === 'night' && !!state.run;
+      const curHp = isNight ? Math.ceil(state.run.hp) : maxHP();
+
+      // 1. WALLET
+      makeDrawerHead(body, 'WALLET');
+      const walletGrid = document.createElement('div');
+      walletGrid.className = 'grid grid-cols-3 gap-1.5';
+      [
+        { label: 'Pence', val: fmtCu(state.cu), color: '#f5d27b' },
+        { label: 'Shards', val: `◆${state.shards}`, color: '#6ce5d8' },
+        { label: 'Cred', val: `★${state.cred}`, color: '#f0b8ff' },
+      ].forEach(c => {
+        const chip = document.createElement('div');
+        chip.className = 'px-2 py-1.5 rounded bg-[#211c24] border-2 border-[#141218] text-center';
+        const lv = document.createElement('div');
+        lv.className = 'text-[8.5px] font-bold uppercase tracking-wider text-[#b5a898]';
+        lv.textContent = c.label;
+        const vv = document.createElement('div');
+        vv.className = 'text-[10.5px] font-black leading-tight mt-0.5';
+        vv.style.color = c.color;
+        vv.textContent = c.val;
+        chip.appendChild(lv);
+        chip.appendChild(vv);
+        walletGrid.appendChild(chip);
+      });
+      body.appendChild(walletGrid);
+
+      // 2. STATS (3x2 grid)
+      makeDrawerHead(body, 'STATS');
+      const statsGrid = document.createElement('div');
+      statsGrid.className = 'grid grid-cols-3 gap-1.5';
+      [
+        { label: 'STR', val: `${effSTR()}`, color: '#f4c089' },
+        { label: 'INT', val: `${effINT()}`, color: '#a8c7ff' },
+        { label: 'HP', val: `${curHp}/${maxHP()}`, color: '#f8a08a' },
+        { label: 'ATK', val: `${baseDMG()}`, color: '#ffd98a' },
+        { label: 'DEF', val: `${effDEF()}%`, color: '#8ed6f0' },
+        { label: 'CRIT', val: `${effCritPct()}%`, color: '#f5b0d6' },
+      ].forEach(s => {
+        const chip = document.createElement('div');
+        chip.className = 'px-2 py-1 rounded bg-[#211c24] border-2 border-[#141218] flex items-center justify-between gap-1';
+        const lv = document.createElement('span');
+        lv.className = 'text-[8.5px] font-extrabold text-[#b5a898] tracking-wide';
+        lv.textContent = s.label;
+        const vv = document.createElement('span');
+        vv.className = 'text-[10px] font-black';
+        vv.style.color = s.color;
+        vv.textContent = s.val;
+        chip.appendChild(lv);
+        chip.appendChild(vv);
+        statsGrid.appendChild(chip);
+      });
+      body.appendChild(statsGrid);
+
+      const buffs = [];
+      if (state.buffInt) buffs.push('Coffee (+2 INT)');
+      if (state.buffAtk) buffs.push('Whetstone (+20% ATK)');
+      if (state.buffHp) buffs.push('Stew (+12 HP)');
+      if (buffs.length) {
+        const bRow = document.createElement('div');
+        bRow.className = 'px-2 py-1 rounded bg-[#1d2a29] border border-[#6ce5d8]/45 text-[9px] text-[#9beee3] font-bold';
+        bRow.textContent = `BUFFS: ${buffs.join(' · ')}`;
+        body.appendChild(bRow);
+      }
+
+      // 3. EQUIPPED
+      makeDrawerHead(body, 'EQUIPPED');
+      const eqGrid = document.createElement('div');
+      eqGrid.className = 'grid grid-cols-2 gap-1.5';
+      const wp = getWeapon(), sh = getShield(), ar = getArmor(), tr = getTrinket();
+      const slots = [
+        { slot: 'Weapon', item: wp, sub: wp ? (wp.trait || wp.stat) : '' },
+        { slot: 'Shield', item: sh, sub: sh ? (sh.trait || sh.stat) : '' },
+        { slot: 'Armor', item: ar, sub: ar ? (ar.trait || ar.stat) : '' },
+        { slot: 'Trinket', item: tr, sub: tr ? (tr.trait || tr.stat) : '' },
+      ];
+      if (state.tier >= 6) {
+        const modObj = MODS.find(m => m.id === state.mod);
+        slots.push({
+          slot: 'Mod',
+          item: modObj && modObj.id !== 'none' ? modObj : null,
+          sub: modObj && modObj.id !== 'none' ? modObj.desc : '',
+        });
+      }
+      slots.forEach(s => {
+        const card = document.createElement('div');
+        card.className = 'px-2 py-1.5 rounded bg-[#211c24] border-2 border-[#141218]';
+        const lbl = document.createElement('div');
+        lbl.className = 'text-[8px] font-bold uppercase tracking-wider text-[#9d90a1]';
+        lbl.textContent = s.slot;
+        const nm = document.createElement('div');
+        nm.className = 'text-[9.5px] font-extrabold leading-tight ' + (s.item ? 'text-[#f8f0df]' : 'text-[#7c7380]');
+        nm.textContent = s.item ? s.item.name : 'None';
+        card.appendChild(lbl);
+        card.appendChild(nm);
+        if (s.sub) {
+          const st = document.createElement('div');
+          st.className = 'text-[8.5px] text-[#cbbda9] leading-tight mt-0.5';
+          st.textContent = s.sub;
+          card.appendChild(st);
+        }
+        eqGrid.appendChild(card);
+      });
+      body.appendChild(eqGrid);
+
+      // 4. CONSUMABLES
+      makeDrawerHead(body, 'CONSUMABLES');
+      const wraps = state.bag.c_wrap || 0;
+      const tonics = state.bag.c_tonic || 0;
+      if (wraps === 0 && tonics === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'px-2 py-1.5 rounded bg-[#211c24] border-2 border-[#141218] text-[9.5px] text-[#8d8290] italic';
+        empty.textContent = 'No consumables';
+        body.appendChild(empty);
+      } else {
+        const items = [
+          { id: 'c_wrap', name: 'Herbal Wrap', qty: wraps, heal: 38 },
+          { id: 'c_tonic', name: 'Tonic', qty: tonics, heal: 78 },
+        ];
+        items.forEach(it => {
+          if (it.qty <= 0) return;
+          if (isNight) {
+            body.appendChild(makeBtnRow(
+              `${it.name} ×${it.qty}`,
+              `Restores +${it.heal} HP`,
+              'USE',
+              true,
+              () => {
+                if (state.phase !== 'night' || !state.run || (state.bag[it.id] || 0) <= 0) return;
+                state.bag[it.id]--;
+                state.run.hp = Math.min(maxHP(), state.run.hp + it.heal);
+                sfx.coin();
+                logMsg(it.id === 'c_tonic' ? 'Drank a Tonic (+78 HP).' : 'Applied a Herbal Wrap (+38 HP).');
+                save();
+                updateHUD();
+                openBagDrawer();
+              },
+              '#6ee7b7'
+            ));
+          } else {
+            const row = document.createElement('div');
+            row.className = 'px-2.5 py-1.5 rounded bg-[#211c24] border-2 border-[#141218] flex items-center justify-between gap-2';
+            const left = document.createElement('div');
+            const nm = document.createElement('div');
+            nm.className = 'font-extrabold text-[10px] text-[#f8f0df]';
+            nm.textContent = it.name;
+            const sub = document.createElement('div');
+            sub.className = 'text-[8.5px] text-[#cbbda9]';
+            sub.textContent = `+${it.heal} HP at night`;
+            left.appendChild(nm);
+            left.appendChild(sub);
+            const qty = document.createElement('span');
+            qty.className = 'font-black text-[10px] text-[#6ee7b7] whitespace-nowrap';
+            qty.textContent = `×${it.qty}`;
+            row.appendChild(left);
+            row.appendChild(qty);
+            body.appendChild(row);
+          }
+        });
+      }
+    });
+  }
+
   function openBuilding(b) {
     if (b.id === 'home') {
       openDrawer('HOME — LODGING', body => {
@@ -865,21 +1025,19 @@
           : `Clock reads ${fmtClock(state.hour)}. Turn in to lock the door and sleep.`;
         body.appendChild(info);
 
-        const stats = document.createElement('div');
-        stats.className = 'p-2 rounded bg-[#211c24] border-2 border-[#141218] text-[9.5px] text-[#e7dcc9] space-y-0.5 mb-1.5';
-        const wp = getWeapon(), sh = getShield(), ar = getArmor(), tr = getTrinket();
-        stats.innerHTML =
-          `<div class="font-extrabold text-[#f2cb79]">ATK ${baseDMG()} · STR ${effSTR()} · INT ${effINT()} · DEF ${effDEF()}% · HP ${maxHP()} · CRIT ${effCritPct()}%</div>` +
-          `<div class="text-[9.5px] text-[#cfd4e0] mt-0.5">${fmtCu(state.cu)} · ◆${state.shards} · ★${state.cred} cred</div>` +
-          `<div class="text-[#cbbda9]">Weapon: ${wp ? wp.name : 'Bare'} · Shield: ${sh ? sh.name : 'None'}</div>` +
-          `<div class="text-[#cbbda9]">Armor: ${ar ? ar.name : 'Coat'} · Trinket: ${tr ? tr.name : 'None'}</div>` +
-          `<div class="text-[#9fd9cc]">Buffs: ${activeBuffsSummary()}</div>`;
-        body.appendChild(stats);
+        const summary = document.createElement('div');
+        summary.className = 'px-2 py-1.5 rounded bg-[#211c24] border-2 border-[#141218] text-[9.5px] text-[#e7dcc9] mb-1.5';
+        summary.textContent = `${fmtCu(state.cu)} · ◆${state.shards} · ★${state.cred} · HP ${maxHP()}`;
+        body.appendChild(summary);
 
         body.appendChild(makeBtnRow('SLEEP', 'Step into the night', 'TURN IN', true, () => {
           closeDrawer();
           startNight();
         }, '#7be8dc'));
+
+        body.appendChild(makeBtnRow('OPEN BAG', 'View full stats, gear & consumables', 'BAG', true, () => {
+          openBagDrawer();
+        }, '#8ed6f0'));
       });
     } else if (b.id === 'foundry') {
       // Auto-deliver errand if carrying one for Foundry
@@ -4351,6 +4509,11 @@
     }
   });
   btnExtract.onclick = () => finishNight(true);
+  btnBag.onclick = () => {
+    ensureAudio();
+    if (drawerOpen && drTitle.textContent === 'BAG — STATS & GEAR') closeDrawer();
+    else openBagDrawer();
+  };
   btnMute.onclick = () => { ensureAudio(); muted = !muted; btnMute.textContent = muted ? '🔇' : '🔊'; };
 
   // DEV TOOLS
