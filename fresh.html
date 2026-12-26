@@ -489,10 +489,12 @@
   </div>
 
   <div id="devStrip">
-    <span id="devLabel">DEV TOOLS: v0.9.1</span>
+    <span id="devLabel">DEV TOOLS: v0.9.2</span>
     <div class="dev-btns">
+      <button id="devPrev" class="dev-btn" title="Previous tier">◀</button>
+      <button id="devSkip" class="dev-btn" title="Next tier">▶</button>
+      <button id="devPhase" class="dev-btn" title="Toggle Day/Night">D/N</button>
       <button id="devPlus" class="dev-btn">+999</button>
-      <button id="devSkip" class="dev-btn">Skip Tier</button>
       <button id="devReset" class="dev-btn reset">Reset</button>
     </div>
   </div>
@@ -1240,12 +1242,31 @@
       save();
     }
 
+    function applyTogglePhase() {
+      if (state.phase === 'day') {
+        state.phase = 'night';
+        state.nightCleared = false;
+        state.nightHitCount = 0;
+        state.nightLootCoins = 0;
+        state.nightLootShards = 0;
+        state.nightKills = 0;
+        state.hp = state.maxHp;
+      } else {
+        state.phase = 'day';
+        state.clock = DATA.DAY_START;
+        state.hp = state.maxHp;
+      }
+      setupWorldForPhase();
+      save();
+    }
+
     function processTransitions() {
       if (!state.pendingTransitions.length) return false;
       const list = state.pendingTransitions.splice(0, state.pendingTransitions.length);
       for (const tr of list) {
         if (tr.type === 'finishNight') finishNightNow(tr.payload.mode);
         else if (tr.type === 'skipTier') applySkipTier(tr.payload.tier);
+        else if (tr.type === 'togglePhase') applyTogglePhase();
         else if (tr.type === 'reset') applyReset();
       }
       return true;
@@ -2422,8 +2443,11 @@
     modalBody: document.getElementById('modalBody'),
     modalClose: document.getElementById('modalClose'),
     toast: document.getElementById('toast'),
+    devLabel: document.getElementById('devLabel'),
+    devPrev: document.getElementById('devPrev'),
     devPlus: document.getElementById('devPlus'),
     devSkip: document.getElementById('devSkip'),
+    devPhase: document.getElementById('devPhase'),
     devReset: document.getElementById('devReset')
   };
 
@@ -2965,6 +2989,8 @@
     el.btnAct.classList.toggle('night', s.phase === 'night');
 
     buildButtons();
+    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.2 (' + s.tier + '/' + DATA.MAX_TIER + ')';
+    if (el.devPrev) el.devPrev.disabled = s.tier <= 1;
     fitStage();
   }
 
@@ -2980,6 +3006,16 @@
   el.evolveBtn.onclick = () => { AUDIO.ensure(); SIM.evolve(); };
 
   // Dev tools
+  el.devPrev.onclick = () => {
+    AUDIO.ensure();
+    const cur = SIM.getState().tier;
+    if (cur <= 1) {
+      window.__aeToast('Already at the start.');
+      return;
+    }
+    closeModal();
+    SIM.queueTransition('skipTier', { tier: cur - 1 });
+  };
   el.devPlus.onclick = () => {
     AUDIO.ensure();
     SIM.addCoins(999);
@@ -2989,10 +3025,17 @@
   };
   el.devSkip.onclick = () => {
     AUDIO.ensure();
+    closeModal();
     SIM.queueTransition('skipTier', {});
+  };
+  el.devPhase.onclick = () => {
+    AUDIO.ensure();
+    closeModal();
+    SIM.queueTransition('togglePhase', {});
   };
   el.devReset.onclick = () => {
     AUDIO.ensure();
+    closeModal();
     SIM.queueTransition('reset', {});
   };
 
