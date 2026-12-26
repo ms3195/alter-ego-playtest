@@ -173,13 +173,13 @@
   const TRACK = [
     null,
     { tier: 1, cost: 0,    shards: 0,  cred: 0,  label: 'Asphalt & Slate',   quip: 'Fresh asphalt and brick. The Market shutters stand open.' },
-    { tier: 2, cost: 120,  shards: 4,  cred: 2,  label: 'Shaded Form',       quip: 'Crisper shadows sharpen the street. Loose scrap glints by the curb.' },
-    { tier: 3, cost: 210,  shards: 7,  cred: 3,  label: 'Gaslight & Echo',   quip: 'Warm lamps pool over the stone. Hold to charge a heavier swing.' },
-    { tier: 4, cost: 320,  shards: 11, cred: 5,  label: 'Ward & Side Doors', quip: 'A new watchman walks the square. Signs glow and halls branch ahead.' },
-    { tier: 5, cost: 460,  shards: 16, cred: 7,  label: 'Steam & Steel',     quip: 'Foundry steam rises thick. The sparring ring is open for training.' },
-    { tier: 6, cost: 640,  shards: 22, cred: 10, label: 'Coil & Cask',       quip: 'The Market stocks attachments. Steam grates hiss beneath the halls.' },
-    { tier: 7, cost: 860,  shards: 29, cred: 14, label: 'Deep Chart',        quip: 'A brass pocket chart tracks rooms four chambers deep.' },
-    { tier: 8, cost: 1140, shards: 38, cred: 18, label: 'Midnight Gears',    quip: 'Great brass teeth turn behind the tower. Rest well.' },
+    { tier: 2, cost: 300,  shards: 21,  cred: 3,  label: 'Shaded Form',       quip: 'Crisper shadows sharpen the street. Loose scrap glints by the curb.' },
+    { tier: 3, cost: 420,  shards: 25,  cred: 5,  label: 'Gaslight & Echo',   quip: 'Warm lamps pool over the stone. Hold to charge a heavier swing.' },
+    { tier: 4, cost: 560,  shards: 40,  cred: 8,  label: 'Ward & Side Doors', quip: 'A new watchman walks the square. Signs glow and halls branch ahead.' },
+    { tier: 5, cost: 1180, shards: 75,  cred: 12, label: 'Steam & Steel',     quip: 'Foundry steam rises thick. The sparring ring is open for training.' },
+    { tier: 6, cost: 1780, shards: 110, cred: 17, label: 'Coil & Cask',       quip: 'The Market stocks attachments. Steam grates hiss beneath the halls.' },
+    { tier: 7, cost: 2160, shards: 122, cred: 24, label: 'Deep Chart',        quip: 'A brass pocket chart tracks rooms four chambers deep.' },
+    { tier: 8, cost: 4000, shards: 205, cred: 32, label: 'Midnight Gears',    quip: 'Great brass teeth turn behind the tower. Rest well.' },
   ];
 
   // --- Foundry Jobs (no rest mechanic) ---
@@ -1459,7 +1459,7 @@
       state.run.hp = Math.min(maxHP(), state.run.hp + heal);
       addPop(pl.x, pl.y - 26, `+${heal} HP`, '#7cf2c0', true);
       logMsg(`Found a warm steam valve (+${heal} HP).`);
-    } else if (perk === 'vault') {
+    } else if (perk === 'treasury') {
       const bonus = 45 + state.tier * 14;
       state.run.cu += bonus;
       addPop(pl.x, pl.y - 26, `+${fmtCu(bonus)}`, '#f6d47a', true);
@@ -1550,7 +1550,7 @@
     pillars = tpl.pillars.map(p => Object.assign({}, p));
 
     // Smashable Supply Crates (always smashable, even post-clear)
-    tpl.crates.slice(0, perk === 'vault' ? 4 : 3).forEach(p => {
+    tpl.crates.slice(0, perk === 'treasury' ? 4 : 3).forEach(p => {
       crates.push({ x: p.x, y: p.y, w: 32, h: 32, hp: 18, maxHp: 18, hitFlash: 0, smashed: false });
     });
 
@@ -1587,7 +1587,7 @@
         state: 'idle', timer: 1.1, windup: 0, windupMax: 1.0, atkKind: 'lunge',
         lungeVx: 0, lungeVy: 0, hitFlash: 0, stunT: 0, burnT: 0, burnTick: 0, slowT: 0,
         phase: 1, helperSpawned: false, elite: false,
-        cu: Math.round(180 * bountyLootMul), shards: Math.round(10 * bountyLootMul), walkT: 0,
+        cu: Math.round(110 * bountyLootMul), shards: Math.round(8 * bountyLootMul), walkT: 0,
       });
       logMsg('Heavy brass pistons thud behind the vaulted piers.');
     } else {
@@ -1604,8 +1604,8 @@
         const isElite = (state.tier >= 7 && roomNum >= 2 && i === 0);
         let hp = type === 'heavy' ? Math.round(baseHp * 1.45) : type === 'shield' ? Math.round(baseHp * 1.25) : type === 'gunner' ? Math.round(baseHp * 0.82) : baseHp;
         if (isElite) hp = Math.round(hp * 1.8);
-        const baseCu = 18 + state.tier * 4 + (type === 'shield' ? 6 : type === 'heavy' ? 10 : 0);
-        const baseSh = 3 + Math.floor(state.tier * 0.6);
+        const baseCu = 8 + state.tier * 2 + (type === 'shield' ? 3 : type === 'heavy' ? 5 : 0);
+        const baseSh = 1 + (type === 'shield' || type === 'heavy' ? 1 : 0);
         enemies.push({
           type, x: ex, y: ey, r: type === 'heavy' ? 20 : type === 'shield' ? 16 : (isElite ? 17 : 14),
           hp, maxHp: hp, vx: 0, vy: 0, ax: 0, ay: 1,
@@ -1614,8 +1614,8 @@
           slamR: 78,
           lungeVx: 0, lungeVy: 0, hitFlash: 0, stunT: 0, burnT: 0, burnTick: 0, slowT: 0,
           elite: isElite,
-          cu: Math.round(baseCu * (isElite ? 2.0 : 1.0) * bountyLootMul),
-          shards: Math.round(baseSh * (isElite ? 2.0 : 1.0) * bountyLootMul),
+          cu: Math.round(baseCu * (isElite ? 1.8 : 1.0) * bountyLootMul),
+          shards: Math.round(baseSh * (isElite ? 1.8 : 1.0) * bountyLootMul),
           walkT: Math.random() * 6,
         });
       }
@@ -1644,8 +1644,8 @@
         doors = [{ x: ROOM_W / 2 - 42, y: 0, w: 84, h: WALL_T + 8, perk: 'deep', label: nextIsFinal ? 'DEEPER FIGHT' : 'NEXT ROOM', color: '#f28b66' }];
       } else {
         doors = [
-          { x: ROOM_W * 0.28 - 40, y: 0, w: 80, h: WALL_T + 8, perk: 'vault', label: 'VAULT +pence', color: '#f5cd6d' },
-          { x: ROOM_W * 0.72 - 40, y: 0, w: 80, h: WALL_T + 8, perk: 'repair', label: 'REPAIR +HP', color: '#5be6b4' },
+          { x: ROOM_W * 0.28 - 40, y: 0, w: 80, h: WALL_T + 8, perk: 'treasury', label: 'TREASURY', color: '#f5cd6d' },
+          { x: ROOM_W * 0.72 - 40, y: 0, w: 80, h: WALL_T + 8, perk: 'repair', label: 'REPAIR', color: '#5be6b4' },
         ];
       }
       logMsg('Room cleared! Step into an unlocked door ahead.');
@@ -1816,7 +1816,7 @@
           hp: hHp, maxHp: hHp, vx: 0, vy: 0, ax: 0, ay: 1,
           state: 'idle', timer: 1.1, windup: 0, windupMax: 0.78, atkKind: 'strike',
           slamR: 0, lungeVx: 0, lungeVy: 0, hitFlash: 0, stunT: 0, burnT: 0, burnTick: 0, slowT: 0,
-          elite: false, cu: Math.round(24 * bLoot), shards: Math.round(4 * bLoot), walkT: 0,
+          elite: false, cu: Math.round(14 * bLoot), shards: Math.round(1 * bLoot), walkT: 0,
         });
       }
     }
@@ -1872,8 +1872,8 @@
     burst(c.x + c.w / 2, c.y + c.h / 2, '#c7975c', 6, 80);
     if (c.hp <= 0) {
       c.smashed = true;
-      const gain = 14 + state.tier * 4;
-      const sh = Math.random() < 0.45 ? 1 : 0;
+      const gain = 6 + state.tier * 2;
+      const sh = Math.random() < 0.20 ? 1 : 0;
       if (state.run) { state.run.cu += gain; state.run.shards += sh; }
       addPop(c.x + c.w / 2, c.y, sh ? `+${fmtCu(gain)} · ◆1` : `+${fmtCu(gain)}`, '#f5d27b');
       if (state.run && state.run.hp < maxHP() && Math.random() < 0.28) {
@@ -1894,7 +1894,7 @@
     burst(g.x, g.y - 6, '#7ef6ec', 6, 90);
     if (g.hp <= 0) {
       g.smashed = true;
-      const sh = 2 + Math.floor(Math.random() * 3);
+      const sh = 1 + (Math.random() < 0.5 ? 1 : 0);
       const heal = 18;
       if (state.run) {
         state.run.shards += sh;
