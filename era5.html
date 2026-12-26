@@ -177,7 +177,7 @@
     { tier: 2, cost: 300,  shards: 21,  cred: 3,  label: 'Shaded Form',       quip: 'Crisper shadows sharpen the street. Loose scrap glints by the curb.' },
     { tier: 3, cost: 420,  shards: 25,  cred: 5,  label: 'Gaslight & Echo',   quip: 'Warm lamps pool over the stone. Hold to charge a heavier swing.' },
     { tier: 4, cost: 560,  shards: 40,  cred: 8,  label: 'Ward & Side Doors', quip: 'A new watchman walks the square. Signs glow and halls branch ahead.' },
-    { tier: 5, cost: 1180, shards: 75,  cred: 12, label: 'Steam & Steel',     quip: 'Foundry steam rises thick. The sparring ring is open for training.' },
+    { tier: 5, cost: 1180, shards: 75,  cred: 12, label: 'Steam & Steel',     quip: 'Foundry steam rises thick. Strikes land with heavier weight.' },
     { tier: 6, cost: 1780, shards: 110, cred: 17, label: 'Coil & Cask',       quip: 'The Market stocks attachments. Steam grates hiss beneath the halls.' },
     { tier: 7, cost: 2160, shards: 122, cred: 24, label: 'Deep Chart',        quip: 'A brass pocket chart tracks rooms four chambers deep.' },
     { tier: 8, cost: 4000, shards: 205, cred: 32, label: 'Midnight Gears',    quip: 'Great brass teeth turn behind the tower. Rest well.' },
@@ -687,8 +687,8 @@
     { id: 'f_ten_se',   x: 978,  y: 706, w: 196, h: 104, roof: '#594e5c', trim: '#807185', kind: 'rowhouse' },
   ];
 
-  // Interactive Sparring Ring pad (T5+, tucked into gritty SW back-alley courtyard)
-  const RING_PAD = { id: 'ring', label: 'RING', x: 116, y: 706, w: 92, h: 74, doorX: 162, doorY: 743, action: 'TRAIN', reqTier: 5 };
+  // Interactive Sparring Ring pad (T1+, tucked into gritty SW back-alley courtyard)
+  const RING_PAD = { id: 'ring', label: 'RING', x: 116, y: 706, w: 92, h: 74, doorX: 162, doorY: 743, action: 'TRAIN', reqTier: 1 };
 
   const TOWN_LAMPS = [
     // Roundabout perimeter radial gaslights
