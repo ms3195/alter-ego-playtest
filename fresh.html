@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>ALTER EGO</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%2312151e'/%3E%3Crect x='4' y='4' width='8' height='8' fill='%237ce8ff'/%3E%3C/svg%3E">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -383,7 +384,7 @@
     display: none;
     position: fixed;
     left: 50%;
-    top: 14px;
+    top: 52px;
     transform: translateX(-50%);
     background: #1f2738;
     color: #f4e6b8;
@@ -488,7 +489,7 @@
   </div>
 
   <div id="devStrip">
-    <span id="devLabel">DEV TOOLS: v0.9.0</span>
+    <span id="devLabel">DEV TOOLS: v0.9.1</span>
     <div class="dev-btns">
       <button id="devPlus" class="dev-btn">+999</button>
       <button id="devSkip" class="dev-btn">Skip Tier</button>
@@ -530,14 +531,34 @@
 
     const QUIPS = {
       1:  'A damp cave. Bold artistic direction.',
+      2:  'Time exists now. Terrible news.',
+      3:  'Even unconscious, there is paperwork.',
       4:  'Buttons. Society has peaked.',
+      5:  'A bag. Finally, somewhere to hoard lint.',
+      6:  'Someone started keeping notes on me.',
+      7:  'Retail therapy, but grimier.',
       8:  'Did that rock just make a noise?',
+      9:  'Borders got a tint. Rent probably doubled.',
+      10: 'A slate rectangle. Very avant-garde.',
+      11: 'Outlines. We are basically a sketchbook.',
       12: 'Someone spilled paper under my feet.',
       13: 'Wow, I gained some weight.',
       14: 'Since when were there ledges up there?',
+      15: 'Crates. Smash them before they unionize.',
+      16: 'The street got longer. My knees noticed.',
+      17: 'Three swings and a dash. Fancy.',
+      18: 'Graph paper. Someone brought a ruler.',
       19: 'Everything feels suspiciously rectangular.',
+      20: 'Finger bolts. Reading paid off.',
+      21: 'Loose scrap everywhere. Tidy town.',
+      22: 'Hills in the distance. Still not leaving.',
+      23: 'Clouds drift. I carry salt pouches.',
       24: 'Finally, a sky that tried.',
+      25: 'Flying things now. Great.',
+      26: 'Torches, trees, and shadows. Cozy.',
       27: 'Same street. Twice the pixels. No complaints.',
+      28: 'A tavern. And dice that know what time it is.',
+      29: 'Weather. Just what the hair needed.',
       30: 'Look at those beams. Practically civilized.'
     };
 
@@ -568,7 +589,7 @@
       { id: 'job_haul',   name: 'Haul wet stones',  hours: 6, basePay: 26, req: null,               gain: { str: 0 }, desc: 'Honest misery. Always open.' },
       { id: 'job_press',  name: 'Lift beam press',  hours: 4, basePay: 30, req: { str: 2 },         gain: { str: 1 }, desc: 'Requires STR 2.' },
       { id: 'job_wire',   name: 'String trip-line', hours: 4, basePay: 34, req: { dex: 2 },         gain: { dex: 1 }, desc: 'Requires DEX 2.' },
-      { id: 'job_watch',  name: 'Long wall watch',  hours: 6, basePay: 42, req: { sta: 3 },         gain: { sta: 1 }, desc: 'Requires STA 3.' },
+      { id: 'job_watch',  name: 'Long wall watch',  hours: 6, basePay: 42, req: { sta: 2 },         gain: { sta: 1 }, desc: 'Requires STA 2.' },
       { id: 'job_tally',  name: 'Audit toll book',  hours: 4, basePay: 38, req: { int: 2 },         gain: { int: 1 }, desc: 'Requires INT 2.' },
       { id: 'job_anvil',  name: 'Hammer iron bar',  hours: 6, basePay: 56, req: { str: 4 },         gain: { str: 1 }, desc: 'Requires STR 4.' },
       { id: 'job_ledger', name: 'Draft aqueduct',   hours: 6, basePay: 60, req: { int: 4 },         gain: { int: 1 }, desc: 'Requires INT 4.' }
@@ -617,7 +638,7 @@
       const pixelScale = (t >= 27) ? 1 : (t >= 19 ? 2 : 0);
       const audioTier = (t >= 29) ? 4 : (t >= 24 ? 3 : (t >= 17 ? 2 : (t >= 8 ? 1 : 0)));
       const costShards = t < 3 ? 0 : Math.min(24, Math.floor(2 + (t - 2) * 0.75));
-      const costCoins = t < 2 ? 0 : Math.floor(10 + (t - 1) * (t < 10 ? 12 : (t < 20 ? 22 : 34)));
+      const costCoins = t < 2 ? 0 : Math.round(10 + (t - 1) * 10 + Math.pow(t - 1, 1.55) * 1.4);
 
       TIERS.push({
         t,
@@ -635,7 +656,7 @@
         hasBag: t >= 5,
         hasLogStrip: t >= 6,
         hasNoHitBonus: t >= 6,
-        hasEvolve: t >= 7,
+        hasEvolve: t >= 2,
         hasShop: t >= 7,
         hasAudio: t >= 8,
         hasMarket: t >= 8,
@@ -870,8 +891,8 @@
     }
 
     function recalcMaxHp(healRatio) {
-      const prev = state.maxHp || 24;
-      const base = 20 + state.stats.sta * 4 + (state.tier >= 10 ? Math.floor(state.tier * 0.8) : 0);
+      const prev = state.maxHp || 25;
+      const base = 20 + state.stats.sta * 5 + (state.tier >= 10 ? Math.floor(state.tier * 0.8) : 0);
       state.maxHp = Math.max(16, base);
       if (healRatio) state.hp = Math.min(state.maxHp, Math.round(state.hp * (state.maxHp / prev)));
       else state.hp = Math.min(state.maxHp, state.hp);
@@ -1037,6 +1058,8 @@
           hp, maxHp: hp,
           atk: Math.max(3, Math.round(3 + state.tier * 0.32 + (kind === 'brute' ? 3 : 0))),
           atkCd: 0.9 + Math.random() * 0.8,
+          windup: 0,
+          windupType: '',
           hitFlash: 0,
           stagger: 0,
           phase: Math.random() * Math.PI * 2,
@@ -1200,8 +1223,9 @@
       if (DATA.QUIPS[state.tier]) {
         pushLog(DATA.QUIPS[state.tier], 'quip');
         toast(DATA.QUIPS[state.tier]);
-      } else {
-        pushLog('Something shifted. Hard to say what.', '');
+      }
+      if (state.tier === 15) {
+        pushLog('Supply crates on the street can be smashed for ' + DATA.CURRENCY_LABEL + '.', 'good');
       }
       save();
       return true;
@@ -1284,17 +1308,19 @@
     function useConsumable(kind) {
       if (kind === 'wrap' && state.wraps > 0 && state.hp < state.maxHp) {
         state.wraps -= 1;
-        state.hp = Math.min(state.maxHp, state.hp + 18);
+        const amt = 18 + state.stats.int * 2;
+        state.hp = Math.min(state.maxHp, state.hp + amt);
         AUDIO.sfx('ui', state.tier);
-        pushLog('Used WRAP. Still mildly damp.', 'good');
+        pushLog('Used WRAP (+' + amt + ' HP). Still mildly damp.', 'good');
         save();
         return true;
       }
       if (kind === 'tonic' && state.tonics > 0 && state.hp < state.maxHp) {
         state.tonics -= 1;
-        state.hp = Math.min(state.maxHp, state.hp + 40);
+        const amt = 40 + state.stats.int * 3;
+        state.hp = Math.min(state.maxHp, state.hp + amt);
         AUDIO.sfx('ui', state.tier);
-        pushLog('Drank Herb Tonic. Tastes like regret.', 'good');
+        pushLog('Drank Herb Tonic (+' + amt + ' HP). Tastes like regret.', 'good');
         save();
         return true;
       }
@@ -1491,7 +1517,7 @@
       if (input.left) moveDir -= 1;
       if (input.right) moveDir += 1;
 
-      if (td.hasDash && input.dashPressed && p.dashCd <= 0 && p.dashTimer <= 0) {
+      if (td.hasDash && state.phase === 'night' && input.dashPressed && p.dashCd <= 0 && p.dashTimer <= 0) {
         p.dashTimer = 0.14;
         p.dashCd = Math.max(0.45, 0.9 - state.stats.sta * 0.045);
         p.invuln = Math.max(p.invuln, 0.18);
@@ -1511,9 +1537,9 @@
         }
       }
 
-      // Jump (proportional to vS = 205 -> tight ~65px jump)
-      const gravity = 520;
-      const jumpVel = -260;
+      // Jump derived from DATA.VS = 205 -> tight ~65px jump height
+      const gravity = DATA.VS * 2.54;
+      const jumpVel = -(DATA.VS * 1.27);
       if (input.jumpPressed && p.onGround) {
         p.vy = jumpVel;
         p.onGround = false;
@@ -1617,10 +1643,13 @@
               spawnParticles(pr.x, pr.y, '#7ce8ff', 6);
               if (e.hp <= 0) {
                 e.alive = false;
-                state.nightCoinsBank += 9 + Math.floor(state.tier * 1.2);
-                state.nightShardsBank += 1;
+                const cg = 9 + Math.floor(state.tier * 1.2) + (e.kind === 'brute' ? 12 : 0);
+                const sg = e.kind === 'brute' ? 2 : (Math.random() < 0.4 ? 1 : 0);
+                state.nightCoinsBank += cg;
+                state.nightShardsBank += sg;
                 state.earnedCoins = true;
-                state.earnedShards = true;
+                if (sg > 0) state.earnedShards = true;
+                state.nightKills += 1;
                 if (state.enemies.every(en => !en.alive)) {
                   state.nightCleared = true;
                   pushLog('Street quiet. Reach the East gate.', 'good');
@@ -1638,49 +1667,66 @@
         if (dead) state.projectiles.splice(i, 1);
       }
 
-      // Enemies update
+      // Enemies update with 0.28-0.32s windup telegraphs
       if (state.phase === 'night') {
         for (const e of state.enemies) {
           if (!e.alive) continue;
           if (e.hitFlash > 0) e.hitFlash -= dt;
-          if (e.stagger > 0) { e.stagger -= dt; continue; }
+          if (e.stagger > 0) { e.stagger -= dt; e.windup = 0; continue; }
           if (e.atkCd > 0) e.atkCd -= dt;
 
           const dx = (p.x + p.w * 0.5) - (e.x + e.w * 0.5);
           e.facing = dx >= 0 ? 1 : -1;
 
+          if (e.windup > 0) {
+            e.windup -= dt;
+            if (e.windup <= 0) {
+              if (e.windupType === 'shoot') {
+                e.atkCd = 2.0;
+                state.projectiles.push({
+                  from: 'enemy',
+                  x: e.x + (e.facing > 0 ? e.w : 0),
+                  y: e.y - 16,
+                  vx: e.facing * 130,
+                  vy: 0,
+                  dmg: e.atk,
+                  life: 2.0,
+                  color: '#ff8a8a'
+                });
+              } else if (Math.abs(dx) < 26 && Math.abs(p.y - e.y) < 30 && p.invuln <= 0) {
+                e.atkCd = 1.05;
+                damagePlayer(e.atk);
+              } else {
+                e.atkCd = 0.65;
+              }
+            }
+            continue;
+          }
+
           if (e.kind === 'swooper') {
             e.phase += dt * 3.5;
             e.y = e.baseY + Math.sin(e.phase) * 18;
-            if (Math.abs(dx) > 18) e.x += e.facing * 42 * dt;
+            if (Math.abs(dx) > 18) e.x += e.facing * 54 * dt;
           } else if (e.kind === 'shooter') {
-            if (Math.abs(dx) < 80) e.x -= e.facing * 26 * dt;
-            else if (Math.abs(dx) > 140) e.x += e.facing * 26 * dt;
+            if (Math.abs(dx) < 80) e.x -= e.facing * 32 * dt;
+            else if (Math.abs(dx) > 140) e.x += e.facing * 32 * dt;
             if (e.atkCd <= 0 && Math.abs(dx) < 200) {
-              e.atkCd = 2.1;
-              state.projectiles.push({
-                from: 'enemy',
-                x: e.x + (e.facing > 0 ? e.w : 0),
-                y: e.y - 16,
-                vx: e.facing * 125,
-                vy: 0,
-                dmg: e.atk,
-                life: 2.0,
-                color: '#ff8a8a'
-              });
+              e.windup = 0.32;
+              e.windupType = 'shoot';
+              continue;
             }
           } else {
-            const spd = e.kind === 'shield' ? 30 : (e.kind === 'brute' ? 36 : 44);
+            const spd = e.kind === 'shield' ? 36 : (e.kind === 'brute' ? 42 : 50);
             if (Math.abs(dx) > 18) e.x += e.facing * spd * dt;
           }
 
           if (e.x < 10) e.x = 10;
           if (e.x > maxW - e.w - 10) e.x = maxW - e.w - 10;
 
-          // Contact attack
-          if (Math.abs(dx) < 18 && Math.abs(p.y - e.y) < 26 && e.atkCd <= 0 && p.invuln <= 0) {
-            e.atkCd = 1.05;
-            damagePlayer(e.atk);
+          // Start melee windup telegraph
+          if (Math.abs(dx) < 22 && Math.abs(p.y - e.y) < 28 && e.atkCd <= 0 && p.invuln <= 0) {
+            e.windup = 0.30;
+            e.windupType = 'melee';
           }
         }
       }
@@ -1691,7 +1737,7 @@
       const dmg = Math.max(1, raw - getArmorDef() - (state.stewBuff ? 2 : 0));
       state.hp -= dmg;
       state.nightHitsTaken += 1;
-      p.invuln = 0.7;
+      p.invuln = 0.65 + state.stats.sta * 0.03;
       p.hitFlash = 0.2;
       spawnParticles(p.x + 8, p.y - 14, '#ff7777', 6);
       AUDIO.sfx('hurt', state.tier);
@@ -2017,10 +2063,19 @@
               // Door
               drawPxRect(ctx, bx + b.w * 0.5 - 7, GY - 20, 14, 20, '#4a3525', ps);
             }
-            ctx.fillStyle = td.artMode === 'paper' ? '#241f1a' : '#fff8e8';
             ctx.font = 'bold 8px monospace';
             ctx.textAlign = 'center';
-            ctx.fillText(b.label, bx + b.w * 0.5, GY - b.h - 14);
+            const lx = bx + b.w * 0.5;
+            const ly = GY - b.h - 18;
+            if (td.artMode !== 'paper') {
+              const lw = ctx.measureText(b.label).width + 6;
+              ctx.fillStyle = 'rgba(18, 22, 32, 0.78)';
+              ctx.fillRect(lx - lw * 0.5, ly - 8, lw, 10);
+              ctx.fillStyle = '#fff8e8';
+            } else {
+              ctx.fillStyle = '#241f1a';
+            }
+            ctx.fillText(b.label, lx, ly);
           });
         }
       }
@@ -2059,6 +2114,18 @@
             ctx.font = 'bold 8px monospace';
             ctx.textAlign = 'center';
             ctx.fillText('WAKE UP', gx + 16, GY - 58);
+          });
+        } else if (s.nightCleared) {
+          // Off-screen → WAKE UP edge indicator
+          withCtx(octx, (ctx) => {
+            ctx.fillStyle = 'rgba(18, 22, 34, 0.85)';
+            ctx.fillRect(W - 64, 10, 58, 14);
+            ctx.strokeStyle = '#7ce8ff';
+            ctx.strokeRect(W - 64.5, 10.5, 58, 14);
+            ctx.fillStyle = '#bff5ff';
+            ctx.font = 'bold 8px monospace';
+            ctx.textAlign = 'right';
+            ctx.fillText('→ WAKE UP', W - 10, 20);
           });
         }
       }
@@ -2121,11 +2188,13 @@
                 ctx.fillStyle = 'rgba(0,0,0,0.35)';
                 ctx.fillRect(ex + 2, GY - 2, e.w - 4, 3);
               }
+              const lean = e.windup > 0 ? e.facing * 2 : 0;
               const body = e.hitFlash > 0 ? '#ffffff'
-                : (e.kind === 'shield' ? '#586985' : (e.kind === 'brute' ? '#853c48' : (e.kind === 'swooper' ? '#7a5899' : '#a84b58')));
-              drawPxRect(ctx, ex, e.y - e.h, e.w, e.h, body, ps);
+                : (e.windup > 0 && Math.floor(e.windup * 20) % 2 === 0 ? '#ffd166'
+                : (e.kind === 'shield' ? '#586985' : (e.kind === 'brute' ? '#853c48' : (e.kind === 'swooper' ? '#7a5899' : '#a84b58'))));
+              drawPxRect(ctx, ex + lean, e.y - e.h, e.w, e.h, body, ps);
               if (e.kind === 'shield') {
-                const sx = e.facing > 0 ? ex + e.w - 3 : ex - 2;
+                const sx = e.facing > 0 ? ex + lean + e.w - 3 : ex + lean - 2;
                 drawPxRect(ctx, sx, e.y - e.h + 4, 5, e.h - 6, '#cfd8e6', ps);
               }
               // Tiny HP bar
@@ -2173,11 +2242,13 @@
           drawPxRect(ctx, px + 9, py - 6, 4, 6, '#382c24', ps);
         }
 
-        // Sword swing arc
+        // Sword swing arc (combo 1/2/3 visual escalation)
         if (p.atkTimer > 0) {
-          ctx.fillStyle = p.combo === 3 ? '#7ce8ff' : '#fff2b2';
-          const sx = p.facing > 0 ? px + p.w : px - 22;
-          ctx.fillRect(sx, py - 20, 22, 5);
+          ctx.fillStyle = p.combo === 3 ? '#7ce8ff' : (p.combo === 2 ? '#ffe066' : '#fff2b2');
+          const aw = p.combo === 3 ? 28 : (p.combo === 2 ? 24 : 18);
+          const ah = p.combo === 3 ? 7 : (p.combo === 2 ? 6 : 4);
+          const sx = p.facing > 0 ? px + p.w : px - aw;
+          ctx.fillRect(sx, py - 20 - (p.combo - 1), aw, ah);
         }
 
         // Speech bubble (T16+)
@@ -2250,6 +2321,7 @@
       el.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         AUDIO.ensure();
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
         activePointers.set(e.pointerId, key);
         intent[key] = true;
         el.classList.add('active');
@@ -2257,8 +2329,12 @@
       const release = (e) => {
         if (activePointers.get(e.pointerId) === key) {
           activePointers.delete(e.pointerId);
-          intent[key] = false;
-          el.classList.remove('active');
+          let stillHeld = false;
+          for (const v of activePointers.values()) { if (v === key) { stillHeld = true; break; } }
+          if (!stillHeld) {
+            intent[key] = false;
+            el.classList.remove('active');
+          }
         }
       };
       el.addEventListener('pointerup', release);
@@ -2406,16 +2482,25 @@
 
   function openBag() {
     const s = SIM.getState();
+    const td = DATA.getTier(s.tier);
     openModal('BAG', (body) => {
-      const grid = document.createElement('div');
-      grid.className = 'stat-grid';
-      ['str', 'dex', 'sta', 'int'].forEach(k => {
-        const box = document.createElement('div');
-        box.className = 'stat-box';
-        box.innerHTML = '<div class="stat-k">' + k.toUpperCase() + '</div><div class="stat-v">' + s.stats[k] + '</div>';
-        grid.appendChild(box);
-      });
-      body.appendChild(grid);
+      // Progressive stat reveal: hide each stat until an upgrade path exists or stat > 1
+      const unlocked = [];
+      if (s.stats.str > 1 || td.hasStrJob || td.hasMarket || td.hasArena) unlocked.push('str');
+      if (s.stats.dex > 1 || s.tier >= 6 || td.hasMarket || td.hasArena) unlocked.push('dex');
+      if (s.stats.sta > 1 || s.tier >= 6 || td.hasMarket) unlocked.push('sta');
+      if (s.stats.int > 1 || s.tier >= 6 || td.hasMarket || td.hasLibrary) unlocked.push('int');
+      if (unlocked.length > 0) {
+        const grid = document.createElement('div');
+        grid.className = 'stat-grid';
+        unlocked.forEach(k => {
+          const box = document.createElement('div');
+          box.className = 'stat-box';
+          box.innerHTML = '<div class="stat-k">' + k.toUpperCase() + '</div><div class="stat-v">' + s.stats[k] + '</div>';
+          grid.appendChild(box);
+        });
+        body.appendChild(grid);
+      }
 
       const gear = document.createElement('div');
       gear.className = 'row-item';
@@ -2428,7 +2513,7 @@
         if (s.wraps > 0) {
           const r = document.createElement('div');
           r.className = 'row-item';
-          r.innerHTML = '<div><div>WRAP (x' + s.wraps + ')</div><div class="row-sub">+18 HP</div></div>';
+          r.innerHTML = '<div><div>WRAP (x' + s.wraps + ')</div><div class="row-sub">+' + (18 + s.stats.int * 2) + ' HP</div></div>';
           const b = document.createElement('button');
           b.className = 'mini-btn'; b.textContent = 'USE';
           b.onclick = () => { SIM.useConsumable('wrap'); openBag(); syncUI(); };
@@ -2437,7 +2522,7 @@
         if (s.tonics > 0) {
           const r = document.createElement('div');
           r.className = 'row-item';
-          r.innerHTML = '<div><div>Herb Tonic (x' + s.tonics + ')</div><div class="row-sub">+40 HP</div></div>';
+          r.innerHTML = '<div><div>Herb Tonic (x' + s.tonics + ')</div><div class="row-sub">+' + (40 + s.stats.int * 3) + ' HP</div></div>';
           const b = document.createElement('button');
           b.className = 'mini-btn'; b.textContent = 'USE';
           b.onclick = () => { SIM.useConsumable('tonic'); openBag(); syncUI(); };
@@ -2486,6 +2571,7 @@
     openModal('WORK SHIFTS', (body) => {
       DATA.JOBS.forEach(job => {
         if (job.req && job.req.str === 2 && !td.hasStrJob) return;
+        if (job.req && (job.req.str === 4 || job.req.int === 4) && s.tier < 10) return;
         if (job.req && !job.req.str && s.tier < 6) return;
         const ok = SIM.canWorkJob(job);
         const fits = s.clock + job.hours * 60 <= DATA.DAY_END;
@@ -2550,12 +2636,18 @@
 
       const r3 = document.createElement('div');
       r3.className = 'row-item';
-      const winOdds = Math.min(80, 42 + s.stats.int * 4);
-      r3.innerHTML = '<div><div>Dice Wager (25 ' + DATA.CURRENCY_LABEL + ')</div><div class="row-sub">Win odds: ' + winOdds + '% (INT-scaled).</div></div>';
+      const winOdds = Math.min(60, 42 + s.stats.int * 3);
+      const canRollTime = s.clock + 60 <= DATA.DAY_END;
+      r3.innerHTML = '<div><div>Dice Wager (25 ' + DATA.CURRENCY_LABEL + ', 1h)</div><div class="row-sub">Win odds: ' + winOdds + '% (INT-scaled).</div></div>';
       const b3 = document.createElement('button');
       b3.className = 'mini-btn'; b3.textContent = 'ROLL';
-      b3.disabled = s.coins < 25;
+      b3.disabled = s.coins < 25 || !canRollTime;
       b3.onclick = () => {
+        if (s.clock + 60 > DATA.DAY_END) {
+          SIM.pushLog('Too late for dice. Daylight is gone.', 'warn');
+          openTavern(); syncUI(); return;
+        }
+        s.clock += 60;
         s.coins -= 25;
         if (Math.random() * 100 < winOdds) {
           SIM.addCoins(50);
@@ -2573,14 +2665,15 @@
     const s = SIM.getState();
     openModal('LIBRARY', (body) => {
       const done = s.libraryDoneDay === s.day;
+      const cost = 20 + (s.stats.int - 1) * 18;
       const r = document.createElement('div');
       r.className = 'row-item';
-      r.innerHTML = '<div><div>Study Notes (2h)</div><div class="row-sub">+1 INT, costs 20 ' + DATA.CURRENCY_LABEL + '.</div></div>';
+      r.innerHTML = '<div><div>Study Notes (2h)</div><div class="row-sub">+1 INT, costs ' + cost + ' ' + DATA.CURRENCY_LABEL + '.</div></div>';
       const b = document.createElement('button');
       b.className = 'mini-btn'; b.textContent = done ? 'DONE' : 'STUDY';
-      b.disabled = done || s.coins < 20 || s.clock + 120 > DATA.DAY_END;
+      b.disabled = done || s.coins < cost || s.clock + 120 > DATA.DAY_END;
       b.onclick = () => {
-        s.coins -= 20; s.clock += 120;
+        s.coins -= cost; s.clock += 120;
         s.stats.int = Math.min(20, s.stats.int + 1);
         s.libraryDoneDay = s.day;
         SIM.pushLog('Read something dense. +1 INT.', 'good');
@@ -2618,10 +2711,32 @@
     });
   }
 
+  function openEvolveModal() {
+    const s = SIM.getState();
+    const td = DATA.getTier(s.tier);
+    openModal('EVOLVE', (body) => {
+      const r = document.createElement('div');
+      r.className = 'row-item';
+      if (s.tier >= DATA.MAX_TIER) {
+        r.innerHTML = '<div><div>Max Reached</div><div class="row-sub">More ahead in the next update.</div></div>';
+      } else {
+        const afford = s.coins >= td.costCoins && s.shards >= td.costShards;
+        r.innerHTML = '<div><div>Next Upgrade</div><div class="row-sub">Cost: ' + td.costCoins + ' ' + DATA.CURRENCY_LABEL + ', ' + td.costShards + ' ◆</div></div>';
+        const b = document.createElement('button');
+        b.className = 'mini-btn alt';
+        b.textContent = 'EVOLVE';
+        b.disabled = !afford;
+        b.onclick = () => { SIM.evolve(); closeModal(); syncUI(); };
+        r.appendChild(b);
+      }
+      body.appendChild(r);
+    });
+  }
+
   window.__aeOpenBuilding = function(action) {
     if (action === 'sleep') SIM.enterNight();
     else if (action === 'jobs') openJobs();
-    else if (action === 'evolve') { SIM.evolve(); }
+    else if (action === 'evolve') openEvolveModal();
     else if (action === 'shop' || action === 'market') openShopCategory('market', 'MARKET');
     else if (action === 'weapons') openShopCategory('weapons', 'WEAPONS');
     else if (action === 'armor') openShopCategory('armor', 'ARMOR');
@@ -2641,7 +2756,7 @@
     if (cmd.includes('get ye flask') || cmd.includes('flask')) {
       SIM.pushLog("You can't get ye flask. Obviously.", 'quip');
     } else if (cmd === 'help' || cmd === '?') {
-      SIM.pushLog('Commands: look, take, push, go, work, sleep, wake, flee, help', '');
+      SIM.pushLog('Commands: look, take, push, go, work, sleep, wake, flee' + (s.tier >= 2 ? ', evolve' : '') + ', help', '');
     } else if (cmd === 'look') {
       s.caveLooked = true;
       SIM.pushLog('Stone floor. Loose flint by the wall. A heavy slab blocks a gap.', '');
@@ -2676,9 +2791,15 @@
       }
     } else if (cmd === 'sleep') {
       SIM.enterNight();
+    } else if (cmd === 'evolve') {
+      if (s.phase !== 'day') SIM.pushLog('Not while asleep.', 'warn');
+      else if (s.tier >= 2) SIM.evolve();
+      else SIM.pushLog('Nothing to evolve yet.', '');
     } else if (cmd === 'wake' || cmd === 'wake up') {
-      if (s.phase === 'night') SIM.queueTransition('finishNight', { mode: 'wake' });
-      else SIM.pushLog('You are already awake, sadly.', '');
+      if (s.phase === 'night') {
+        if (!s.nightCleared) SIM.pushLog('Still company here. Fight or flee.', 'warn');
+        else SIM.queueTransition('finishNight', { mode: 'wake' });
+      } else SIM.pushLog('You are already awake, sadly.', '');
     } else if (cmd === 'flee') {
       if (s.phase === 'night') SIM.queueTransition('finishNight', { mode: 'flee' });
       else SIM.pushLog('Fleeing from daylight? Dramatic.', '');
@@ -2737,7 +2858,7 @@
       }
       // Single WAKE UP rule: on T24+ Night the East Exit Gate IS the single WAKE UP doorway!
       if (!td.hasNightScroll) {
-        addBtn('WAKE UP', 'night', () => SIM.queueTransition('finishNight', { mode: 'wake' }));
+        addBtn('WAKE UP', 'night', () => SIM.queueTransition('finishNight', { mode: 'wake' }), !s.nightCleared);
       }
       addBtn('FLEE', 'danger', () => SIM.queueTransition('finishNight', { mode: 'flee' }));
       if (s.wraps > 0 && s.hp < s.maxHp) addBtn('WRAP (' + s.wraps + ')', '', () => SIM.useConsumable('wrap'));
@@ -2791,9 +2912,15 @@
     if (td.hasSideMove) {
       if (s.phase === 'day') {
         const near = SIM.getNearestBuilding();
-        el.sceneText.textContent = near
-          ? ('Standing at ' + near.label + '. Tap INTERACT.')
-          : 'Walk to a doorway and tap INTERACT.';
+        if (near && near.action === 'evolve') {
+          el.sceneText.textContent = s.tier >= DATA.MAX_TIER
+            ? 'EVOLVE: More ahead in the next update.'
+            : ('EVOLVE: ' + td.costCoins + ' ' + DATA.CURRENCY_LABEL + ', ' + td.costShards + ' ◆ — Tap INTERACT');
+        } else {
+          el.sceneText.textContent = near
+            ? ('Standing at ' + near.label + '. Tap INTERACT.')
+            : 'Walk to a doorway and tap INTERACT.';
+        }
       } else {
         el.sceneText.textContent = td.hasNightScroll && s.nightCleared
           ? 'Gate open to the east.'
@@ -2833,7 +2960,7 @@
 
     // Touch controls (T13+)
     el.touchControls.classList.toggle('visible', td.hasSideMove);
-    el.btnDash.style.display = td.hasDash ? '' : 'none';
+    el.btnDash.style.display = (td.hasDash && s.phase === 'night') ? '' : 'none';
     el.btnAct.textContent = s.phase === 'night' ? 'ATK' : 'INTERACT';
     el.btnAct.classList.toggle('night', s.phase === 'night');
 
@@ -2881,25 +3008,27 @@
   // Main loop with atomic end-of-frame transition queue
   let lastT = performance.now();
   function loop(now) {
-    const dt = (now - lastT) / 1000;
-    lastT = now;
+    try {
+      const dt = (now - lastT) / 1000;
+      lastT = now;
 
-    SIM.step(dt, INPUT.intent);
-    const s = SIM.getState();
-    const td = DATA.getTier(s.tier);
-    if (td.hasCanvas) RENDER.render(el.canvas, now / 1000);
+      SIM.step(dt, INPUT.intent);
+      const s = SIM.getState();
+      const td = DATA.getTier(s.tier);
+      if (td.hasCanvas) RENDER.render(el.canvas, now / 1000);
 
-    if (SIM.processTransitions()) {
-      INPUT.clearAll();
-      syncUI();
-    } else if (td.hasSideMove && s.phase === 'night') {
-      // Keep HP meter live during combat
-      el.hpText.textContent = Math.max(0, Math.floor(s.hp)) + '/' + s.maxHp;
-      el.hpFill.style.width = Math.max(0, Math.min(100, (s.hp / s.maxHp) * 100)) + '%';
-      el.timeText.textContent = 'BANK ' + s.nightCoinsBank;
+      if (SIM.processTransitions()) {
+        INPUT.clearAll();
+        syncUI();
+      } else if (td.hasSideMove && s.phase === 'night') {
+        // Keep HP meter live during combat
+        el.hpText.textContent = Math.max(0, Math.floor(s.hp)) + '/' + s.maxHp;
+        el.hpFill.style.width = Math.max(0, Math.min(100, (s.hp / s.maxHp) * 100)) + '%';
+        el.timeText.textContent = 'BANK ' + s.nightCoinsBank;
+      }
+    } finally {
+      requestAnimationFrame(loop);
     }
-
-    requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
 })();
