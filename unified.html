@@ -522,8 +522,30 @@
     </div>
   </div>
 
+  <!-- HOME Modal -->
+  <div id="home-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">HOME</span>
+        <button class="modal-close" type="button" data-close="home-modal">CLOSE</button>
+      </div>
+      <div id="home-body"></div>
+    </div>
+  </div>
+
+  <!-- JOB Modal -->
+  <div id="job-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">JOB</span>
+        <button class="modal-close" type="button" data-close="job-modal">CLOSE</button>
+      </div>
+      <div id="job-body"></div>
+    </div>
+  </div>
+
   <div id="dev-bar">
-    <span id="dev-label">DEV TOOLS: v0.7.0</span>
+    <span id="dev-label">DEV TOOLS: v0.7.1</span>
     <div class="dev-btns">
       <button id="dev-plus" class="dev-btn" type="button">+999</button>
       <button id="dev-skip" class="dev-btn" type="button">Skip Tier</button>
@@ -541,7 +563,7 @@
      Internal tier numbers (1..18, extensible to 46+) NEVER
      appear in visible player text.
      ========================================================= */
-  const VERSION = 'v0.7.0';
+  const VERSION = 'v0.7.1';
   const SAVE_KEY = 'alter_ego_unified_v070';
   const MAX_TIER = 18;
 
@@ -784,6 +806,10 @@
   const elEvolveBody  = document.getElementById('evolve-body');
   const elShopModal   = document.getElementById('shop-modal');
   const elShopBody    = document.getElementById('shop-body');
+  const elHomeModal   = document.getElementById('home-modal');
+  const elHomeBody    = document.getElementById('home-body');
+  const elJobModal    = document.getElementById('job-modal');
+  const elJobBody     = document.getElementById('job-body');
 
   const ctx = elCanvas.getContext ? elCanvas.getContext('2d') : null;
 
@@ -976,8 +1002,8 @@
 
     if (state.phase === 'day' && has('dayScroll')) {
       world.npcs.push(
-        { x: 255, y: gy - 34, lineIdx: 0, bubble: '', bubbleT: 0 },
-        { x: 640, y: gy - 34, lineIdx: 2, bubble: '', bubbleT: 0 }
+        { x: 335, y: gy - 34, lineIdx: 0, bubble: '', bubbleT: 0 },
+        { x: 615, y: gy - 34, lineIdx: 2, bubble: '', bubbleT: 0 }
       );
     }
 
@@ -1233,16 +1259,77 @@
     syncUI();
   }
 
+  function getDayStations() {
+    if (!has('sideView') || state.phase !== 'day') return [];
+    if (has('dayScroll')) {
+      return [
+        { id: 'home',   label: 'HOME',   x: 40,  w: 86 },
+        { id: 'job',    label: 'JOB',    x: 210, w: 86 },
+        { id: 'shop',   label: 'SHOP',   x: 455, w: 86 },
+        { id: 'evolve', label: 'EVOLVE', x: 690, w: 86 }
+      ];
+    }
+    const defs = [
+      { id: 'home',   label: 'HOME' },
+      { id: 'job',    label: 'JOB' },
+      { id: 'shop',   label: 'SHOP' },
+      { id: 'evolve', label: 'EVOLVE' }
+    ];
+    const pad = 8;
+    const slotW = (stageW - pad * 2) / 4;
+    const bW = Math.max(58, Math.min(82, Math.floor(slotW - 10)));
+    return defs.map(function (d, i) {
+      return {
+        id: d.id,
+        label: d.label,
+        x: Math.round(pad + i * slotW + (slotW - bW) * 0.5),
+        w: bW
+      };
+    });
+  }
+
+  function getActiveDayStation() {
+    if (!has('sideView') || state.phase !== 'day') return null;
+    const stations = getDayStations();
+    const pcx = player.x + player.w * 0.5;
+    let best = null;
+    let bestDist = Infinity;
+    for (let i = 0; i < stations.length; i++) {
+      const s = stations[i];
+      const dcx = s.x + s.w * 0.5;
+      const dist = Math.abs(pcx - dcx);
+      const reach = Math.max(30, s.w * 0.58);
+      if (dist <= reach && dist < bestDist) {
+        best = s;
+        bestDist = dist;
+      }
+    }
+    return best;
+  }
+
+  function openDayStation(id) {
+    if (id === 'home') { openHomeModal(); return true; }
+    if (id === 'job') { openJobModal(); return true; }
+    if (id === 'shop') { openShopModal(); return true; }
+    if (id === 'evolve') { openEvolveModal(); return true; }
+    return false;
+  }
+
   function triggerMainAction() {
     if (has('canvasMono')) {
       if (state.phase === 'day') {
-        // INTERACT: check cottages, else work shift
-        if (has('dayScroll')) {
-          if (Math.abs(player.x - 165) < 55) { openShopModal(); return; }
-          if (Math.abs(player.x - 735) < 55) { openEvolveModal(); return; }
+        // INTERACT: open active building drawer when near a house/shop
+        const station = getActiveDayStation();
+        if (station) {
+          openDayStation(station.id);
+          return;
         }
         // Smash nearby crate on day side-view
         if (performMeleeSwing(true)) return;
+        if (has('sideView')) {
+          showToast('Walk to a door to INTERACT');
+          return;
+        }
         doWork();
       } else {
         performMeleeSwing(false);
@@ -1589,6 +1676,56 @@
     }
   }
 
+  function openHomeModal() {
+    if (state.phase !== 'day') return;
+    renderHomeModal();
+    elHomeModal.classList.add('open');
+  }
+
+  function renderHomeModal() {
+    const maxHp = effectiveMaxHp();
+    elHomeBody.innerHTML =
+      '<div class="evolve-desc">Quiet shelter. Turn out the light to step into night.</div>' +
+      '<div class="cost-grid" style="grid-template-columns: repeat(2, 1fr);">' +
+        '<div class="cost-box"><span class="lbl">day / time</span>DAY ' + state.dayNum + ' · ' + fmtClock(state.clock) + '</div>' +
+        '<div class="cost-box ok"><span class="lbl">HP</span>' + Math.max(0, Math.round(state.hp)) + ' / ' + maxHp + '</div>' +
+      '</div>' +
+      '<button id="btn-home-sleep" class="k-btn danger" style="width:100%;" type="button">SLEEP</button>';
+    const sleepBtn = document.getElementById('btn-home-sleep');
+    if (sleepBtn) {
+      sleepBtn.onclick = function () {
+        elHomeModal.classList.remove('open');
+        enterNight();
+      };
+    }
+  }
+
+  function openJobModal() {
+    if (state.phase !== 'day') return;
+    renderJobModal();
+    elJobModal.classList.add('open');
+  }
+
+  function renderJobModal() {
+    const estCoins = 8 + Math.floor(state.tier * 2.4);
+    const dusk = state.clock >= 22 * 60;
+    elJobBody.innerHTML =
+      '<div class="evolve-desc">Put in a 2-hour shift for steady pay and cred.</div>' +
+      '<div class="cost-grid" style="grid-template-columns: repeat(2, 1fr);">' +
+        '<div class="cost-box ok"><span class="lbl">pay</span>+' + estCoins + ' coins · +1 cred</div>' +
+        '<div class="cost-box"><span class="lbl">clock</span>' + fmtClock(state.clock) + ' / 22:00</div>' +
+      '</div>' +
+      '<button id="btn-job-work" class="k-btn primary" style="width:100%;" type="button">WORK (+2h)</button>' +
+      (dusk ? '<div class="evolve-desc" style="color:#fde68a;margin-top:8px;margin-bottom:0;">Dusk has settled — HOME is ready.</div>' : '');
+    const workBtn = document.getElementById('btn-job-work');
+    if (workBtn) {
+      workBtn.onclick = function () {
+        doWork();
+        renderJobModal();
+      };
+    }
+  }
+
   /* =========================================================
      UI SYNC (additive, never deletes/teleports existing slots)
      ========================================================= */
@@ -1628,32 +1765,50 @@
     elTextStage.style.opacity = showCanvas ? '0' : '1';
     elTextStage.style.pointerEvents = showCanvas ? 'none' : 'auto';
 
-    // Action row (T4+)
-    elActionRow.style.display = has('actionBtns') ? 'grid' : 'none';
-    if (state.phase === 'day') {
-      btnAct1.innerHTML = '<span class="k-btn-col"><span>WORK</span><span class="sub">+coins</span></span>';
-      btnAct1.className = 'k-btn primary';
-      btnAct2.innerHTML = '<span class="k-btn-col"><span>EVOLVE</span><span class="sub">' + (has('evolve') ? 'open' : 'locked') + '</span></span>';
-      btnAct2.className = has('evolve') ? 'k-btn gold' : 'k-btn muted-slot';
-      btnAct3.innerHTML = '<span class="k-btn-col"><span>SHOP</span><span class="sub">' + (has('shop') ? 'open' : 'locked') + '</span></span>';
-      btnAct3.className = has('shop') ? 'k-btn' : 'k-btn muted-slot';
-      btnAct4.innerHTML = '<span class="k-btn-col"><span>NIGHT</span><span class="sub">descend</span></span>';
-      btnAct4.className = 'k-btn danger';
-    } else {
-      btnAct1.innerHTML = '<span class="k-btn-col"><span>ATK</span><span class="sub">strike</span></span>';
-      btnAct1.className = 'k-btn danger';
-      btnAct2.innerHTML = '<span class="k-btn-col"><span>WRAP</span><span class="sub">' + state.wraps + '</span></span>';
-      btnAct2.className = has('deepNight') ? 'k-btn heal' : 'k-btn muted-slot';
+    // Action row (T4..T12 full row; T13+ hidden on Day, compact FLEE/WAKE UP on Night)
+    const sideActive = has('sideView');
+    if (!has('actionBtns')) {
+      elActionRow.style.display = 'none';
+    } else if (sideActive && state.phase === 'day') {
+      elActionRow.style.display = 'none';
+    } else if (sideActive && state.phase === 'night') {
+      elActionRow.style.display = 'grid';
+      elActionRow.style.gridTemplateColumns = '1fr 1fr';
+      btnAct1.className = 'k-btn hidden-slot';
+      btnAct2.className = 'k-btn hidden-slot';
       btnAct3.innerHTML = '<span class="k-btn-col"><span>FLEE</span><span class="sub">half loot</span></span>';
       btnAct3.className = 'k-btn';
       btnAct4.innerHTML = '<span class="k-btn-col"><span>WAKE UP</span><span class="sub">day</span></span>';
       btnAct4.className = 'k-btn primary';
+    } else {
+      elActionRow.style.display = 'grid';
+      elActionRow.style.gridTemplateColumns = 'repeat(4, 1fr)';
+      if (state.phase === 'day') {
+        btnAct1.innerHTML = '<span class="k-btn-col"><span>WORK</span><span class="sub">+coins</span></span>';
+        btnAct1.className = 'k-btn primary';
+        btnAct2.innerHTML = '<span class="k-btn-col"><span>EVOLVE</span><span class="sub">' + (has('evolve') ? 'open' : 'locked') + '</span></span>';
+        btnAct2.className = has('evolve') ? 'k-btn gold' : 'k-btn muted-slot';
+        btnAct3.innerHTML = '<span class="k-btn-col"><span>SHOP</span><span class="sub">' + (has('shop') ? 'open' : 'locked') + '</span></span>';
+        btnAct3.className = has('shop') ? 'k-btn' : 'k-btn muted-slot';
+        btnAct4.innerHTML = '<span class="k-btn-col"><span>NIGHT</span><span class="sub">descend</span></span>';
+        btnAct4.className = 'k-btn danger';
+      } else {
+        btnAct1.innerHTML = '<span class="k-btn-col"><span>ATK</span><span class="sub">strike</span></span>';
+        btnAct1.className = 'k-btn danger';
+        btnAct2.innerHTML = '<span class="k-btn-col"><span>WRAP</span><span class="sub">' + state.wraps + '</span></span>';
+        btnAct2.className = has('deepNight') ? 'k-btn heal' : 'k-btn muted-slot';
+        btnAct3.innerHTML = '<span class="k-btn-col"><span>FLEE</span><span class="sub">half loot</span></span>';
+        btnAct3.className = 'k-btn';
+        btnAct4.innerHTML = '<span class="k-btn-col"><span>WAKE UP</span><span class="sub">day</span></span>';
+        btnAct4.className = 'k-btn primary';
+      }
     }
 
     // Move row (T13+)
-    elMoveRow.style.display = has('sideView') ? 'grid' : 'none';
+    elMoveRow.style.display = sideActive ? 'grid' : 'none';
+    const activeStation = (sideActive && state.phase === 'day') ? getActiveDayStation() : null;
     btnMain.textContent = state.phase === 'day' ? 'INTERACT' : 'ATK';
-    btnMain.className = state.phase === 'day' ? 'k-btn primary' : 'k-btn danger';
+    btnMain.className = state.phase === 'day' ? (activeStation ? 'k-btn gold' : 'k-btn primary') : 'k-btn danger';
     elWrapCount.textContent = String(state.wraps);
     btnWrap.className = has('deepNight') ? 'k-btn heal' : 'k-btn heal muted-slot';
     btnDash.className = has('comboDash') ? 'k-btn gold' : 'k-btn gold muted-slot';
@@ -1896,10 +2051,19 @@
 
     ctx.translate(-world.camX, 0);
 
-    // Day cottages (T16+)
-    if (!isNight && has('dayScroll')) {
-      drawCottage(120, gy, 'SHOP', isPaper, ink);
-      drawCottage(690, gy, 'EVOLVE', isPaper, ink);
+    // Day sketched houses/shops (T13+: HOME, JOB, SHOP, EVOLVE)
+    const activeStation = (!isNight && has('sideView')) ? getActiveDayStation() : null;
+    if (!isNight && has('sideView')) {
+      const stations = getDayStations();
+      for (let i = 0; i < stations.length; i++) {
+        const s = stations[i];
+        drawCottage(s.x, gy, s.w, s.label, isPaper, ink, !!(activeStation && activeStation.id === s.id));
+      }
+      // Subtle sync of INTERACT button highlight when walking near a door
+      if (btnMain) {
+        const desiredCls = activeStation ? 'k-btn gold' : 'k-btn primary';
+        if (btnMain.className !== desiredCls) btnMain.className = desiredCls;
+      }
     }
 
     // Ground
@@ -2060,28 +2224,106 @@
     ctx.restore();
   }
 
-  function drawCottage(x, gy, label, isPaper, ink) {
+  function drawCottage(x, gy, w, label, isPaper, ink, isActive) {
+    const bw = w || 86;
+    const bh = 48;
+    const roofH = 22;
+    const doorW = Math.max(16, Math.min(22, Math.round(bw * 0.26)));
+    const doorH = 25;
+    const doorX = x + Math.round((bw - doorW) * 0.5);
+    const doorY = gy - doorH;
+    const winSize = 10;
+
     ctx.save();
-    ctx.fillStyle = isPaper ? '#b8a98e' : '#253042';
-    ctx.fillRect(x, gy - 54, 88, 54);
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 1.6;
-    ctx.strokeRect(x, gy - 54, 88, 54);
-    // Roof
+
+    // Subtle ground highlight glow when player stands near door
+    if (isActive) {
+      ctx.fillStyle = isPaper ? 'rgba(217, 119, 6, 0.16)' : 'rgba(243, 201, 105, 0.16)';
+      ctx.fillRect(x - 4, gy - bh - 4, bw + 8, bh + 4);
+    }
+
+    // Main wall
+    ctx.fillStyle = isPaper ? (isActive ? '#d1c2a5' : '#c0b195') : (isActive ? '#2d3a4e' : '#1f2836');
+    ctx.fillRect(x, gy - bh, bw, bh);
+
+    // Hand-drawn sketched double outline
+    ctx.strokeStyle = isActive ? (isPaper ? '#1e160f' : '#fde68a') : ink;
+    ctx.lineWidth = isActive ? 2.1 : 1.5;
+    ctx.strokeRect(x, gy - bh, bw, bh);
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 1.5, gy - bh + 1.2, bw - 1, bh - 0.5);
+    ctx.restore();
+
+    // Chimney on HOME
+    if (label === 'HOME') {
+      const chX = x + Math.round(bw * 0.68);
+      ctx.fillStyle = isPaper ? '#9a866a' : '#263244';
+      ctx.fillRect(chX, gy - bh - roofH + 2, 8, 14);
+      ctx.strokeRect(chX, gy - bh - roofH + 2, 8, 14);
+    }
+
+    // Roof (pitched triangle)
     ctx.beginPath();
-    ctx.moveTo(x - 8, gy - 54);
-    ctx.lineTo(x + 44, gy - 82);
-    ctx.lineTo(x + 96, gy - 54);
+    ctx.moveTo(x - 6, gy - bh);
+    ctx.lineTo(x + bw * 0.5, gy - bh - roofH);
+    ctx.lineTo(x + bw + 6, gy - bh);
     ctx.closePath();
-    ctx.fillStyle = isPaper ? '#8c7258' : '#1b2433';
+    ctx.fillStyle = isPaper ? (isActive ? '#7d6145' : '#8c7258') : (isActive ? '#27354a' : '#18202c');
     ctx.fill();
     ctx.stroke();
+
+    // Roof sketch hatch line
+    ctx.save();
+    ctx.globalAlpha = 0.35;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x + bw * 0.5 - 10, gy - bh - roofH * 0.52);
+    ctx.lineTo(x + bw * 0.5 + 10, gy - bh - roofH * 0.52);
+    ctx.stroke();
+    ctx.restore();
+
     // Door
-    ctx.fillStyle = isPaper ? '#4b3b2c' : '#f3c969';
-    ctx.fillRect(x + 34, gy - 28, 20, 28);
-    ctx.fillStyle = ink;
-    ctx.font = 'bold 10px ui-monospace, monospace';
-    ctx.fillText(label, x + (label === 'SHOP' ? 30 : 24), gy - 36);
+    ctx.fillStyle = isActive
+      ? (isPaper ? '#d97706' : '#f3c969')
+      : (isPaper ? '#4b3b2c' : '#3a4a63');
+    ctx.fillRect(doorX, doorY, doorW, doorH);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(doorX, doorY, doorW, doorH);
+
+    // Side window for wider cottages
+    if (bw >= 70) {
+      const wx = x + 7;
+      const wy = gy - bh + 10;
+      ctx.fillStyle = isPaper ? '#e8dfca' : '#334155';
+      ctx.fillRect(wx, wy, winSize, winSize);
+      ctx.strokeRect(wx, wy, winSize, winSize);
+    }
+
+    // Building label centered under roof eaves
+    ctx.fillStyle = isActive ? (isPaper ? '#1e160f' : '#fef08a') : ink;
+    ctx.font = 'bold 9.5px ui-monospace, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(label, x + bw * 0.5, gy - bh + 11);
+
+    // Floating INTERACT · <LABEL> prompt above active house
+    if (isActive) {
+      const promptText = 'INTERACT · ' + label;
+      ctx.font = 'bold 9.5px ui-monospace, monospace';
+      const tw = ctx.measureText(promptText).width + 12;
+      const px = x + bw * 0.5 - tw * 0.5;
+      const py = gy - bh - roofH - 22;
+      ctx.fillStyle = isPaper ? '#2b241d' : '#11161f';
+      ctx.strokeStyle = isPaper ? '#2b241d' : '#fde68a';
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(px, py, tw, 17);
+      ctx.strokeRect(px, py, tw, 17);
+      ctx.fillStyle = isPaper ? '#f7f2e6' : '#fef08a';
+      ctx.fillText(promptText, x + bw * 0.5, py + 11.5);
+    }
+
     ctx.restore();
   }
 
@@ -2152,7 +2394,19 @@
     if (document.activeElement === elCmdInput) return;
     if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') input.left = true;
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') input.right = true;
+    if (e.key === 'e' || e.key === 'E') {
+      if (has('sideView') && state.phase === 'day' && getActiveDayStation()) {
+        e.preventDefault();
+        triggerMainAction();
+      }
+      return;
+    }
     if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+      if (e.key === ' ' && has('sideView') && state.phase === 'day' && getActiveDayStation()) {
+        e.preventDefault();
+        triggerMainAction();
+        return;
+      }
       if (has('sideView')) { e.preventDefault(); player.jumpBuf = 0.12; }
     }
     if (e.key === 'j' || e.key === 'J' || e.key === 'Enter') triggerMainAction();
@@ -2197,6 +2451,8 @@
     buildWorld();
     elEvolveModal.classList.remove('open');
     elShopModal.classList.remove('open');
+    elHomeModal.classList.remove('open');
+    elJobModal.classList.remove('open');
     fitStage();
     syncUI();
     showToast('Reset complete');
@@ -2212,6 +2468,13 @@
   // Expose minimal debug hook for automated verification
   window.__AE_UNIFIED__ = {
     getState: function () { return state; },
+    getPlayer: function () { return player; },
+    getDayStations: getDayStations,
+    getActiveDayStation: getActiveDayStation,
+    openDayStation: openDayStation,
+    triggerMainAction: triggerMainAction,
+    enterNight: enterNight,
+    exitNightToDay: exitNightToDay,
     fitStage: fitStage,
     advanceTier: advanceTier,
     runCommand: runCommand,
