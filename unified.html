@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ALTER EGO — v0.8.0</title>
+  <title>ALTER EGO — v0.8.1</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style id="ae-shell-css">
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -91,7 +91,7 @@
 <body>
   <div class="ae-wrap">
     <div id="ae-root"></div>
-    <div class="ae-ver-strip">v0.8.0</div>
+    <div class="ae-ver-strip">v0.8.1</div>
   </div>
   <div id="ae-toast" class="ae-toast" role="status" aria-live="polite"></div>
 
@@ -102,7 +102,7 @@
       const CLEAR_KEY = 'alter_ego_unified_v080_cleared';
       const SAVE_PREFIX = 'alter_ego_';
       const ERA_BG = {"e0":"#12151e","e1":"#12151e","e2":"#141822","e3":"#141726","e4":"#12151e","e5":"#17141a"};
-      const ERA_CSS = {"e0":"\n    * { box-sizing: border-box; }\n    \n    .thin-scroll::-webkit-scrollbar { width: 4px; }\n    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 99px; }\n    .term {\n      width: 100%;\n      max-width: 480px;\n      margin: 0 auto;\n      background: #12151e;\n      color: #d7dee6;\n      border: 1px solid #2c3644;\n      border-radius: 8px;\n      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.75);\n      transition: background-color 400ms ease, border-color 400ms ease, box-shadow 400ms ease;\n    }\n    .term.dream {\n      background: #0d0a1a;\n      border-color: #4f46e5;\n      box-shadow: inset 0 0 48px rgba(79, 70, 229, 0.28);\n    }\n    .cmd-input {\n      background: transparent;\n      color: #f8fafc;\n      border: none;\n      outline: none;\n      caret-color: #fbbf24;\n    }\n  ","e1":"\n    #ae-root { user-select: none; -webkit-user-select: none; }\n\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }\n    \n    .thin-scroll::-webkit-scrollbar { width: 4px; }\n    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 99px; }\n    .btn { transition: transform 60ms ease, background-color 120ms ease, border-color 120ms ease; }\n    .btn:active { transform: scale(0.96); }\n    .shell {\n      width: 100%;\n      max-width: 480px;\n      margin: 0 auto;\n      background: #141822;\n      color: #e5ebf3;\n      border: 1px solid #2c384a;\n      border-radius: 8px;\n      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;\n      transition: background-color 350ms ease, border-color 350ms ease, box-shadow 350ms ease;\n    }\n    .shell.t1 {\n      background: #0a0d10;\n      color: #d7dee6;\n      border: 1px solid #2c3644;\n      border-radius: 8px;\n      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.75);\n      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n    }\n    .shell.dream {\n      background: #0e0a1e;\n      border-color: #6366f1;\n      box-shadow: inset 0 0 42px rgba(99, 102, 241, 0.25);\n    }\n    .shell.t1.dream {\n      background: #0f0e17;\n      border-color: #666;\n      box-shadow: none;\n    }\n    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }\n  ","e2":"\n    #ae-root { user-select: none; -webkit-user-select: none; }\n\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }\n    \n    .thin-scroll::-webkit-scrollbar { width: 4px; }\n    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(71,85,105,0.35); border-radius: 99px; }\n    .game-btn {\n      touch-action: none;\n      user-select: none;\n      -webkit-user-select: none;\n      transition: transform 60ms ease, opacity 100ms ease;\n    }\n    .game-btn:active, .game-btn.pressed { transform: scale(0.92); }\n    .paper-shell {\n      width: 100%;\n      max-width: 480px;\n      margin: 0 auto;\n      background: #141822;\n      color: #e2e8f0;\n      border: 1.5px solid #2c3644;\n      border-radius: 8px;\n      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n      transition: background-color 350ms ease, border-color 350ms ease, border-radius 350ms ease;\n    }\n    .paper-shell.t1 {\n      border-width: 1px;\n      border-radius: 8px;\n    }\n    .paper-shell.dream {\n      background: #111320;\n      color: #e2e8f0;\n      border-color: #475569;\n    }\n  ","e3":"\n    #ae-root { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }\n\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }\n    \n    .game-shell {\n      width: 100%; max-width: 480px; margin: 0 auto;\n      background: #1f2438; color: #f6ecd9;\n      border: 3px solid #d8a45e;\n      border-radius: 8px;\n      overflow: hidden;\n      box-shadow: 0 4px 16px rgba(0,0,0,0.45);\n      transition: background 0.25s, color 0.25s, border-color 0.25s;\n    }\n    .game-shell.nes {\n      background: #232a42; color: #faf0de; border-color: #e2b46b;\n    }\n    .game-shell.night {\n      background: #090b12; color: #e2e8f0; border-color: #64748b;\n    }\n    canvas { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; image-rendering: crisp-edges; }\n    .px-btn {\n      font-family: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation;\n      border: 2px solid currentColor;\n      border-radius: 2px;\n      box-shadow: 2px 2px 0 rgba(0,0,0,0.45);\n      transition: transform 0.05s;\n    }\n    .px-btn:active, .px-btn.pressed { transform: translate(2px, 2px); box-shadow: none; }\n    #live-log::-webkit-scrollbar { width: 4px; }\n    #live-log::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.45); }\n  ","e4":"\n    #ae-root { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }\n\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }\n    \n    .game-shell {\n      width: 100%; max-width: 480px; margin: 0 auto;\n      background: #1b2238; color: #f6eedc;\n      border: 3px solid #c99d4e;\n      touch-action: none;\n      border-radius: 8px;\n      overflow: hidden;\n      box-shadow: 0 6px 20px rgba(0,0,0,0.5);\n    }\n    .game-shell.night {\n      background: #0d1020; color: #e2e8f0; border-color: #6366a8;\n    }\n    canvas { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; image-rendering: crisp-edges; }\n    .k-btn {\n      font-family: inherit; font-weight: 700; cursor: pointer; touch-action: none;\n      border: 2px solid rgba(255,255,255,0.4);\n      border-radius: 4px;\n      box-shadow: 0 2px 0 rgba(0,0,0,0.45);\n      transition: transform 0.05s;\n    }\n    .k-btn:active, .k-btn.pressed { transform: translateY(2px); box-shadow: none; }\n    #live-log::-webkit-scrollbar { width: 4px; }\n    #live-log::-webkit-scrollbar-thumb { background: rgba(201,157,78,0.45); }\n    #joy-base {\n      width: 116px; height: 116px;\n      position: relative;\n      border-radius: 9999px;\n      border: 2px solid rgba(253,230,138,0.45);\n      background: rgba(0,0,0,0.48);\n      display: flex; align-items: center; justify-content: center;\n      touch-action: none; flex-shrink: 0;\n    }\n    #joy-knob {\n      width: 48px; height: 48px;\n      border-radius: 9999px;\n      background: rgba(252,211,77,0.88);\n      border: 2px solid #fef3c7;\n      box-shadow: 0 2px 6px rgba(0,0,0,0.5);\n      pointer-events: none;\n    }\n    .joy-tick {\n      position: absolute; font-size: 9px; line-height: 1;\n      color: rgba(254,243,199,0.5); pointer-events: none;\n    }\n  ","e5":"\n    #ae-root { font-family: 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif; }\n\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }\n    \n    .game-shell {\n      width: 100%; max-width: 480px; margin: 0 auto;\n      background: #231e24; color: #f6efe0;\n      border: 3px solid #141218;\n      border-radius: 8px;\n      overflow: hidden;\n      box-shadow: 0 8px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,220,160,0.22);\n      transition: border-radius 0.3s ease;\n      touch-action: none;\n    }\n    .game-shell.t1 {\n      border-radius: 8px;\n    }\n    .game-shell.night {\n      background: #161822; color: #e8eef6;\n      border-color: #141218;\n      box-shadow: 0 8px 24px rgba(0,0,0,0.68), inset 0 1px 0 rgba(94,234,212,0.18);\n    }\n    canvas {\n      display: block; width: 100%; height: 100%;\n      touch-action: none;\n    }\n    canvas.pixelated {\n      image-rendering: -moz-crisp-edges;\n      image-rendering: -webkit-optimize-contrast;\n      image-rendering: crisp-edges;\n      image-rendering: pixelated;\n    }\n    .k-btn {\n      font-family: inherit; font-weight: 800; cursor: pointer; touch-action: none;\n      border: 2.5px solid #141218;\n      border-radius: 8px;\n      box-shadow: 0 3px 0 #141218;\n      letter-spacing: 0.02em;\n      transition: transform 0.05s;\n    }\n    .k-btn:active, .k-btn.pressed { transform: translateY(2px); box-shadow: 0 1px 0 #141218; }\n    #live-log::-webkit-scrollbar { width: 4px; }\n    #live-log::-webkit-scrollbar-thumb { background: rgba(217,168,84,0.5); border-radius: 4px; }\n    #joy-base {\n      width: 116px; height: 116px;\n      position: relative;\n      border-radius: 9999px;\n      border: 3px solid #141218;\n      background: radial-gradient(circle at 38% 34%, #3c363e 0%, #242026 70%, #19161b 100%);\n      box-shadow: inset 0 3px 8px rgba(0,0,0,0.6), 0 3px 0 #141218;\n      display: flex; align-items: center; justify-content: center;\n      touch-action: none; flex-shrink: 0;\n    }\n    #joy-knob {\n      width: 48px; height: 48px;\n      border-radius: 9999px;\n      background: radial-gradient(circle at 34% 30%, #f5d384 0%, #c98f3a 70%, #9b6a23 100%);\n      border: 3px solid #141218;\n      box-shadow: 0 3px 6px rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,255,255,0.45);\n      pointer-events: none;\n    }\n    .joy-tick {\n      position: absolute; font-size: 9px; line-height: 1; font-weight: 900;\n      color: rgba(246,232,196,0.48); pointer-events: none;\n    }\n    .flash-card {\n      border: 2.5px solid #141218;\n      border-radius: 8px;\n      background: #2b242c;\n      box-shadow: 0 3px 0 #141218;\n    }\n    .flash-btn-row {\n      border: 2px solid #141218;\n      border-radius: 6px;\n      box-shadow: 0 2px 0 #141218;\n      background: #362e38;\n      cursor: pointer;\n    }\n    .flash-btn-row:active { transform: translateY(1px); box-shadow: 0 1px 0 #141218; }\n  "};
+      const ERA_CSS = {"e0":"\n    * { box-sizing: border-box; }\n    \n    .thin-scroll::-webkit-scrollbar { width: 4px; }\n    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 99px; }\n    .term {\n      width: 100%;\n      max-width: 480px;\n      margin: 0 auto;\n      background: #12151e;\n      color: #d7dee6;\n      border: 1px solid #2c3644;\n      border-radius: 8px;\n      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.75);\n      transition: background-color 400ms ease, border-color 400ms ease, box-shadow 400ms ease;\n    }\n    .term.dream {\n      background: #0d0a1a;\n      border-color: #4f46e5;\n      box-shadow: inset 0 0 48px rgba(79, 70, 229, 0.28);\n    }\n    .cmd-input {\n      background: transparent;\n      color: #f8fafc;\n      border: none;\n      outline: none;\n      caret-color: #fbbf24;\n    }\n  ","e1":"\n    #ae-root { user-select: none; -webkit-user-select: none; }\n\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }\n    \n    .thin-scroll::-webkit-scrollbar { width: 4px; }\n    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 99px; }\n    .btn { transition: transform 60ms ease, background-color 120ms ease, border-color 120ms ease; }\n    .btn:active { transform: scale(0.96); }\n    .shell {\n      width: 100%;\n      max-width: 480px;\n      margin: 0 auto;\n      background: #141822;\n      color: #e5ebf3;\n      border: 1px solid #2c384a;\n      border-radius: 8px;\n      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;\n      transition: background-color 350ms ease, border-color 350ms ease, box-shadow 350ms ease;\n    }\n    .shell.t1 {\n      background: #0a0d10;\n      color: #d7dee6;\n      border: 1px solid #2c3644;\n      border-radius: 8px;\n      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.75);\n      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n    }\n    .shell.dream {\n      background: #0e0a1e;\n      border-color: #6366f1;\n      box-shadow: inset 0 0 42px rgba(99, 102, 241, 0.25);\n    }\n    .shell.t1.dream {\n      background: #0f0e17;\n      border-color: #666;\n      box-shadow: none;\n    }\n    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }\n  ","e2":"\n    #ae-root { user-select: none; -webkit-user-select: none; }\n\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }\n    \n    .thin-scroll::-webkit-scrollbar { width: 4px; }\n    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(71,85,105,0.35); border-radius: 99px; }\n    .game-btn {\n      touch-action: none;\n      user-select: none;\n      -webkit-user-select: none;\n      transition: transform 60ms ease, opacity 100ms ease;\n    }\n    .game-btn:active, .game-btn.pressed { transform: scale(0.92); }\n    .paper-shell {\n      width: 100%;\n      max-width: 480px;\n      margin: 0 auto;\n      background: #141822;\n      color: #e2e8f0;\n      border: 1.5px solid #2c3644;\n      border-radius: 8px;\n      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n      transition: background-color 350ms ease, border-color 350ms ease, border-radius 350ms ease;\n    }\n    .paper-shell.t1 {\n      border-width: 1px;\n      border-radius: 8px;\n    }\n    .paper-shell.dream {\n      background: #111320;\n      color: #e2e8f0;\n      border-color: #475569;\n    }\n  ","e3":"\n    #ae-root { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }\n\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }\n    \n    .game-shell {\n      width: 100%; max-width: 480px; margin: 0 auto;\n      background: #1f2438; color: #f6ecd9;\n      border: 3px solid #d8a45e;\n      border-radius: 8px;\n      overflow: hidden;\n      box-shadow: 0 4px 16px rgba(0,0,0,0.45);\n      transition: background 0.25s, color 0.25s, border-color 0.25s;\n    }\n    .game-shell.nes {\n      background: #232a42; color: #faf0de; border-color: #e2b46b;\n    }\n    .game-shell.t1 {\n      background: #1a1e28; color: #ece5d5; border-color: #7c7565;\n    }\n    .game-shell.night {\n      background: #090b12; color: #e2e8f0; border-color: #64748b;\n    }\n    canvas { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; image-rendering: crisp-edges; }\n    .px-btn {\n      font-family: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation;\n      border: 2px solid currentColor;\n      border-radius: 2px;\n      box-shadow: 2px 2px 0 rgba(0,0,0,0.45);\n      transition: transform 0.05s;\n    }\n    .px-btn:active, .px-btn.pressed { transform: translate(2px, 2px); box-shadow: none; }\n    #live-log::-webkit-scrollbar { width: 4px; }\n    #live-log::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.45); }\n  ","e4":"\n    #ae-root { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }\n\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }\n    \n    .game-shell {\n      width: 100%; max-width: 480px; margin: 0 auto;\n      background: #1b2238; color: #f6eedc;\n      border: 3px solid #c99d4e;\n      touch-action: none;\n      border-radius: 8px;\n      overflow: hidden;\n      box-shadow: 0 6px 20px rgba(0,0,0,0.5);\n    }\n    .game-shell.night {\n      background: #0d1020; color: #e2e8f0; border-color: #6366a8;\n    }\n    canvas { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; image-rendering: crisp-edges; }\n    .k-btn {\n      font-family: inherit; font-weight: 700; cursor: pointer; touch-action: none;\n      border: 2px solid rgba(255,255,255,0.4);\n      border-radius: 4px;\n      box-shadow: 0 2px 0 rgba(0,0,0,0.45);\n      transition: transform 0.05s;\n    }\n    .k-btn:active, .k-btn.pressed { transform: translateY(2px); box-shadow: none; }\n    #live-log::-webkit-scrollbar { width: 4px; }\n    #live-log::-webkit-scrollbar-thumb { background: rgba(201,157,78,0.45); }\n    #joy-base {\n      width: 116px; height: 116px;\n      position: relative;\n      border-radius: 9999px;\n      border: 2px solid rgba(253,230,138,0.45);\n      background: rgba(0,0,0,0.48);\n      display: flex; align-items: center; justify-content: center;\n      touch-action: none; flex-shrink: 0;\n    }\n    #joy-knob {\n      width: 48px; height: 48px;\n      border-radius: 9999px;\n      background: rgba(252,211,77,0.88);\n      border: 2px solid #fef3c7;\n      box-shadow: 0 2px 6px rgba(0,0,0,0.5);\n      pointer-events: none;\n    }\n    .joy-tick {\n      position: absolute; font-size: 9px; line-height: 1;\n      color: rgba(254,243,199,0.5); pointer-events: none;\n    }\n  ","e5":"\n    #ae-root { font-family: 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif; }\n\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }\n    \n    .game-shell {\n      width: 100%; max-width: 480px; margin: 0 auto;\n      background: #231e24; color: #f6efe0;\n      border: 3px solid #141218;\n      border-radius: 8px;\n      overflow: hidden;\n      box-shadow: 0 8px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,220,160,0.22);\n      transition: border-radius 0.3s ease;\n      touch-action: none;\n    }\n    .game-shell.t1 {\n      border-radius: 8px;\n    }\n    .game-shell.night {\n      background: #161822; color: #e8eef6;\n      border-color: #141218;\n      box-shadow: 0 8px 24px rgba(0,0,0,0.68), inset 0 1px 0 rgba(94,234,212,0.18);\n    }\n    canvas {\n      display: block; width: 100%; height: 100%;\n      touch-action: none;\n    }\n    canvas.pixelated {\n      image-rendering: -moz-crisp-edges;\n      image-rendering: -webkit-optimize-contrast;\n      image-rendering: crisp-edges;\n      image-rendering: pixelated;\n    }\n    .k-btn {\n      font-family: inherit; font-weight: 800; cursor: pointer; touch-action: none;\n      border: 2.5px solid #141218;\n      border-radius: 8px;\n      box-shadow: 0 3px 0 #141218;\n      letter-spacing: 0.02em;\n      transition: transform 0.05s;\n    }\n    .k-btn:active, .k-btn.pressed { transform: translateY(2px); box-shadow: 0 1px 0 #141218; }\n    #live-log::-webkit-scrollbar { width: 4px; }\n    #live-log::-webkit-scrollbar-thumb { background: rgba(217,168,84,0.5); border-radius: 4px; }\n    #joy-base {\n      width: 116px; height: 116px;\n      position: relative;\n      border-radius: 9999px;\n      border: 3px solid #141218;\n      background: radial-gradient(circle at 38% 34%, #3c363e 0%, #242026 70%, #19161b 100%);\n      box-shadow: inset 0 3px 8px rgba(0,0,0,0.6), 0 3px 0 #141218;\n      display: flex; align-items: center; justify-content: center;\n      touch-action: none; flex-shrink: 0;\n    }\n    #joy-knob {\n      width: 48px; height: 48px;\n      border-radius: 9999px;\n      background: radial-gradient(circle at 34% 30%, #f5d384 0%, #c98f3a 70%, #9b6a23 100%);\n      border: 3px solid #141218;\n      box-shadow: 0 3px 6px rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,255,255,0.45);\n      pointer-events: none;\n    }\n    .joy-tick {\n      position: absolute; font-size: 9px; line-height: 1; font-weight: 900;\n      color: rgba(246,232,196,0.48); pointer-events: none;\n    }\n    .flash-card {\n      border: 2.5px solid #141218;\n      border-radius: 8px;\n      background: #2b242c;\n      box-shadow: 0 3px 0 #141218;\n    }\n    .flash-btn-row {\n      border: 2px solid #141218;\n      border-radius: 6px;\n      box-shadow: 0 2px 0 #141218;\n      background: #362e38;\n      cursor: pointer;\n    }\n    .flash-btn-row:active { transform: translateY(1px); box-shadow: 0 1px 0 #141218; }\n  "};
       const ERA_HTML = {"e0":"<div id=\"term\" class=\"term w-full overflow-hidden\">\n\n    <!-- Pure Text Status Line (no buttons) -->\n    <div id=\"status\" class=\"px-3 py-1.5 border-b border-white/10 text-xs text-slate-300 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis\">\n      ALTER EGO | DAY 1 | 06:00 (16h)\n    </div>\n\n    <!-- Scrolling Narrative Log -->\n    <div id=\"log\" class=\"overflow-y-auto thin-scroll px-3 py-2.5 space-y-1.5 text-xs leading-relaxed\" style=\"height: 292px;\"></div>\n\n    <!-- Pure Command Prompt (press Enter to submit) -->\n    <form id=\"cmd-form\" class=\"flex items-center gap-2 px-3 py-2 border-t border-white/15 bg-black/50 text-xs\">\n      <span class=\"text-amber-300 font-bold select-none\">&gt;</span>\n      <input id=\"cmd-input\" type=\"text\" autocomplete=\"off\" autocapitalize=\"none\" autocorrect=\"off\" spellcheck=\"false\"\n        enterkeyhint=\"go\"\n        placeholder=\"type a command and press enter (try: help)\"\n        class=\"cmd-input flex-1 min-w-0 text-xs placeholder:text-slate-600\" />\n    </form>\n\n    <!-- Admin / Playtest Tools Strip -->\n    <div class=\"flex items-center justify-between gap-1 px-2 py-1 border-t border-white/10 bg-black/40 text-[9px] font-mono\">\n      <span class=\"opacity-85 font-bold tracking-wide text-slate-300\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"btn-test\" type=\"button\" class=\"px-1.5 py-0.5 rounded border border-amber-400/40 text-amber-300\">+999 flint</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"px-1.5 py-0.5 rounded border border-indigo-400/50 text-indigo-300\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"px-1.5 py-0.5 rounded border border-white/15 text-slate-400\">Reset</button>\n      </div>\n    </div>\n\n  </div>","e1":"<div id=\"shell\" class=\"shell w-full overflow-hidden\">\n\n    <!-- Top Status Header -->\n    <div class=\"flex items-center justify-between gap-1.5 px-2.5 py-1.5 border-b border-white/10 bg-white/[0.04] text-xs mono tabular-nums\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span class=\"font-bold text-amber-300 whitespace-nowrap\">ALTER EGO</span>\n        <span id=\"hud-tier\" class=\"hidden\"></span>\n        <span id=\"hud-phase\" class=\"opacity-70 whitespace-nowrap\">DAY</span>\n      </div>\n      <div class=\"flex items-center gap-2 shrink-0\">\n        <span id=\"hud-cash\" class=\"text-emerald-300\">20🐚</span>\n        <span id=\"hud-shards\" class=\"text-sky-300\">◆0</span>\n        <span id=\"hud-cred\" class=\"text-amber-300\">★0</span>\n        <button id=\"btn-mute\" type=\"button\" class=\"hidden px-1 rounded border border-white/15 opacity-80\">🔇</button>\n      </div>\n    </div>\n\n    <!-- Visual Meters Bar (unlocks at E1·T2!) -->\n    <div id=\"meters\" class=\"hidden px-2.5 py-1.5 border-b border-white/10 bg-black/25 space-y-1 text-xs mono tabular-nums\">\n      <div class=\"flex items-center gap-2\">\n        <span class=\"w-10 text-emerald-400\">HP</span>\n        <div class=\"flex-1 h-2 rounded-full bg-white/10 overflow-hidden\">\n          <div id=\"bar-hp\" class=\"h-full bg-emerald-400 transition-all duration-150\" style=\"width:100%\"></div>\n        </div>\n        <span id=\"txt-hp\" class=\"w-14 text-right\">45/45</span>\n      </div>\n      <div class=\"flex items-center gap-2\">\n        <span id=\"lbl-clock\" class=\"w-10 text-amber-300\">06:00</span>\n        <div class=\"flex-1 h-2 rounded-full bg-white/10 overflow-hidden\">\n          <div id=\"bar-clock\" class=\"h-full bg-amber-300 transition-all duration-200\" style=\"width:100%\"></div>\n        </div>\n        <span id=\"txt-hrs\" class=\"w-14 text-right\">16h</span>\n      </div>\n    </div>\n\n    <!-- Always-Visible Mini Evolve Banner (reinforces Evolve as the core path!) -->\n    <div id=\"evolve-strip\" class=\"hidden flex items-center gap-2 px-2.5 py-1 border-b border-indigo-400/25 bg-indigo-500/[0.08] text-xs\">\n      <span id=\"ev-label\" class=\"mono font-bold text-indigo-200 whitespace-nowrap\">NEXT UPGRADE</span>\n      <div class=\"flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden\">\n        <div id=\"ev-bar\" class=\"h-full bg-indigo-400 transition-all duration-200\" style=\"width:0%\"></div>\n      </div>\n      <button id=\"ev-quick\" type=\"button\" class=\"btn px-2 py-0.5 rounded bg-indigo-500 text-white font-bold mono whitespace-nowrap\">EVOLVE</button>\n    </div>\n\n    <!-- Main Body (fixed compact height so body + live log stays < 450px inline on mobile) -->\n    <div id=\"body\" class=\"overflow-y-auto thin-scroll p-2.5 space-y-2 text-xs\" style=\"height: 154px;\"></div>\n\n    <!-- Always-Visible Scrolling Commentary Log (carries Era 0's voice into Era 1!) -->\n    <div id=\"live-log\" class=\"overflow-y-auto thin-scroll px-2.5 py-1.5 border-t border-white/15 bg-black/35 text-xs mono leading-snug space-y-1\" style=\"height: 82px;\"></div>\n\n    <!-- Bottom Tabs (Day) — expands at E1·T3! -->\n    <div id=\"tabs\" class=\"grid grid-cols-3 gap-1 px-2 py-1.5 border-t border-white/10 bg-white/[0.03] text-xs\"></div>\n\n    <!-- Admin / Playtest Tools Strip -->\n    <div class=\"flex items-center justify-between gap-1 px-2 py-1 border-t border-white/10 bg-black/40 text-[9px] mono\">\n      <span class=\"opacity-85 font-bold tracking-wide text-slate-300\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"btn-test\" type=\"button\" class=\"btn px-1.5 py-0.5 rounded border border-amber-400/40 text-amber-300\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"btn px-1.5 py-0.5 rounded border border-indigo-400/50 text-indigo-300\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"btn px-1.5 py-0.5 rounded border border-white/15 text-slate-400\">Reset</button>\n      </div>\n    </div>\n\n  </div>","e2":"<div id=\"shell\" class=\"paper-shell w-full overflow-hidden\">\n\n    <!-- Top HUD (~34px) -->\n    <div class=\"flex items-center justify-between gap-1.5 px-2.5 py-1 border-b border-white/15 bg-black/25 text-xs tabular-nums\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span class=\"font-bold whitespace-nowrap\">ALTER EGO</span>\n        <span id=\"hud-tier\" class=\"hidden\"></span>\n        <span id=\"hud-phase\" class=\"opacity-75 truncate\">DAY 1</span>\n      </div>\n      <div class=\"flex items-center gap-2 shrink-0\">\n        <span id=\"hud-clock\">06:00</span>\n        <span id=\"hud-cash\">25 copper</span>\n        <span id=\"hud-shards\">◆0</span>\n        <span id=\"hud-cred\">★0</span>\n        <button id=\"btn-mute\" type=\"button\" class=\"hidden px-1 border border-current/25\">🔇</button>\n      </div>\n    </div>\n\n    <!-- Paper Canvas Stage (fixed 212px so entire embed fits cleanly < 450px on mobile) -->\n    <div id=\"stage\" class=\"relative w-full border-t border-b border-[#2c3644]\" style=\"height: 212px;\">\n      <canvas id=\"game\" class=\"block w-full h-full\"></canvas>\n\n      <!-- Floating HP / Wave chip -->\n      <div class=\"pointer-events-none absolute top-1.5 left-2 right-2 flex items-center justify-between text-xs tabular-nums\">\n        <span id=\"cv-left\" class=\"px-1.5 py-0.5 bg-white/85 text-slate-900 border border-slate-900/40 font-bold\">HP 50/50</span>\n        <span id=\"cv-right\" class=\"px-1.5 py-0.5 bg-white/85 text-slate-900 border border-slate-900/40\">16h</span>\n      </div>\n\n      <!-- Minimal E2·T1 action tags while the page is still blank (no buildings until E2·T2) -->\n      <div id=\"t1-actions\" class=\"hidden absolute top-9 left-1/2 -translate-x-1/2 flex gap-1.5 z-10\">\n        <button id=\"t1-job\" type=\"button\" class=\"game-btn px-2.5 py-1 border border-slate-900 bg-[#faf6eb] text-slate-900 text-xs font-bold\">JOB</button>\n        <button id=\"t1-sleep\" type=\"button\" class=\"game-btn px-2.5 py-1 border border-slate-900 bg-[#faf6eb] text-slate-900 text-xs font-bold\">SLEEP</button>\n        <button id=\"t1-ev\" type=\"button\" class=\"game-btn px-2.5 py-1 border border-slate-900 bg-slate-900 text-white text-xs font-bold\">EVOLVE</button>\n      </div>\n\n      <!-- Contextual Night Action Buttons -->\n      <button id=\"btn-extract\" type=\"button\" class=\"hidden game-btn absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 border-2 border-slate-900 bg-emerald-300 text-slate-950 text-xs font-bold shadow\">WAKE UP</button>\n      <button id=\"btn-flee\" type=\"button\" class=\"hidden game-btn absolute top-8 right-2 px-1.5 py-0.5 text-[9px] font-bold bg-rose-900/90 text-rose-100 border border-rose-200/40 z-10\">FLEE</button>\n\n      <!-- Lightweight Drawer Modal (JOB / SHOP / EVOLVE / HOME) -->\n      <div id=\"drawer\" class=\"hidden absolute inset-0 bg-black/45 flex items-end justify-center p-2 z-20\">\n        <div class=\"w-full max-w-[400px] max-h-[92%] bg-[#faf7f0] text-slate-900 border-2 border-slate-900 flex flex-col overflow-hidden shadow-xl\">\n          <div class=\"flex items-center justify-between px-2.5 py-1.5 border-b border-slate-900/25 text-xs font-bold\">\n            <span id=\"dr-title\">Menu</span>\n            <button id=\"dr-close\" type=\"button\" class=\"px-1.5 border border-slate-900\">✕</button>\n          </div>\n          <div id=\"dr-body\" class=\"flex-1 min-h-0 overflow-y-auto thin-scroll p-2 space-y-1.5 text-xs\"></div>\n        </div>\n      </div>\n    </div>\n\n    <!-- Always-Visible Scrolling NPC / World Commentary Log (~66px) -->\n    <div id=\"live-log\" class=\"overflow-y-auto thin-scroll px-2.5 py-1 border-t border-white/15 bg-black/30 text-xs leading-snug space-y-0.5\" style=\"height: 66px;\"></div>\n\n    <!-- Touch Controls -->\n    <div id=\"ctrl-bar\" class=\"flex items-center justify-between gap-2 px-2.5 py-3 border-t border-white/15 bg-black/20\">\n      <div class=\"flex items-center gap-2\">\n        <button id=\"c-left\" type=\"button\" class=\"game-btn w-12 h-12 border-2 border-current/60 text-lg font-bold flex items-center justify-center\">←</button>\n        <button id=\"c-right\" type=\"button\" class=\"game-btn w-12 h-12 border-2 border-current/60 text-lg font-bold flex items-center justify-center\">→</button>\n      </div>\n      <div class=\"flex items-center gap-1.5\">\n        <button id=\"c-dash\" type=\"button\" class=\"hidden game-btn px-3 h-12 border-2 border-current/60 text-xs font-bold\">DASH</button>\n        <button id=\"c-heal\" type=\"button\" class=\"hidden game-btn px-3 h-12 border-2 border-emerald-400/60 bg-emerald-900/80 text-emerald-100 text-xs font-bold\">HEAL</button>\n        <button id=\"c-jump\" type=\"button\" class=\"game-btn px-3.5 h-12 border-2 border-current/60 text-xs font-bold\">JUMP</button>\n        <button id=\"c-atk\" type=\"button\" class=\"game-btn px-4 h-12 border-2 border-amber-300/80 bg-amber-600 text-slate-950 text-xs font-bold\">ATK</button>\n      </div>\n    </div>\n\n    <!-- Admin / Playtest Strip (~28px) -->\n    <div class=\"flex items-center justify-between gap-1 px-2 py-1 border-t border-white/15 bg-black/40 text-slate-100 text-[9px]\">\n      <span class=\"opacity-85 font-bold tracking-wide\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"btn-test\" type=\"button\" class=\"game-btn px-1.5 py-0.5 rounded border border-amber-300/40 text-amber-200\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"game-btn px-1.5 py-0.5 rounded border border-sky-300/40 text-sky-200\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"game-btn px-1.5 py-0.5 rounded border border-white/20 text-slate-300\">Reset</button>\n      </div>\n    </div>\n\n  </div>","e3":"<div id=\"shell\" class=\"game-shell\">\n    <!-- Top HUD -->\n    <div id=\"hud\" class=\"px-2 py-1 border-b-2 border-current/35 text-[10px] flex items-center justify-between gap-1 bg-black/25\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span class=\"font-bold whitespace-nowrap\">ALTER EGO</span>\n        <span id=\"hud-tier\" class=\"hidden\"></span>\n        <span id=\"hud-clock\" class=\"whitespace-nowrap opacity-90\">D1 · 06:00</span>\n      </div>\n      <div class=\"flex items-center gap-1.5 whitespace-nowrap\">\n        <span id=\"hud-cu\">30 coins</span>\n        <span id=\"hud-sh\">◆0</span>\n        <span id=\"hud-hp\" class=\"font-bold\">HP 60</span>\n        <button id=\"btn-mute\" type=\"button\" class=\"px-btn px-1 text-[9px] leading-tight\">🔊</button>\n      </div>\n    </div>\n\n    <!-- Main 8-Bit Stage -->\n    <div id=\"stage\" class=\"relative w-full h-[196px] overflow-hidden border-b-2 border-current/35\">\n      <canvas id=\"game\"></canvas>\n\n      <!-- Night Wave / Loot badge -->\n      <div id=\"night-hud\" class=\"hidden absolute top-1 left-1 right-1 flex justify-between text-[9px] pointer-events-none\">\n        <span id=\"night-wave\" class=\"px-1.5 py-0.5 bg-black/75 border border-white/40 text-white font-bold\">NIGHT W1/2</span>\n        <span id=\"night-loot\" class=\"px-1.5 py-0.5 bg-black/75 border border-amber-300/60 text-amber-200 font-bold\">0 coins · ◆0</span>\n      </div>\n\n      <!-- Contextual Night Action Buttons -->\n      <button id=\"btn-extract\" type=\"button\" class=\"hidden px-btn absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-1 text-[10px] bg-emerald-600 text-white\">WAKE UP</button>\n      <button id=\"btn-flee\" type=\"button\" class=\"hidden px-btn absolute top-6 right-1.5 px-1.5 py-0.5 text-[9px] bg-rose-900/90 text-rose-100\">FLEE</button>\n\n      <!-- Drawer Modal (HOME / JOB / SHOP / EVOLVE) -->\n      <div id=\"drawer\" class=\"hidden absolute inset-0 bg-black/70 flex items-center justify-center p-2 z-20\">\n        <div id=\"drawer-box\" class=\"w-full max-w-[340px] max-h-[180px] overflow-y-auto p-2 border-2 border-amber-200 bg-[#181825] text-slate-100 text-[10px] shadow-[4px_4px_0_rgba(0,0,0,0.65)]\">\n          <div class=\"flex items-center justify-between mb-1.5 border-b border-white/20 pb-1\">\n            <span id=\"dr-title\" class=\"font-bold text-amber-200\">TITLE</span>\n            <button id=\"dr-close\" type=\"button\" class=\"px-btn px-1.5 py-0.5 text-[9px] bg-slate-700 text-white\">X</button>\n          </div>\n          <div id=\"dr-body\" class=\"space-y-1\"></div>\n        </div>\n      </div>\n    </div>\n\n    <!-- Always-Visible Scrolling Commentary Log -->\n    <div id=\"live-log\" class=\"h-[60px] overflow-y-auto px-2 py-1 text-[9.5px] leading-snug bg-black/30 border-b-2 border-current/25 space-y-0.5\"></div>\n\n    <!-- Mobile Touch Controls -->\n    <div id=\"ctrl-bar\" class=\"px-2.5 py-3 flex items-center justify-between gap-2 bg-black/20\">\n      <div class=\"flex items-center gap-2\">\n        <button id=\"c-left\" type=\"button\" class=\"px-btn w-12 h-12 text-lg bg-black/25\">◄</button>\n        <button id=\"c-right\" type=\"button\" class=\"px-btn w-12 h-12 text-lg bg-black/25\">►</button>\n      </div>\n      <div class=\"flex items-center gap-1.5\">\n        <button id=\"c-heal\" type=\"button\" class=\"hidden px-btn px-2.5 h-12 text-[10px] bg-emerald-800 text-emerald-100\">WRAP</button>\n        <button id=\"c-dash\" type=\"button\" class=\"hidden px-btn px-2.5 h-12 text-[10px] bg-amber-700 text-amber-50\">DASH</button>\n        <button id=\"c-jump\" type=\"button\" class=\"px-btn px-3 h-12 text-[10px] bg-sky-800 text-sky-50\">JUMP</button>\n        <button id=\"c-atk\" type=\"button\" class=\"px-btn px-2.5 h-12 text-[9.5px] bg-rose-700 text-white\">INTERACT</button>\n      </div>\n    </div>\n\n    <!-- Playtest Admin Strip -->\n    <div class=\"px-2 py-1 border-t border-current/25 bg-black/40 text-[9px] flex items-center justify-between gap-1\">\n      <span class=\"opacity-85 font-bold tracking-wide\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"btn-test\" type=\"button\" class=\"px-btn px-1.5 py-0.5 bg-amber-900/60 text-amber-100\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"px-btn px-1.5 py-0.5 bg-sky-900/60 text-sky-100\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"px-btn px-1.5 py-0.5 bg-rose-900/60 text-rose-100\">Reset</button>\n      </div>\n    </div>\n  </div>","e4":"<div id=\"shell\" class=\"game-shell\">\n    <!-- Top HUD -->\n    <div id=\"hud-top\" class=\"px-2 py-1.5 border-b border-amber-200/25 text-[10px] flex items-center justify-between gap-1 bg-black/30\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span class=\"font-bold whitespace-nowrap text-amber-200\">ALTER EGO</span>\n        <span id=\"hud-tier\" class=\"hidden\"></span>\n        <span id=\"hud-clock\" class=\"whitespace-nowrap opacity-90\">D1 · 06:00</span>\n      </div>\n      <div class=\"flex items-center gap-1.5 whitespace-nowrap\">\n        <span id=\"hud-cu\">40 gold</span>\n        <span id=\"hud-sh\">◆0</span>\n        <span id=\"hud-hp\" class=\"font-bold\">HP 80</span>\n        <button id=\"btn-mute\" type=\"button\" class=\"k-btn px-1 text-[9px] leading-tight bg-black/30\">🔊</button>\n      </div>\n    </div>\n\n    <!-- Main 16-Bit Stage -->\n    <div id=\"stage\" class=\"relative w-full overflow-hidden border-b border-amber-200/25\" style=\"height:260px;\">\n      <canvas id=\"game\"></canvas>\n\n      <!-- Night Wave / Loot badge -->\n      <div id=\"night-hud\" class=\"hidden absolute top-1 left-1 right-1 flex justify-between text-[9px] pointer-events-none\">\n        <span class=\"flex gap-1\"><span id=\"night-wave\" class=\"px-1.5 py-0.5 bg-black/75 border border-indigo-300/50 text-indigo-100 font-bold\">NIGHT W1/2</span></span>\n        <span id=\"night-loot\" class=\"px-1.5 py-0.5 bg-black/75 border border-amber-300/60 text-amber-200 font-bold\">0 gold · ◆0</span>\n      </div>\n\n      <!-- Contextual Night Action Buttons -->\n      <button id=\"btn-extract\" type=\"button\" class=\"hidden k-btn absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 text-[10px] bg-emerald-600 text-white\">WAKE UP</button>\n      <button id=\"btn-flee\" type=\"button\" class=\"hidden k-btn absolute top-6 right-1.5 px-1.5 py-0.5 text-[9px] bg-rose-900/90 text-rose-100\">FLEE</button>\n\n      <!-- Drawer Modal (HOME / JOB / SHOP / EVOLVE) -->\n      <div id=\"drawer\" class=\"hidden absolute inset-0 bg-black/70 flex items-center justify-center p-2 z-20\">\n        <div class=\"w-full max-w-[350px] max-h-full overflow-y-auto p-2 border-2 border-amber-300/80 bg-[#181e30] text-slate-100 text-[10px] rounded shadow-lg\">\n          <div class=\"flex items-center justify-between mb-1.5 border-b border-amber-200/20 pb-1\">\n            <span id=\"dr-title\" class=\"font-bold text-amber-200\">TITLE</span>\n            <button id=\"dr-close\" type=\"button\" class=\"k-btn px-1.5 py-0.5 text-[9px] bg-slate-700 text-white\">X</button>\n          </div>\n          <div id=\"dr-body\" class=\"space-y-1\"></div>\n        </div>\n      </div>\n    </div>\n\n    <!-- Always-Visible Scrolling Commentary Log -->\n    <div id=\"live-log\" class=\"h-[52px] overflow-y-auto px-2 py-1 text-[9.5px] leading-snug bg-black/35 border-b border-amber-200/20 space-y-0.5\"></div>\n\n    <!-- Mobile Touch Controls: Virtual Joystick + Lean Buttons -->\n    <div id=\"ctrl-bar\" class=\"px-3 py-3 flex items-center justify-between gap-3 bg-black/25 touch-none\">\n      <div id=\"joy-base\">\n        <span class=\"joy-tick\" style=\"top:4px;left:50%;transform:translateX(-50%);\">▲</span>\n        <span class=\"joy-tick\" style=\"bottom:4px;left:50%;transform:translateX(-50%);\">▼</span>\n        <span class=\"joy-tick\" style=\"left:5px;top:50%;transform:translateY(-50%);\">◄</span>\n        <span class=\"joy-tick\" style=\"right:5px;top:50%;transform:translateY(-50%);\">►</span>\n        <div id=\"joy-knob\"></div>\n      </div>\n      <div class=\"grid grid-cols-3 gap-1.5 items-center justify-items-stretch\">\n        <button id=\"c-heal\" type=\"button\" class=\"hidden k-btn px-2 h-11 text-[9.5px] bg-emerald-800 text-emerald-100\">WRAP</button>\n        <button id=\"c-blk\" type=\"button\" class=\"hidden k-btn px-2 h-11 text-[9.5px] bg-indigo-700 text-indigo-50\">PARRY</button>\n        <button id=\"c-dash\" type=\"button\" class=\"hidden k-btn px-2 h-11 text-[9.5px] bg-amber-700 text-amber-50\">DASH</button>\n        <button id=\"c-jump\" type=\"button\" class=\"k-btn px-3 h-12 text-[10.5px] bg-sky-800 text-sky-50\">JUMP</button>\n        <button id=\"c-atk\" type=\"button\" class=\"k-btn px-3 h-12 text-[10px] bg-rose-700 text-white col-span-2\">INTERACT</button>\n      </div>\n    </div>\n\n    <!-- Playtest Admin Strip -->\n    <div id=\"dev-bar\" class=\"px-2 py-1 border-t border-amber-200/20 bg-black/40 text-[9px] flex items-center justify-between gap-1\">\n      <span class=\"opacity-85 font-bold tracking-wide text-amber-200\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"btn-test\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-amber-900/60 text-amber-100\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-sky-900/60 text-sky-100\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-rose-900/60 text-rose-100\">Reset</button>\n      </div>\n    </div>\n  </div>","e5":"<div id=\"shell\" class=\"game-shell\">\n    <!-- Top HUD -->\n    <div id=\"hud-top\" class=\"px-2.5 py-1.5 border-b-2 border-[#141218] text-[10.5px] flex items-center justify-between gap-2 bg-[#2f262d]\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span id=\"hud-clock\" class=\"whitespace-nowrap text-[#ede2cc] font-extrabold tracking-wide\">D1 · 06:00</span>\n        <span id=\"hud-inj\" class=\"hidden px-1.5 py-0.5 rounded bg-[#7f1d28] border border-[#ff8e8e]/80 text-[#ffe0e0] text-[8.5px] font-black leading-none tracking-wide\">INJ</span>\n      </div>\n      <div class=\"flex items-center gap-2 whitespace-nowrap font-extrabold shrink-0\">\n        <span id=\"hud-hp\" class=\"text-[#f8a08a]\">HP 90</span>\n        <span id=\"hud-cu\" class=\"px-1.5 py-0.5 rounded bg-[#231d21] border border-[#f5d27b]/55 text-[#f5d27b] text-[10px] leading-none\">40p</span>\n        <button id=\"btn-bag\" type=\"button\" class=\"k-btn px-2 py-0.5 text-[9.5px] leading-tight bg-[#3d5c6e] text-[#eef9ff] tracking-wide\">BAG</button>\n        <button id=\"btn-mute\" type=\"button\" class=\"k-btn px-1.5 py-0.5 text-[10px] leading-tight bg-[#463a42] text-white\">🔊</button>\n      </div>\n    </div>\n\n    <!-- Main Flash Vector Stage -->\n    <div id=\"stage\" class=\"relative w-full overflow-hidden border-b-2 border-[#141218]\" style=\"height:280px;\">\n      <canvas id=\"game\"></canvas>\n\n      <!-- Day Errand / Bounty badge -->\n      <div id=\"day-hud\" class=\"hidden absolute top-1.5 left-1.5 flex flex-col gap-1 text-[9px] pointer-events-none z-10\">\n        <span id=\"day-errand\" class=\"hidden px-2 py-0.5 rounded bg-[#141218]/85 border-2 border-[#f2cb79]/80 text-[#fce6a6] font-extrabold tracking-wide\"></span>\n        <span id=\"day-bounty\" class=\"hidden px-2 py-0.5 rounded bg-[#5c1f24]/90 border-2 border-[#ff8e8e]/80 text-[#ffe0e0] font-extrabold tracking-wide\">BOUNTY ON · +50%</span>\n      </div>\n\n      <!-- Night Room / Loot badge -->\n      <div id=\"night-hud\" class=\"hidden absolute top-1.5 left-1.5 right-1.5 flex justify-between items-start text-[9.5px] pointer-events-none z-10\">\n        <span id=\"night-room\" class=\"px-2 py-0.5 rounded bg-[#141218]/85 border-2 border-[#6ce5d8]/70 text-[#d8faf5] font-extrabold tracking-wide\">ROOM 1/2</span>\n        <span id=\"night-loot\" class=\"px-2 py-0.5 rounded bg-[#141218]/85 border-2 border-[#f2cb79]/80 text-[#fce6a6] font-extrabold\">0 pence · ◆0</span>\n      </div>\n\n      <!-- Contextual Night Action Buttons -->\n      <button id=\"btn-extract\" type=\"button\" class=\"hidden k-btn absolute bottom-2.5 left-1/2 -translate-x-1/2 px-4 py-1.5 text-[11px] bg-[#2fa878] text-white z-10\">WAKE UP</button>\n      <button id=\"btn-flee\" type=\"button\" class=\"hidden k-btn absolute top-8 right-1.5 px-2 py-0.5 text-[9px] bg-[#9b323d] text-[#ffe8ea] z-10\">FLEE</button>\n\n      <!-- Drawer Modal (HOME / FOUNDRY / ARMORY / BASTION / MARKET / TAVERN / LIBRARY / CLOCKTOWER) -->\n      <div id=\"drawer\" class=\"hidden absolute inset-0 bg-[#0d0b10]/70 flex items-center justify-center p-2 z-20\">\n        <div class=\"w-full max-w-[356px] max-h-full overflow-y-auto p-2.5 flash-card text-[#f7f0e2] text-[10.5px]\">\n          <div class=\"flex items-center justify-between mb-2 border-b-2 border-[#141218] pb-1.5\">\n            <span id=\"dr-title\" class=\"font-black text-[#f4cf7e] tracking-wide\">TITLE</span>\n            <button id=\"dr-close\" type=\"button\" class=\"k-btn px-2 py-0.5 text-[9.5px] bg-[#4b414c] text-white\">X</button>\n          </div>\n          <div id=\"dr-body\" class=\"space-y-1.5\"></div>\n        </div>\n      </div>\n    </div>\n\n    <!-- Always-Visible Scrolling Commentary Log -->\n    <div id=\"live-log\" class=\"h-[54px] overflow-y-auto px-2 pt-1 pb-2 text-[10px] leading-snug bg-[#1b171d] border-b-2 border-[#141218] space-y-0.5\"></div>\n\n    <!-- Mobile Touch Controls: 116x116 Virtual Joystick + Lean Buttons -->\n    <div id=\"ctrl-bar\" class=\"px-3 py-3.5 flex items-center justify-between gap-2.5 bg-[#2a2329] touch-none\">\n      <div id=\"joy-base\">\n        <span class=\"joy-tick\" style=\"top:5px;left:50%;transform:translateX(-50%);\">▲</span>\n        <span class=\"joy-tick\" style=\"bottom:5px;left:50%;transform:translateX(-50%);\">▼</span>\n        <span class=\"joy-tick\" style=\"left:6px;top:50%;transform:translateY(-50%);\">◄</span>\n        <span class=\"joy-tick\" style=\"right:6px;top:50%;transform:translateY(-50%);\">►</span>\n        <div id=\"joy-knob\"></div>\n      </div>\n      <div class=\"grid grid-cols-2 gap-1.5 shrink-0\" style=\"width:184px;\">\n        <button id=\"c-heal\" type=\"button\" class=\"k-btn px-1.5 h-12 text-[9px] bg-[#2f8c68] text-[#e8fff4] whitespace-nowrap invisible pointer-events-none\">WRAP</button>\n        <button id=\"c-blk\" type=\"button\" class=\"k-btn px-1.5 h-12 text-[9px] bg-[#2c7a8c] text-[#e6fbff] whitespace-nowrap invisible pointer-events-none\">PARRY</button>\n        <button id=\"c-dash\" type=\"button\" class=\"k-btn px-2 h-12 text-[10px] bg-[#c87d2c] text-[#fff6e5] whitespace-nowrap invisible pointer-events-none\">DASH</button>\n        <button id=\"c-atk\" type=\"button\" class=\"k-btn px-1.5 h-12 text-[10px] bg-[#bd3b43] text-white whitespace-nowrap\">INTERACT</button>\n      </div>\n    </div>\n\n    <!-- Playtest Admin Strip -->\n    <div id=\"dev-bar\" class=\"px-2 py-1 border-t-2 border-[#141218] bg-[#19151b] text-[9px] flex items-center justify-between gap-1\">\n      <span class=\"font-extrabold text-[#e8c67a] tracking-wide\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"btn-test\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-[#6e4d23] text-[#ffefc8]\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-[#295c6b] text-[#d9f8ff]\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-[#702a31] text-[#ffdce0]\">Reset</button>\n      </div>\n    </div>\n  </div>"};
 
       const rootEl = document.getElementById('ae-root');
@@ -680,7 +680,7 @@
     }
     if (verb === 'nexttier') {
       if (state.tier < 3) { state.tier++; announceTier(); }
-      else { print('[DEV] Already at top step.', 'text-slate-400 italic'); __rt.completeEra('e0', 'e1'); }
+      else { __rt.completeEra('e0', 'e1'); }
       save(); updateStatus(); return;
     }
     if (verb === 'reset') {
@@ -880,7 +880,7 @@
   };
   document.getElementById('btn-next-tier').onclick = () => {
     if (state.tier < 3) { state.tier++; announceTier(); }
-    else { print('[DEV] Already at top step.', 'text-slate-400 italic'); __rt.completeEra('e0', 'e1'); }
+    else { __rt.completeEra('e0', 'e1'); }
     save(); updateStatus();
   };
   document.getElementById('btn-reset').onclick = () => {
@@ -1617,7 +1617,7 @@
   };
   document.getElementById('btn-next-tier').onclick = () => {
     const nt = E1_TIERS[state.tier + 1];
-    if (!nt) { say('[DEV] Already at top step.'); __rt.completeEra('e1', 'e2'); render(); return; }
+    if (!nt) { __rt.completeEra('e1', 'e2'); return; }
     state.tier++; sfx.evolve(); say(nt.quip);
     save(); render();
   };
@@ -2281,6 +2281,8 @@
     const W = r.width, H = r.height; if (W <= 0 || H <= 0) return;
     const gY = H * 0.80, vS = 205, t = state.tier, isNight = state.phase === 'night';
     const ink = isNight ? '#e2e8f0' : '#1e293b';
+    // Gradual straighten from rough ballpoint doodle (T1-T5) toward crisp pixel grid (T6-T8)
+    const wobMul = t <= 5 ? 1.0 : (t === 6 ? 0.72 : (t === 7 ? 0.45 : 0.22));
 
     // Static hand-drawn wobble (no boil animation)
     function jitter(seed) {
@@ -2288,41 +2290,43 @@
       return (x - Math.floor(x)) * 2 - 1;
     }
     function sketchLine(x1, y1, x2, y2, seed, wob = 2.4, doubleStroke = false) {
+      const w = wob * wobMul;
       const dist = Math.hypot(x2 - x1, y2 - y1);
       const steps = Math.max(3, Math.floor(dist / 14));
       ctx.beginPath();
       for (let i = 0; i <= steps; i++) {
         const u = i / steps;
-        const jx = jitter(seed + i * 3.1) * wob;
-        const jy = jitter(seed + i * 7.3) * wob;
+        const jx = jitter(seed + i * 3.1) * w;
+        const jy = jitter(seed + i * 7.3) * w;
         const px = x1 + (x2 - x1) * u + jx;
         const py = y1 + (y2 - y1) * u + jy;
         if (i === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
       ctx.stroke();
-      if (doubleStroke) {
+      if (doubleStroke && wobMul > 0.3) {
         ctx.save(); ctx.globalAlpha *= 0.4;
         ctx.beginPath();
-        ctx.moveTo(x1 + jitter(seed + 91) * 2, y1 + jitter(seed + 92) * 2);
-        ctx.lineTo(x2 + jitter(seed + 93) * 2, y2 + jitter(seed + 94) * 2);
+        ctx.moveTo(x1 + jitter(seed + 91) * 2 * wobMul, y1 + jitter(seed + 92) * 2 * wobMul);
+        ctx.lineTo(x2 + jitter(seed + 93) * 2 * wobMul, y2 + jitter(seed + 94) * 2 * wobMul);
         ctx.stroke();
         ctx.restore();
       }
     }
     function sketchRect(x, y, w, h, seed, wob = 2.4) {
-      const ov = 2.5; // slight kid-doodle corner overshoot
-      sketchLine(x - ov, y, x + w + ov, y + jitter(seed + 1) * 2, seed + 2, wob, true);
-      sketchLine(x + w, y - ov, x + w + jitter(seed + 3) * 2, y + h + ov, seed + 4, wob);
-      sketchLine(x + w + ov, y + h, x - ov, y + h + jitter(seed + 5) * 2, seed + 6, wob);
-      sketchLine(x, y + h + ov, x + jitter(seed + 7) * 2, y - ov, seed + 8, wob);
+      const ov = 2.5 * wobMul; // slight kid-doodle corner overshoot eases out by T8
+      sketchLine(x - ov, y, x + w + ov, y + jitter(seed + 1) * 2 * wobMul, seed + 2, wob, true);
+      sketchLine(x + w, y - ov, x + w + jitter(seed + 3) * 2 * wobMul, y + h + ov, seed + 4, wob);
+      sketchLine(x + w + ov, y + h, x - ov, y + h + jitter(seed + 5) * 2 * wobMul, seed + 6, wob);
+      sketchLine(x, y + h + ov, x + jitter(seed + 7) * 2 * wobMul, y - ov, seed + 8, wob);
     }
     function sketchOval(cx, cy, rx, ry, seed, wob = 1.6) {
+      const w = wob * wobMul;
       const segs = 11;
       ctx.beginPath();
       for (let i = 0; i <= segs + 1; i++) {
         const a = (i / segs) * Math.PI * 2;
-        const rr = 1 + jitter(seed + i * 4.3) * (wob * 0.12);
+        const rr = 1 + jitter(seed + i * 4.3) * (w * 0.12);
         const px = cx + Math.cos(a) * rx * rr;
         const py = cy + Math.sin(a) * ry * rr;
         if (i === 0) ctx.moveTo(px, py);
@@ -2336,9 +2340,19 @@
     ctx.lineJoin = 'round';
     if (shake > 0) ctx.translate((Math.random() - 0.5) * shake * 18, (Math.random() - 0.5) * shake * 18);
 
-    // Paper background
-    ctx.fillStyle = isNight ? (t >= 8 ? '#111018' : '#1d1c28') : '#faf6eb';
+    // Paper background (T8 Day warms toward parchment-stone to bridge into next visual stage)
+    ctx.fillStyle = isNight ? (t >= 8 ? '#111018' : '#1d1c28') : (t >= 8 ? '#ebe4d1' : '#faf6eb');
     ctx.fillRect(0, 0, W, H);
+
+    // Faint graph-paper pixel grid emerges behind notebook ink (T7+ Day)
+    if (!isNight && t >= 7) {
+      ctx.strokeStyle = 'rgba(100,116,139,0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let gx = 0; gx < W; gx += 16) { ctx.moveTo(gx + 0.5, 0); ctx.lineTo(gx + 0.5, H); }
+      for (let gy = 0; gy < H; gy += 16) { ctx.moveTo(0, gy + 0.5); ctx.lineTo(W, gy + 0.5); }
+      ctx.stroke();
+    }
 
     // Notebook lines + 3-hole punch (E2·T2+)
     if (t >= 2) {
@@ -2434,6 +2448,10 @@
       STATIONS.filter(s => t >= s.reqTier).forEach((s, idx) => {
         const bx = s.x * W - s.w / 2, by = gY - s.h;
         const seed = 400 + idx * 50;
+        if (t >= 8) {
+          ctx.fillStyle = 'rgba(168,152,126,0.22)';
+          ctx.fillRect(bx, by, s.w, s.h);
+        }
         ctx.strokeStyle = ink; ctx.lineWidth = t >= 7 ? 2.5 : 1.7;
         sketchRect(bx, by, s.w, s.h, seed, 2.2);
         // Lopsided door
@@ -2489,6 +2507,11 @@
       });
     }
 
+    // Subtle flat muted ground wash (T8 Day)
+    if (!isNight && t >= 8) {
+      ctx.fillStyle = 'rgba(148,136,112,0.28)';
+      ctx.fillRect(0, gY, worldW, H - gY);
+    }
     // Bumpy uneven hand-drawn ground line
     ctx.strokeStyle = ink; ctx.lineWidth = t >= 7 ? 2.8 : 2.0;
     sketchLine(-4, gY, worldW + 4, gY, 50, 2.8, t >= 7);
@@ -2721,8 +2744,8 @@
   // Test tools
   document.getElementById('btn-test').onclick = () => { state.cu += 999; state.shards += 20; state.cred += 10; logMsg('[DEV] +999 copper, +◆20, +★10 added.'); save(); updateHUD(); };
   document.getElementById('btn-next-tier').onclick = () => {
-    const nt = E2_TIERS[state.tier + 1]; if (!nt) { logMsg('[DEV] Already at top step.'); __rt.completeEra('e2', 'e3'); return; }
-    state.tier++; sfx.evolve(); logMsg(`[DEV → E2·T${nt.tier}] ${nt.quip}`); save(); setupDay();
+    const nt = E2_TIERS[state.tier + 1]; if (!nt) { __rt.completeEra('e2', 'e3'); return; }
+    state.tier++; sfx.evolve(); logMsg(`[DEV] ${nt.quip}`); save(); setupDay();
   };
   document.getElementById('btn-reset').onclick = () => {
     try { localStorage.removeItem(SAVE_KEY); } catch {}
@@ -2930,6 +2953,7 @@
   function updateHUD() {
     const isNight = state.phase === 'night';
     shellEl.classList.toggle('night', isNight);
+    shellEl.classList.toggle('t1', !isNight && state.tier <= 1);
     shellEl.classList.toggle('nes', !isNight && state.tier >= 3);
     hudTier.textContent = '';
     hudClock.textContent = isNight ? 'NIGHT' : fmtClock() + (state.injured ? '!' : '');
@@ -3444,6 +3468,26 @@
   function palette(isNight) {
     const t = state.tier;
     if (isNight) {
+      if (t <= 1) {
+        return {
+          sky: '#211f29',
+          skyMid: '#2b2836',
+          ground: '#403d4c',
+          turf: '#545063',
+          brick: '#34313f',
+          wall: '#4b4757',
+          roof: '#5c545b',
+          roofHi: '#6f666e',
+          hi: '#7a7482',
+          ink: '#dfd8cc',
+          outline: '#141219',
+          pl: '#9e98a6',
+          en: '#7d6b73',
+          sun: '#cdc6b8',
+          hill: '#2a2733',
+          hillHi: '#393545',
+        };
+      }
       return {
         sky: t >= 8 ? '#0d0c24' : '#141830',
         skyMid: t >= 8 ? '#231c3d' : '#1e2444',
@@ -3463,10 +3507,54 @@
         hillHi: '#2a3358',
       };
     }
+    if (t <= 1) {
+      // Ink-on-parchment pixel art bridging seamlessly from the sketch page
+      return {
+        sky: '#e5dec9',
+        skyMid: '#e5dec9',
+        skyLow: '#e5dec9',
+        ground: '#9e9381',
+        turf: '#7a705f',
+        brick: '#827768',
+        wall: '#c9bfa8',
+        roof: '#524d46',
+        roofHi: '#6a6359',
+        hi: '#dcd3be',
+        ink: '#2b2622',
+        outline: '#1f1b18',
+        pl: '#3e3934',
+        en: '#5b534b',
+        sun: '#c9bea6',
+        hill: '#b8ae99',
+        hillHi: '#cfc6b2',
+      };
+    }
+    if (t === 2) {
+      // Muted color washes in from parchment
+      return {
+        sky: '#a9bed1',
+        skyMid: '#c4d3e0',
+        skyLow: '#ded5c1',
+        ground: '#a6967a',
+        turf: '#728f63',
+        brick: '#99886e',
+        wall: '#d1c3ab',
+        roof: '#b98b70',
+        roofHi: '#c99d83',
+        hi: '#e3d7c3',
+        ink: '#292321',
+        outline: '#211c1a',
+        pl: '#a65a52',
+        en: '#7c5c8a',
+        sun: '#ebd08b',
+        hill: '#bfb096',
+        hillHi: '#d1c4ac',
+      };
+    }
     return {
-      sky: t >= 8 ? '#5a7db8' : (t >= 3 ? '#6ca6d9' : '#78abd6'),
-      skyMid: t >= 8 ? '#c9907d' : (t >= 2 ? '#a9d0ec' : '#78abd6'),
-      skyLow: t >= 8 ? '#f5c68a' : (t >= 3 ? '#efe5c8' : '#a9d0ec'),
+      sky: t >= 8 ? '#5a7db8' : '#6ca6d9',
+      skyMid: t >= 8 ? '#c9907d' : '#a9d0ec',
+      skyLow: t >= 8 ? '#f5c68a' : '#efe5c8',
       ground: '#7f6d58',
       turf: '#4f8c4a',
       brick: '#94816b',
@@ -3501,7 +3589,7 @@
     // Belt
     pxRect(ox - 3 * s, oy - 5 * s, 6 * s, 1 * s, pal.sun);
     // Head
-    pxRect(ox - 3 * s, oy - 14 * s, 6 * s, 5 * s, '#f2cca8');
+    pxRect(ox - 3 * s, oy - 14 * s, 6 * s, 5 * s, state.tier <= 1 ? '#d1c6b0' : '#f2cca8');
     // Hair / headband
     pxRect(ox - 3 * s, oy - 15 * s, 6 * s, 2 * s, pal.ink);
     // Eye
@@ -3584,8 +3672,8 @@
       pxRect(W - 38, 18, 14, 14, pal.sun);
       pxRect(W - 32, 18, 8, 10, pal.sky);
     } else {
-      // Warm glowing pixel sun
-      pxRect(W - 40, t >= 8 ? 28 : 14, 20, 20, t >= 8 ? '#f97316' : '#f5b841');
+      // Warm glowing pixel sun (muted ink rim at T1)
+      pxRect(W - 40, t >= 8 ? 28 : 14, 20, 20, t <= 1 ? '#8a806e' : (t >= 8 ? '#f97316' : '#f5b841'));
       pxRect(W - 38, t >= 8 ? 30 : 16, 16, 16, pal.sun);
       // Small pixel rainbow after beating the T8 boss!
       if (state.e3Cleared) {
@@ -3770,9 +3858,9 @@
         // Pixel Villager beside building (+ T6 ground contact shadow)
         const nx = Math.round(s.x * W + s.w / 2 + 12);
         if (t >= 6) pxRect(nx - 6, gY - 2, 12, 3, 'rgba(0,0,0,0.28)');
-        const nCol = ['#3f7cb8', '#c88032', '#7e57a6', '#b84a39'][idx % 4];
+        const nCol = t <= 1 ? ['#524d46', '#696157', '#46423c', '#5c544a'][idx % 4] : ['#3f7cb8', '#c88032', '#7e57a6', '#b84a39'][idx % 4];
         pxRect(nx - 3, gY - 12, 6, 8, nCol);
-        pxRect(nx - 3, gY - 18, 6, 6, '#f2cca8');
+        pxRect(nx - 3, gY - 18, 6, 6, t <= 1 ? '#d1c6b0' : '#f2cca8');
         pxRect(nx + (pl.x * W < nx ? -2 : 1), gY - 16, 2, 2, pal.ink);
         pxRect(nx - 3, gY - 4, 2, 4, pal.ink);
         pxRect(nx + 1, gY - 4, 2, 4, pal.ink);
@@ -3938,8 +4026,8 @@
   // Test tools
   document.getElementById('btn-test').onclick = () => { state.cu += 999; state.shards += 25; state.cred += 12; logMsg('[DEV] +999 coins, +◆25, +★12 added.'); save(); updateHUD(); };
   document.getElementById('btn-next-tier').onclick = () => {
-    const nt = E3_TIERS[state.tier + 1]; if (!nt) { logMsg('[DEV] Already at top step.'); __rt.completeEra('e3', 'e4'); return; }
-    state.tier++; sfx.evolve(); logMsg(`[DEV → E3·T${nt.tier}] ${nt.quip}`); save(); setupDay();
+    const nt = E3_TIERS[state.tier + 1]; if (!nt) { __rt.completeEra('e3', 'e4'); return; }
+    state.tier++; sfx.evolve(); logMsg(`[DEV] ${nt.quip}`); save(); setupDay();
   };
   document.getElementById('btn-reset').onclick = () => {
     try { localStorage.removeItem(SAVE_KEY); } catch {}
@@ -5606,8 +5694,8 @@
   document.getElementById('btn-test').onclick = () => { state.cu += 999; state.shards += 30; state.cred += 15; logMsg('[DEV] +999 gold, +◆30, +★15 added.'); save(); updateHUD(); };
   document.getElementById('btn-next-tier').onclick = () => {
     const nt = E4_TIERS[state.tier + 1];
-    if (!nt) { logMsg('[DEV] Already at top step.'); __rt.completeEra('e4', 'e5'); return; }
-    state.tier++; sfx.evolve(); logMsg(`[DEV → E4·T${nt.tier}] ${nt.quip}`); save(); setupDay();
+    if (!nt) { __rt.completeEra('e4', 'e5'); return; }
+    state.tier++; sfx.evolve(); logMsg(`[DEV] ${nt.quip}`); save(); setupDay();
   };
   document.getElementById('btn-reset').onclick = () => {
     try { localStorage.removeItem(SAVE_KEY); } catch {}
