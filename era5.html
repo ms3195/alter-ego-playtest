@@ -687,8 +687,8 @@
     { id: 'f_ten_se',   x: 978,  y: 706, w: 196, h: 104, roof: '#594e5c', trim: '#807185', kind: 'rowhouse' },
   ];
 
-  // Interactive Sparring Ring pad (T1+, tucked into gritty SW back-alley courtyard)
-  const RING_PAD = { id: 'ring', label: 'RING', x: 116, y: 706, w: 92, h: 74, doorX: 162, doorY: 743, action: 'TRAIN', reqTier: 1 };
+  // Interactive Arena pad (T1+, tucked into gritty SW back-alley courtyard)
+  const RING_PAD = { id: 'ring', label: 'ARENA', x: 116, y: 706, w: 92, h: 74, doorX: 162, doorY: 743, action: 'TRAIN', reqTier: 1 };
 
   const TOWN_LAMPS = [
     // Roundabout perimeter radial gaslights
@@ -1311,7 +1311,7 @@
   }
 
   function openRingDrawer() {
-    openDrawer('SPARRING RING — TRAIN', body => {
+    openDrawer('ARENA — TRAIN', body => {
       const hrsLeft = 22 - state.hour;
       const isFree = state.ringUsedDay !== state.day;
       const fee = isFree ? 0 : 25;
