@@ -870,6 +870,7 @@
         const wp = getWeapon(), sh = getShield(), ar = getArmor(), tr = getTrinket();
         stats.innerHTML =
           `<div class="font-extrabold text-[#f2cb79]">ATK ${baseDMG()} · STR ${effSTR()} · INT ${effINT()} · DEF ${effDEF()}% · HP ${maxHP()} · CRIT ${effCritPct()}%</div>` +
+          `<div class="text-[9.5px] text-[#cfd4e0] mt-0.5">${fmtCu(state.cu)} · ◆${state.shards} · ★${state.cred} cred</div>` +
           `<div class="text-[#cbbda9]">Weapon: ${wp ? wp.name : 'Bare'} · Shield: ${sh ? sh.name : 'None'}</div>` +
           `<div class="text-[#cbbda9]">Armor: ${ar ? ar.name : 'Coat'} · Trinket: ${tr ? tr.name : 'None'}</div>` +
           `<div class="text-[#9fd9cc]">Buffs: ${activeBuffsSummary()}</div>`;
@@ -2036,7 +2037,7 @@
 
   function triggerDayInteract() {
     if (activeBuilding) { openBuilding(activeBuilding); return; }
-    if (activeRing && state.tier >= 5) { openRingDrawer(); return; }
+    if (activeRing && state.tier >= RING_PAD.reqTier) { openRingDrawer(); return; }
     if (activeNpc && state.tier >= 2) { openNpcErrandDrawer(activeNpc); return; }
     if (state.tier >= 2 && Array.isArray(state.scavenges)) {
       const s = state.scavenges.find(p => !p.taken && Math.hypot(pl.x - p.x, pl.y - p.y) < 38);
