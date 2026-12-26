@@ -144,13 +144,13 @@
         <button id="c-heal" type="button" class="k-btn px-1.5 h-11 text-[9px] bg-[#2f8c68] text-[#e8fff4] whitespace-nowrap invisible pointer-events-none">WRAP</button>
         <button id="c-blk" type="button" class="k-btn px-1.5 h-11 text-[9px] bg-[#2c7a8c] text-[#e6fbff] whitespace-nowrap invisible pointer-events-none">PARRY</button>
         <button id="c-dash" type="button" class="k-btn px-2 h-11 text-[10px] bg-[#c87d2c] text-[#fff6e5] whitespace-nowrap invisible pointer-events-none">DASH</button>
-        <button id="c-atk" type="button" class="k-btn px-2 h-11 text-[11px] bg-[#bd3b43] text-white whitespace-nowrap">USE</button>
+        <button id="c-atk" type="button" class="k-btn px-1.5 h-11 text-[9.5px] bg-[#bd3b43] text-white whitespace-nowrap">INTERACT</button>
       </div>
     </div>
 
     <!-- Playtest Admin Strip -->
     <div id="dev-bar" class="px-2 py-1 border-t-2 border-[#141218] bg-[#19151b] text-[9px] flex items-center justify-between gap-1">
-      <span class="font-extrabold text-[#e8c67a] tracking-wide">DEV TOOLS: <span class="text-[#9fa6b8] font-bold">v0.5.0</span></span>
+      <span class="font-extrabold text-[#e8c67a] tracking-wide">DEV TOOLS: <span class="text-[#9fa6b8] font-bold">v0.5.1</span></span>
       <div class="flex items-center gap-1">
         <button id="btn-test" type="button" class="k-btn px-1.5 py-0.5 bg-[#6e4d23] text-[#ffefc8]">+999</button>
         <button id="btn-next-tier" type="button" class="k-btn px-1.5 py-0.5 bg-[#295c6b] text-[#d9f8ff]">Skip Tier</button>
@@ -764,7 +764,9 @@
       const cnt = (state.bag.c_wrap || 0) + (state.bag.c_tonic || 0);
       btnHeal.textContent = `WRAP ×${cnt}`;
     }
-    btnAtk.textContent = isNight ? 'ATK' : 'USE';
+    btnAtk.textContent = isNight ? 'ATK' : 'INTERACT';
+    btnAtk.classList.toggle('text-[11px]', isNight);
+    btnAtk.classList.toggle('text-[9.5px]', !isNight);
     if (!isNight) {
       btnExtract.classList.add('hidden');
       btnFlee.classList.add('hidden');
@@ -3662,9 +3664,9 @@
       ctx.fill(); ctx.stroke();
 
       if (isNear) {
-        drawOutlinedRect(b.doorX - 38, b.doorY - 26, 76, 18, '#141218', 5, 2);
-        ctx.fillStyle = '#f7d87c'; ctx.font = '900 9.5px sans-serif';
-        ctx.fillText(`USE · ${b.action}`, b.doorX, b.doorY - 13.5);
+        drawOutlinedRect(b.doorX - 54, b.doorY - 26, 108, 18, '#141218', 5, 2);
+        ctx.fillStyle = '#f7d87c'; ctx.font = '900 9px sans-serif';
+        ctx.fillText(`INTERACT · ${b.action}`, b.doorX, b.doorY - 13.5);
       }
     });
 
@@ -3686,9 +3688,9 @@
       ctx.fillStyle = '#f6e3b3'; ctx.font = '900 9.5px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(rp.label, rp.x + rp.w / 2, rp.y + rp.h / 2 + 3.5);
       if (activeRing) {
-        drawOutlinedRect(rp.doorX - 34, rp.y - 22, 68, 18, '#141218', 5, 2);
-        ctx.fillStyle = '#f7d87c'; ctx.font = '900 9.5px sans-serif';
-        ctx.fillText('USE · TRAIN', rp.doorX, rp.y - 9.5);
+        drawOutlinedRect(rp.doorX - 51, rp.y - 22, 102, 18, '#141218', 5, 2);
+        ctx.fillStyle = '#f7d87c'; ctx.font = '900 9px sans-serif';
+        ctx.fillText('INTERACT · TRAIN', rp.doorX, rp.y - 9.5);
       }
     }
 
@@ -3728,9 +3730,9 @@
       ctx.fillStyle = '#efe3cf'; ctx.fill(); ctx.lineWidth = 2.3; ctx.strokeStyle = OUTLINE; ctx.stroke();
       drawOutlinedRect(n.x - 9, n.y - 32, 18, 6, n.hat, 3, 2);
       if (activeNpc && activeNpc.id === n.id) {
-        drawOutlinedRect(n.x - 36, n.y - 54, 72, 17, '#141218', 5, 2);
-        ctx.fillStyle = '#7ef6ec'; ctx.font = '900 9px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('USE · ERRAND', n.x, n.y - 42);
+        drawOutlinedRect(n.x - 53, n.y - 54, 106, 17, '#141218', 5, 2);
+        ctx.fillStyle = '#7ef6ec'; ctx.font = '900 8.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('INTERACT · ERRAND', n.x, n.y - 42);
       }
     });
 
