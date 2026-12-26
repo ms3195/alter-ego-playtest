@@ -15,3 +15,8 @@ Mobile-first evolving Day/Night RPG platformer (playable sequentially from **Era
 - Shared host `AudioContext` and persistent mute preference carry across `E1`–`E5`.
 - Progress persists across reloads via `localStorage` (`alter_ego_full_v064_stage`).
 - Use the **`DEV TOOLS:`** strip inside any stage (`+999`, `Skip Tier`, `Reset`) to test quickly; `Reset` clears all saved data and restarts at Era 0 (`T1`).
+
+## Unified Playtest Build (`unified.html` — `v0.8.0`)
+- Era-less **43-tier** continuous single-DOM build (`T1`–`T43`) porting the full standalone renderers, physics, combat, curved roundabout town, 4 Night room templates, `WEAPONS`/`ARMOR`/`MARKET`/`TAVERN`/`LIBRARY`/`ARENA`, `STR`/`INT` stat-gated jobs, directional cone charge, and zero-AA 16-bit → Flash pipeline into one persistent dark outer shell (`#12151e`–`#17141a`, warm parchment `<canvas>` inside the dark frame during the sketch stage).
+- Progress persists via `localStorage` (`alter_ego_unified_v080_stage`); `index.html` remains on `v0.6.4` for comparison.
+
