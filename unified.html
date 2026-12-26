@@ -78,6 +78,7 @@
     border: 1px solid #881337;
   }
   .stat-pill {
+    display: none;
     font-size: 11px;
     color: #dce4f0;
     white-space: nowrap;
@@ -451,9 +452,9 @@
       <span id="inj-badge">INJ</span>
     </div>
     <div class="hud-right">
-      <span class="stat-pill">coins <b id="ui-coins">0</b></span>
-      <span class="stat-pill shard">shards <b id="ui-shards">0</b></span>
-      <span class="stat-pill cred">cred <b id="ui-cred">0</b></span>
+      <span id="hud-coins" class="stat-pill">coins <b id="ui-coins">0</b></span>
+      <span id="hud-shards" class="stat-pill shard">shards <b id="ui-shards">0</b></span>
+      <span id="hud-cred" class="stat-pill cred">cred <b id="ui-cred">0</b></span>
       <button id="mute-btn" type="button" aria-label="Toggle audio">🔊</button>
     </div>
   </div>
@@ -545,7 +546,7 @@
   </div>
 
   <div id="dev-bar">
-    <span id="dev-label">DEV TOOLS: v0.7.1</span>
+    <span id="dev-label">DEV TOOLS: v0.7.2</span>
     <div class="dev-btns">
       <button id="dev-plus" class="dev-btn" type="button">+999</button>
       <button id="dev-skip" class="dev-btn" type="button">Skip Tier</button>
@@ -563,7 +564,7 @@
      Internal tier numbers (1..18, extensible to 46+) NEVER
      appear in visible player text.
      ========================================================= */
-  const VERSION = 'v0.7.1';
+  const VERSION = 'v0.7.2';
   const SAVE_KEY = 'alter_ego_unified_v070';
   const MAX_TIER = 18;
 
@@ -771,6 +772,9 @@
   const elPhaseBadge = document.getElementById('phase-badge');
   const elClockText  = document.getElementById('clock-text');
   const elInjBadge   = document.getElementById('inj-badge');
+  const elHudCoins   = document.getElementById('hud-coins');
+  const elHudShards  = document.getElementById('hud-shards');
+  const elHudCred    = document.getElementById('hud-cred');
   const elCoins      = document.getElementById('ui-coins');
   const elShards     = document.getElementById('ui-shards');
   const elCred       = document.getElementById('ui-cred');
@@ -1478,7 +1482,7 @@
           'sys'
         );
       } else {
-        pushText('Phase: ' + state.phase.toUpperCase() + ' | Time: ' + fmtClock(state.clock) + ' | coins: ' + fmtCu(state.coins) + ', shards: ' + fmtCu(state.shards) + ', cred: ' + fmtCu(state.cred), 'sys');
+        pushText('Phase: ' + state.phase.toUpperCase() + ' | Time: ' + fmtClock(state.clock) + ' | coins: ' + fmtCu(state.coins) + (state.tier >= 3 || state.shards > 0 ? ', shards: ' + fmtCu(state.shards) : '') + ', cred: ' + fmtCu(state.cred), 'sys');
       }
       saveState();
       return;
@@ -1735,9 +1739,16 @@
     elClockText.textContent = fmtClock(state.clock);
     elInjBadge.style.display = state.injured ? 'inline-block' : 'none';
 
-    elCoins.textContent = fmtCu(state.coins + (state.phase === 'night' ? state.unbankedCoins : 0));
-    elShards.textContent = fmtCu(state.shards + (state.phase === 'night' ? state.unbankedShards : 0));
+    const totalCoins = state.coins + (state.phase === 'night' ? state.unbankedCoins : 0);
+    const totalShards = state.shards + (state.phase === 'night' ? state.unbankedShards : 0);
+    elCoins.textContent = fmtCu(totalCoins);
+    elShards.textContent = fmtCu(totalShards);
     elCred.textContent = fmtCu(state.cred);
+
+    // Gate resource pills until each mechanic unlocks (or value > 0)
+    elHudCoins.style.display = (state.tier >= UNLOCK.dayWork || totalCoins > 0) ? 'inline-block' : 'none';
+    elHudCred.style.display = (state.tier >= UNLOCK.dayWork || state.cred > 0) ? 'inline-block' : 'none';
+    elHudShards.style.display = (state.tier >= UNLOCK.nightLoop || totalShards > 0) ? 'inline-block' : 'none';
 
     // Mute button stays visible forever once unlocked
     elMuteBtn.style.display = has('audioSine') ? 'inline-block' : 'none';
