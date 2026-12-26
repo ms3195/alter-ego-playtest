@@ -1,13 +1,16 @@
-# ALTER EGO — Playtest Build (`v0.4.5`)
+# ALTER EGO — Playtest Build (`v0.6.0`)
 
-Mobile-first evolving Day/Night RPG platformer (currently playable sequentially through **Eras 0–3**).
+Mobile-first evolving Day/Night RPG platformer (playable sequentially from **Era 0 through Era 5**).
 
 ## Included Eras
 - **Era 0 (`T1–T3`):** Prehistoric / Cave Age — pure text adventure (`flint`)
 - **Era 1 (`T1–T8`):** Tribal / Early Village — graphical UI (`Shells`)
-- **Era 2 (`T1–T8`):** Early Agrarian / Copper Age — hand-drawn paper doodles (`copper`)
-- **Era 3 (`T1–T8`):** Ancient / Iron Age — 8-bit retro (`coins`)
+- **Era 2 (`T1–T8`):** Copper Age — hand-drawn notebook paper (`copper`)
+- **Era 3 (`T1–T8`):** Ancient — 8-bit side-scroller (`coins`)
+- **Era 4 (`T1–T8`):** Medieval — 16-bit vertical keep (`gold`)
+- **Era 5 (`T1–T8`):** Early Industrial / Clockwork — Flash vector RPG + roguelike (`pence`)
 
 ## Playtest Notes
-- Sequential progression (`E0·T3` → `E1·T1` → `E2·T1` → `E3·T1`).
-- Use the **`DEV TOOLS`** strip in each era (`+999`, `Skip Tier`, `Reset`) or **`Reset All`** at the bottom to test quickly.
+- Single-DOM sequential progression (`E0` → `E1` → `E2` → `E3` → `E4` → `E5`) with automatic listener/RAF/timer teardown between stages.
+- Progress persists across reloads via `localStorage` (`alter_ego_full_v060_stage`).
+- Use the **`DEV TOOLS:`** strip inside any stage (`+999`, `Skip Tier`, `Reset`) to test quickly; `Reset` clears all saved data and restarts at Era 0 (`T1`).
