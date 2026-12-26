@@ -186,9 +186,9 @@
   // --- Foundry Jobs (no rest mechanic) ---
   const JOBS = [
     { id: 'coal',    name: 'Sweep Coal',     hrs: 4, pay: 55,  cred: 1, reqTier: 1 },
-    { id: 'rivets',  name: 'Press Rivets',   hrs: 4, pay: 85,  cred: 2, reqTier: 2 },
-    { id: 'clocks',  name: 'Clock Repair',   hrs: 4, pay: 130, cred: 3, reqTier: 4 },
-    { id: 'foreman', name: 'Foreman Shift',  hrs: 6, pay: 215, cred: 5, reqTier: 6 },
+    { id: 'rivets',  name: 'Press Rivets',   hrs: 4, pay: 85,  cred: 2, reqTier: 2, reqStr: 2 },
+    { id: 'clocks',  name: 'Clock Repair',   hrs: 4, pay: 130, cred: 3, reqTier: 4, reqInt: 3 },
+    { id: 'foreman', name: 'Foreman Shift',  hrs: 6, pay: 215, cred: 5, reqTier: 6, reqInt: 4, reqStr: 4 },
   ];
 
   // --- Day-Only Equipment & Goods Catalog ---
@@ -456,12 +456,12 @@
       mod: 'none',
       bag: { c_wrap: 0, c_tonic: 0 },
       int: 1,
+      str: 1,
       libStudies: 0,
       manualCount: 0,
       buffInt: false,
       buffAtk: false,
       buffHp: false,
-      trainedAtk: 0,
       trainedHp: 0,
       ringUsedDay: 0,
       bountyOn: false,
@@ -489,6 +489,9 @@
             shield: p.shield || 'none',
             trinket: p.trinket || 'none',
             int: typeof p.int === 'number' ? p.int : 1,
+            str: p.str != null && typeof p.str === 'number'
+              ? Math.max(1, Math.floor(p.str))
+              : Math.max(1, 1 + Math.floor((typeof p.trainAtk === 'number' ? p.trainAtk : (typeof p.trainedAtk === 'number' ? p.trainedAtk : 0)) / 2)),
             libStudies: typeof p.libStudies === 'number' ? p.libStudies : 0,
             manualCount: typeof p.manualCount === 'number' ? p.manualCount : 0,
             buffInt: !!p.buffInt,
@@ -521,6 +524,7 @@
     const tr = getTrinket();
     return (state.int || 1) + (tr ? (tr.int || 0) : 0) + (state.buffInt ? 2 : 0);
   };
+  const effSTR = () => Math.max(1, Math.floor(state.str || 1));
   const effDEF = () => {
     const sh = getShield();
     const ar = getArmor();
@@ -545,7 +549,7 @@
     return base + (arm ? arm.hp : 0) + boonHp + buffHp;
   };
   const baseDMG = () => {
-    const base = Math.round(11 + (state.tier - 1) * 2.2) + (state.trainedAtk || 0);
+    const base = Math.round(11 + (state.tier - 1) * 2.2) + (effSTR() - 1) * 2;
     const wp = getWeapon();
     let raw = base + (wp ? wp.dmg : 0);
     if (hasBoon('rivets')) raw *= 1.2;
@@ -865,7 +869,7 @@
         stats.className = 'p-2 rounded bg-[#211c24] border-2 border-[#141218] text-[9.5px] text-[#e7dcc9] space-y-0.5 mb-1.5';
         const wp = getWeapon(), sh = getShield(), ar = getArmor(), tr = getTrinket();
         stats.innerHTML =
-          `<div class="font-extrabold text-[#f2cb79]">ATK ${baseDMG()} · DEF ${effDEF()}% · HP ${maxHP()} · INT ${effINT()} · CRIT ${effCritPct()}%</div>` +
+          `<div class="font-extrabold text-[#f2cb79]">ATK ${baseDMG()} · STR ${effSTR()} · INT ${effINT()} · DEF ${effDEF()}% · HP ${maxHP()} · CRIT ${effCritPct()}%</div>` +
           `<div class="text-[#cbbda9]">Weapon: ${wp ? wp.name : 'Bare'} · Shield: ${sh ? sh.name : 'None'}</div>` +
           `<div class="text-[#cbbda9]">Armor: ${ar ? ar.name : 'Coat'} · Trinket: ${tr ? tr.name : 'None'}</div>` +
           `<div class="text-[#9fd9cc]">Buffs: ${activeBuffsSummary()}</div>`;
@@ -892,15 +896,22 @@
         const hrsLeft = 22 - state.hour;
         const info = document.createElement('div');
         info.className = 'text-[#d9cbb5] text-[10px] pb-1';
-        info.textContent = `Daylight: ${Math.max(0, hrsLeft)}h · Cred ★${state.cred} · INT bonus +${Math.max(0, effINT() - 1) * 6}%`;
+        info.textContent = `STR ${effSTR()} · INT ${effINT()} · Daylight: ${Math.max(0, hrsLeft)}h · Cred ★${state.cred} · INT bonus +${Math.max(0, effINT() - 1) * 6}%`;
         body.appendChild(info);
         JOBS.filter(j => state.tier >= j.reqTier).forEach(j => {
-          const can = hrsLeft >= j.hrs;
+          const missing = [];
+          if (j.reqInt && effINT() < j.reqInt) missing.push(`INT ${j.reqInt}`);
+          if (j.reqStr && effSTR() < j.reqStr) missing.push(`STR ${j.reqStr}`);
+          const locked = missing.length > 0;
+          const can = !locked && hrsLeft >= j.hrs;
           const pay = jobPayFor(j.pay);
+          const sub = locked
+            ? `Requires ${missing.join(' · ')} · ${j.hrs}h shift · +★${j.cred} cred`
+            : `${j.hrs}h shift · +★${j.cred} cred`;
           body.appendChild(makeBtnRow(
             j.name,
-            `${j.hrs}h shift · +★${j.cred} cred`,
-            `+${fmtCu(pay)}`,
+            sub,
+            locked ? 'LOCKED' : `+${fmtCu(pay)}`,
             can,
             () => {
               state.hour += j.hrs;
@@ -911,7 +922,7 @@
               save(); updateHUD();
               openBuilding(b);
             },
-            '#f4cf7e'
+            locked ? '#b38e88' : '#f4cf7e'
           ));
         });
         if (hrsLeft < 4) {
@@ -942,7 +953,7 @@
       openDrawer('ARMORY — WEAPONS', body => {
         const info = document.createElement('div');
         info.className = 'text-[#d9cbb5] text-[9.5px] pb-0.5';
-        info.textContent = `ATK ${baseDMG()} · CRIT ${effCritPct()}% · ${fmtCu(state.cu)}`;
+        info.textContent = `ATK ${baseDMG()} (STR ${effSTR()}) · CRIT ${effCritPct()}% · ${fmtCu(state.cu)}`;
         body.appendChild(info);
 
         makeDrawerHead(body, 'WEAPONS');
@@ -1306,17 +1317,17 @@
       const fee = isFree ? 0 : 25;
       const info = document.createElement('div');
       info.className = 'text-[#d9cbb5] text-[10px] pb-1';
-      info.textContent = `Daylight: ${Math.max(0, hrsLeft)}h · Trained: +${state.trainedAtk || 0} ATK, +${state.trainedHp || 0} HP${isFree ? ' · First session today is free!' : ''}`;
+      info.textContent = `STR ${effSTR()} · Daylight: ${Math.max(0, hrsLeft)}h · Trained HP: +${state.trainedHp || 0}${isFree ? ' · First session today is free!' : ''}`;
       body.appendChild(info);
       const can = hrsLeft >= 4 && state.cu >= fee;
       body.appendChild(makeBtnRow(
-        'HEAVY BAG DRILLS',
-        `4h · Permanent +2 ATK${fee ? ' · ' + fmtCu(fee) : ' · Free 1/day'}`,
-        '+2 ATK',
+        'Sparring Drill',
+        `4h · +1 STR — boosts melee damage & unlocks Foundry jobs${fee ? ' · ' + fmtCu(fee) : ' · Free 1/day'}`,
+        '+1 STR',
         can,
         () => {
-          state.hour += 4; state.cu -= fee; state.trainedAtk = (state.trainedAtk || 0) + 2; state.ringUsedDay = state.day;
-          sfx.work(); logMsg('Knuckles raw, swing sharper. (+2 ATK permanent)');
+          state.hour += 4; state.cu -= fee; state.str = effSTR() + 1; state.ringUsedDay = state.day;
+          sfx.work(); logMsg(`Knuckles raw, strike heavier. (+1 STR → STR ${effSTR()})`);
           save(); updateHUD(); openRingDrawer();
         },
         '#f4cf7e'
