@@ -53,7 +53,7 @@
     #live-log::-webkit-scrollbar { width: 4px; }
     #live-log::-webkit-scrollbar-thumb { background: rgba(217,168,84,0.5); border-radius: 4px; }
     #joy-base {
-      width: 108px; height: 108px;
+      width: 116px; height: 116px;
       position: relative;
       border-radius: 9999px;
       border: 3px solid #141218;
@@ -63,7 +63,7 @@
       touch-action: none; flex-shrink: 0;
     }
     #joy-knob {
-      width: 44px; height: 44px;
+      width: 48px; height: 48px;
       border-radius: 9999px;
       background: radial-gradient(circle at 34% 30%, #f5d384 0%, #c98f3a 70%, #9b6a23 100%);
       border: 3px solid #141218;
@@ -141,8 +141,8 @@
     <!-- Always-Visible Scrolling Commentary Log -->
     <div id="live-log" class="h-[54px] overflow-y-auto px-2 pt-1 pb-2 text-[10px] leading-snug bg-[#1b171d] border-b-2 border-[#141218] space-y-0.5"></div>
 
-    <!-- Mobile Touch Controls: 108x108 Virtual Joystick + Lean Buttons -->
-    <div id="ctrl-bar" class="px-3 py-2.5 flex items-center justify-between gap-2.5 bg-[#2a2329] touch-none">
+    <!-- Mobile Touch Controls: 116x116 Virtual Joystick + Lean Buttons -->
+    <div id="ctrl-bar" class="px-3 py-3.5 flex items-center justify-between gap-2.5 bg-[#2a2329] touch-none">
       <div id="joy-base">
         <span class="joy-tick" style="top:5px;left:50%;transform:translateX(-50%);">▲</span>
         <span class="joy-tick" style="bottom:5px;left:50%;transform:translateX(-50%);">▼</span>
@@ -150,17 +150,17 @@
         <span class="joy-tick" style="right:6px;top:50%;transform:translateY(-50%);">►</span>
         <div id="joy-knob"></div>
       </div>
-      <div class="grid grid-cols-2 gap-1.5 shrink-0" style="width:172px;">
-        <button id="c-heal" type="button" class="k-btn px-1.5 h-11 text-[9px] bg-[#2f8c68] text-[#e8fff4] whitespace-nowrap invisible pointer-events-none">WRAP</button>
-        <button id="c-blk" type="button" class="k-btn px-1.5 h-11 text-[9px] bg-[#2c7a8c] text-[#e6fbff] whitespace-nowrap invisible pointer-events-none">PARRY</button>
-        <button id="c-dash" type="button" class="k-btn px-2 h-11 text-[10px] bg-[#c87d2c] text-[#fff6e5] whitespace-nowrap invisible pointer-events-none">DASH</button>
-        <button id="c-atk" type="button" class="k-btn px-1.5 h-11 text-[9.5px] bg-[#bd3b43] text-white whitespace-nowrap">INTERACT</button>
+      <div class="grid grid-cols-2 gap-1.5 shrink-0" style="width:184px;">
+        <button id="c-heal" type="button" class="k-btn px-1.5 h-12 text-[9px] bg-[#2f8c68] text-[#e8fff4] whitespace-nowrap invisible pointer-events-none">WRAP</button>
+        <button id="c-blk" type="button" class="k-btn px-1.5 h-12 text-[9px] bg-[#2c7a8c] text-[#e6fbff] whitespace-nowrap invisible pointer-events-none">PARRY</button>
+        <button id="c-dash" type="button" class="k-btn px-2 h-12 text-[10px] bg-[#c87d2c] text-[#fff6e5] whitespace-nowrap invisible pointer-events-none">DASH</button>
+        <button id="c-atk" type="button" class="k-btn px-1.5 h-12 text-[10px] bg-[#bd3b43] text-white whitespace-nowrap">INTERACT</button>
       </div>
     </div>
 
     <!-- Playtest Admin Strip -->
     <div id="dev-bar" class="px-2 py-1 border-t-2 border-[#141218] bg-[#19151b] text-[9px] flex items-center justify-between gap-1">
-      <span class="font-extrabold text-[#e8c67a] tracking-wide">DEV TOOLS: <span class="text-[#9fa6b8] font-bold">v0.5.4</span></span>
+      <span class="font-extrabold text-[#e8c67a] tracking-wide">DEV TOOLS: <span class="text-[#9fa6b8] font-bold">v0.5.5</span></span>
       <div class="flex items-center gap-1">
         <button id="btn-test" type="button" class="k-btn px-1.5 py-0.5 bg-[#6e4d23] text-[#ffefc8]">+999</button>
         <button id="btn-next-tier" type="button" class="k-btn px-1.5 py-0.5 bg-[#295c6b] text-[#d9f8ff]">Skip Tier</button>
@@ -789,8 +789,8 @@
       btnHeal.textContent = `WRAP ×${cnt}`;
     }
     btnAtk.textContent = isNight ? 'ATK' : 'INTERACT';
-    btnAtk.classList.toggle('text-[11px]', isNight);
-    btnAtk.classList.toggle('text-[9.5px]', !isNight);
+    btnAtk.classList.toggle('text-[12px]', isNight);
+    btnAtk.classList.toggle('text-[10px]', !isNight);
     if (!isNight) {
       btnExtract.classList.add('hidden');
       btnFlee.classList.add('hidden');
@@ -4616,9 +4616,9 @@
     const vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : (window.innerHeight || 640);
     const topH = hudTopEl ? hudTopEl.offsetHeight : 32;
     const logH = logEl ? logEl.offsetHeight : 52;
-    const ctrlH = ctrlBarEl ? ctrlBarEl.offsetHeight : 128;
+    const ctrlH = ctrlBarEl ? ctrlBarEl.offsetHeight : 144;
     const devH = devBarEl ? devBarEl.offsetHeight : 28;
-    const avail = Math.floor(vh - topH - logH - ctrlH - devH - 18);
+    const avail = Math.floor(vh - topH - logH - ctrlH - devH - 42);
     stageEl.style.height = `${Math.max(250, avail)}px`;
   }
   function resize() {
@@ -4632,7 +4632,7 @@
   window.addEventListener('resize', onResize);
   if (window.visualViewport) window.visualViewport.addEventListener('resize', onResize);
 
-  // --- Virtual Joystick (108x108, 44x44 knob, maxR=30, isolated multi-touch, no watchdog/pointerCapture) ---
+  // --- Virtual Joystick (116x116, 48x48 knob, maxR=34, isolated multi-touch, no watchdog/pointerCapture) ---
   const joyBase = document.getElementById('joy-base');
   const joyKnob = document.getElementById('joy-knob');
   let joyTouchId = null, joyMouseDown = false, usingTouch = false;
@@ -4641,7 +4641,7 @@
     const r = joyBase.getBoundingClientRect();
     let dx = cx - (r.left + r.width / 2);
     let dy = cy - (r.top + r.height / 2);
-    const dist = Math.hypot(dx, dy), maxR = 30;
+    const dist = Math.hypot(dx, dy), maxR = 34;
     if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
     joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
     ctrl.jx = dx / maxR;
