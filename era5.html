@@ -20,7 +20,11 @@
       border-radius: 10px;
       overflow: hidden;
       box-shadow: 0 8px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,220,160,0.22);
+      transition: border-radius 0.3s ease;
       touch-action: none;
+    }
+    .game-shell.t1 {
+      border-radius: 6px;
     }
     .game-shell.night {
       background: #161822; color: #e8eef6;
@@ -156,7 +160,7 @@
 
     <!-- Playtest Admin Strip -->
     <div id="dev-bar" class="px-2 py-1 border-t-2 border-[#141218] bg-[#19151b] text-[9px] flex items-center justify-between gap-1">
-      <span class="font-extrabold text-[#e8c67a] tracking-wide">DEV TOOLS: <span class="text-[#9fa6b8] font-bold">v0.5.2</span></span>
+      <span class="font-extrabold text-[#e8c67a] tracking-wide">DEV TOOLS: <span class="text-[#9fa6b8] font-bold">v0.5.3</span></span>
       <div class="flex items-center gap-1">
         <button id="btn-test" type="button" class="k-btn px-1.5 py-0.5 bg-[#6e4d23] text-[#ffefc8]">+999</button>
         <button id="btn-next-tier" type="button" class="k-btn px-1.5 py-0.5 bg-[#295c6b] text-[#d9f8ff]">Skip Tier</button>
@@ -315,7 +319,7 @@
     const data = buf.getChannelData(0);
     for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
     const src = audioCtx.createBufferSource(); src.buffer = buf;
-    const flt = audioCtx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq; flt.Q.value = 1.6;
+    const flt = audioCtx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = state.tier <= 2 ? 1400 : freq; flt.Q.value = 1.6;
     const g = audioCtx.createGain();
     g.gain.setValueAtTime(vol, audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
@@ -757,6 +761,7 @@
     hudHp.textContent = `HP ${curHp}`;
 
     const isNight = state.phase === 'night';
+    shell.classList.toggle('t1', state.tier === 1);
     shell.classList.toggle('night', isNight);
     dayHud.classList.toggle('hidden', isNight);
     if (!isNight) {
@@ -795,8 +800,7 @@
     } else if (state.run) {
       nightRoom.textContent = `ROOM ${state.run.room}/${state.run.totalRooms}${state.run.bounty ? ' ★' : ''}`;
       nightLoot.textContent = `${fmtCu(state.run.cu)} · ◆${state.run.shards}`;
-      const finalCleared = state.run.cleared && state.run.room >= state.run.totalRooms;
-      btnExtract.classList.toggle('hidden', !finalCleared);
+      btnExtract.classList.add('hidden');
       btnFlee.classList.toggle('hidden', !!state.run.cleared);
       btnAtk.style.opacity = ctrl.atkCd > 0 ? '0.5' : '1';
       btnDash.style.opacity = ctrl.dashCd > 0 ? '0.5' : '1';
@@ -1862,7 +1866,7 @@
     sfx.door();
     if (state.run.room >= state.run.totalRooms) {
       doors = [{ x: ROOM_W / 2 - 42, y: 0, w: 84, h: WALL_T + 8, perk: 'exit', label: 'WAKE UP', color: '#38d39f' }];
-      logMsg('The hall falls quiet. An exit gate hums open to the north.');
+      logMsg('The hall falls quiet. Step through the WAKE UP gate to the north.');
     } else {
       const nextIsFinal = state.run.room + 1 >= state.run.totalRooms;
       if (state.tier < 4 || nextIsFinal) {
@@ -3053,7 +3057,7 @@
     const armTint = state.armor === 'a_aegis' ? '#58a6ad' : state.armor === 'a_coat' ? '#6d4b3c' : state.armor === 'a_vest' ? '#7a8a94' : '#c84b44';
 
     ctx.save();
-    ctx.translate(snapPx(pl.x), snapPx(pl.y));
+    ctx.translate(Math.round(pl.x), Math.round(pl.y));
 
     // Shadow oval (T2+: crisp pixel rect at T2-T3, smooth oval at T4+)
     if (state.tier >= 2) {
@@ -3230,7 +3234,7 @@
 
   function drawEnemy(e) {
     ctx.save();
-    ctx.translate(snapPx(e.x), snapPx(e.y));
+    ctx.translate(Math.round(e.x), Math.round(e.y));
     const isBoss = e.type === 'warden';
     const isHeavy = e.type === 'heavy';
     const isP2 = isBoss && e.phase === 2;
@@ -4533,7 +4537,7 @@
     const activeShake = state.tier >= 5 ? shake : 0;
     const sx = activeShake > 0 ? (Math.random() - 0.5) * activeShake : 0;
     const sy = activeShake > 0 ? (Math.random() - 0.5) * activeShake : 0;
-    ctx.translate(snapPx(-camX + sx), snapPx(-camY + sy));
+    ctx.translate(Math.round(-camX + sx), Math.round(-camY + sy));
 
     if (state.phase === 'day') drawTown();
     else drawNight();

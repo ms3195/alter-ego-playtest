@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ALTER EGO — v0.6.1</title>
+  <title>ALTER EGO — v0.6.2</title>
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style id="ae-shell-css">
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -84,19 +84,19 @@
 <body>
   <div class="ae-wrap">
     <div id="ae-root"></div>
-    <div class="ae-ver-strip">v0.6.1</div>
+    <div class="ae-ver-strip">v0.6.2</div>
   </div>
   <div id="ae-toast" class="ae-toast" role="status" aria-live="polite"></div>
 
   <script>
     (() => {
       const ORDER = ['e0', 'e1', 'e2', 'e3', 'e4', 'e5'];
-      const STAGE_KEY = 'alter_ego_full_v060_stage';
-      const CLEAR_KEY = 'alter_ego_full_v060_cleared';
+      const STAGE_KEY = 'alter_ego_full_v062_stage';
+      const CLEAR_KEY = 'alter_ego_full_v062_cleared';
       const SAVE_PREFIX = 'alter_ego_';
       const ERA_BG = {"e0":"#0a0d10","e1":"#0c1018","e2":"#f3efe4","e3":"#141726","e4":"#101320","e5":"#17141a"};
-      const ERA_CSS = {"e0":"\n    * { box-sizing: border-box; }\n    \n    .thin-scroll::-webkit-scrollbar { width: 4px; }\n    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 99px; }\n    .term {\n      background: #0a0d10;\n      color: #d7dee6;\n      border: 1px solid #2c3644;\n      border-radius: 6px;\n      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.75);\n      transition: background-color 400ms ease, border-color 400ms ease, box-shadow 400ms ease;\n    }\n    .term.dream {\n      background: #0d0a1a;\n      border-color: #4f46e5;\n      box-shadow: inset 0 0 48px rgba(79, 70, 229, 0.28);\n    }\n    .cmd-input {\n      background: transparent;\n      color: #f8fafc;\n      border: none;\n      outline: none;\n      caret-color: #fbbf24;\n    }\n  ","e1":"\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }\n    \n    .thin-scroll::-webkit-scrollbar { width: 4px; }\n    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 99px; }\n    .btn { transition: transform 60ms ease, background-color 120ms ease, border-color 120ms ease; }\n    .btn:active { transform: scale(0.96); }\n    .shell {\n      background: #10151d;\n      color: #e5ebf3;\n      border: 1px solid #2c384a;\n      border-radius: 10px;\n      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;\n      transition: background-color 350ms ease, border-color 350ms ease, box-shadow 350ms ease;\n    }\n    .shell.t1 {\n      background: #0d0f12;\n      color: #d4d8de;\n      border: 1px solid #444;\n      border-radius: 0;\n      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n    }\n    .shell.dream {\n      background: #0e0a1e;\n      border-color: #6366f1;\n      box-shadow: inset 0 0 42px rgba(99, 102, 241, 0.25);\n    }\n    .shell.t1.dream {\n      background: #0f0e17;\n      border-color: #666;\n      box-shadow: none;\n    }\n    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }\n  ","e2":"\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }\n    \n    .thin-scroll::-webkit-scrollbar { width: 4px; }\n    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(71,85,105,0.35); border-radius: 99px; }\n    .game-btn {\n      touch-action: none;\n      user-select: none;\n      -webkit-user-select: none;\n      transition: transform 60ms ease, opacity 100ms ease;\n    }\n    .game-btn:active, .game-btn.pressed { transform: scale(0.92); }\n    .paper-shell {\n      background: #faf7f0;\n      color: #1e293b;\n      border: 2px solid #1e293b;\n      border-radius: 6px;\n      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n      transition: background-color 350ms ease, border-color 350ms ease;\n    }\n    .paper-shell.dream {\n      background: #1b1a24;\n      color: #e2e8f0;\n      border-color: #475569;\n    }\n  ","e3":"\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }\n    \n    .game-shell {\n      max-width: 460px; margin: 0 auto;\n      background: #1f2438; color: #f6ecd9;\n      border: 3px solid #d8a45e;\n      border-radius: 4px;\n      overflow: hidden;\n      box-shadow: 0 4px 16px rgba(0,0,0,0.45);\n      transition: background 0.25s, color 0.25s, border-color 0.25s;\n    }\n    .game-shell.nes {\n      background: #232a42; color: #faf0de; border-color: #e2b46b;\n    }\n    .game-shell.night {\n      background: #090b12; color: #e2e8f0; border-color: #64748b;\n    }\n    canvas { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; image-rendering: crisp-edges; }\n    .px-btn {\n      font-family: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation;\n      border: 2px solid currentColor;\n      border-radius: 2px;\n      box-shadow: 2px 2px 0 rgba(0,0,0,0.45);\n      transition: transform 0.05s;\n    }\n    .px-btn:active, .px-btn.pressed { transform: translate(2px, 2px); box-shadow: none; }\n    #live-log::-webkit-scrollbar { width: 4px; }\n    #live-log::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.45); }\n  ","e4":"\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }\n    \n    .game-shell {\n      width: 100%; max-width: 480px; margin: 0 auto;\n      background: #1b2238; color: #f6eedc;\n      border: 3px solid #c99d4e;\n      touch-action: none;\n      border-radius: 6px;\n      overflow: hidden;\n      box-shadow: 0 6px 20px rgba(0,0,0,0.5);\n    }\n    .game-shell.night {\n      background: #0d1020; color: #e2e8f0; border-color: #6366a8;\n    }\n    canvas { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; image-rendering: crisp-edges; }\n    .k-btn {\n      font-family: inherit; font-weight: 700; cursor: pointer; touch-action: none;\n      border: 2px solid rgba(255,255,255,0.4);\n      border-radius: 4px;\n      box-shadow: 0 2px 0 rgba(0,0,0,0.45);\n      transition: transform 0.05s;\n    }\n    .k-btn:active, .k-btn.pressed { transform: translateY(2px); box-shadow: none; }\n    #live-log::-webkit-scrollbar { width: 4px; }\n    #live-log::-webkit-scrollbar-thumb { background: rgba(201,157,78,0.45); }\n    #joy-base {\n      width: 108px; height: 108px;\n      position: relative;\n      border-radius: 9999px;\n      border: 2px solid rgba(253,230,138,0.45);\n      background: rgba(0,0,0,0.48);\n      display: flex; align-items: center; justify-content: center;\n      touch-action: none; flex-shrink: 0;\n    }\n    #joy-knob {\n      width: 44px; height: 44px;\n      border-radius: 9999px;\n      background: rgba(252,211,77,0.88);\n      border: 2px solid #fef3c7;\n      box-shadow: 0 2px 6px rgba(0,0,0,0.5);\n      pointer-events: none;\n    }\n    .joy-tick {\n      position: absolute; font-size: 9px; line-height: 1;\n      color: rgba(254,243,199,0.5); pointer-events: none;\n    }\n  ","e5":"\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }\n    \n    .game-shell {\n      width: 100%; max-width: 480px; margin: 0 auto;\n      background: #231e24; color: #f6efe0;\n      border: 3px solid #141218;\n      border-radius: 10px;\n      overflow: hidden;\n      box-shadow: 0 8px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,220,160,0.22);\n      touch-action: none;\n    }\n    .game-shell.night {\n      background: #161822; color: #e8eef6;\n      border-color: #141218;\n      box-shadow: 0 8px 24px rgba(0,0,0,0.68), inset 0 1px 0 rgba(94,234,212,0.18);\n    }\n    canvas {\n      display: block; width: 100%; height: 100%;\n      touch-action: none;\n    }\n    .k-btn {\n      font-family: inherit; font-weight: 800; cursor: pointer; touch-action: none;\n      border: 2.5px solid #141218;\n      border-radius: 8px;\n      box-shadow: 0 3px 0 #141218;\n      letter-spacing: 0.02em;\n      transition: transform 0.05s;\n    }\n    .k-btn:active, .k-btn.pressed { transform: translateY(2px); box-shadow: 0 1px 0 #141218; }\n    #live-log::-webkit-scrollbar { width: 4px; }\n    #live-log::-webkit-scrollbar-thumb { background: rgba(217,168,84,0.5); border-radius: 4px; }\n    #joy-base {\n      width: 108px; height: 108px;\n      position: relative;\n      border-radius: 9999px;\n      border: 3px solid #141218;\n      background: radial-gradient(circle at 38% 34%, #3c363e 0%, #242026 70%, #19161b 100%);\n      box-shadow: inset 0 3px 8px rgba(0,0,0,0.6), 0 3px 0 #141218;\n      display: flex; align-items: center; justify-content: center;\n      touch-action: none; flex-shrink: 0;\n    }\n    #joy-knob {\n      width: 44px; height: 44px;\n      border-radius: 9999px;\n      background: radial-gradient(circle at 34% 30%, #f5d384 0%, #c98f3a 70%, #9b6a23 100%);\n      border: 3px solid #141218;\n      box-shadow: 0 3px 6px rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,255,255,0.45);\n      pointer-events: none;\n    }\n    .joy-tick {\n      position: absolute; font-size: 9px; line-height: 1; font-weight: 900;\n      color: rgba(246,232,196,0.48); pointer-events: none;\n    }\n    .flash-card {\n      border: 2.5px solid #141218;\n      border-radius: 8px;\n      background: #2b242c;\n      box-shadow: 0 3px 0 #141218;\n    }\n    .flash-btn-row {\n      border: 2px solid #141218;\n      border-radius: 6px;\n      box-shadow: 0 2px 0 #141218;\n      background: #362e38;\n      cursor: pointer;\n    }\n    .flash-btn-row:active { transform: translateY(1px); box-shadow: 0 1px 0 #141218; }\n  "};
-      const ERA_HTML = {"e0":"<div id=\"term\" class=\"term w-full overflow-hidden\">\n\n    <!-- Pure Text Status Line (no buttons) -->\n    <div id=\"status\" class=\"px-3 py-1.5 border-b border-white/10 text-xs text-slate-300 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis\">\n      ALTER EGO | DAY 1 | 06:00 (16h)\n    </div>\n\n    <!-- Scrolling Narrative Log -->\n    <div id=\"log\" class=\"overflow-y-auto thin-scroll px-3 py-2.5 space-y-1.5 text-xs leading-relaxed\" style=\"height: 292px;\"></div>\n\n    <!-- Pure Command Prompt (press Enter to submit) -->\n    <form id=\"cmd-form\" class=\"flex items-center gap-2 px-3 py-2 border-t border-white/15 bg-black/50 text-xs\">\n      <span class=\"text-amber-300 font-bold select-none\">&gt;</span>\n      <input id=\"cmd-input\" type=\"text\" autocomplete=\"off\" autocapitalize=\"none\" autocorrect=\"off\" spellcheck=\"false\"\n        enterkeyhint=\"go\"\n        placeholder=\"type a command and press enter (try: help)\"\n        class=\"cmd-input flex-1 min-w-0 text-xs placeholder:text-slate-600\" />\n    </form>\n\n    <!-- Admin / Playtest Tools Strip -->\n    <div class=\"flex items-center justify-between gap-2 px-3 py-1 border-t border-white/10 bg-white/[0.03] text-xs\">\n      <span class=\"text-slate-400 font-bold\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1.5\">\n        <button id=\"btn-test\" type=\"button\" class=\"px-2 py-0.5 rounded border border-amber-400/40 text-amber-300\">+999 flint</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"px-2 py-0.5 rounded border border-indigo-400/50 text-indigo-300\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"px-2 py-0.5 rounded border border-white/15 text-slate-400\">Reset</button>\n      </div>\n    </div>\n\n  </div>","e1":"<div id=\"shell\" class=\"shell w-full overflow-hidden\">\n\n    <!-- Top Status Header -->\n    <div class=\"flex items-center justify-between gap-1.5 px-2.5 py-1.5 border-b border-white/10 bg-white/[0.04] text-xs mono tabular-nums\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span class=\"font-bold text-amber-300 whitespace-nowrap\">ALTER EGO</span>\n        <span id=\"hud-tier\" class=\"hidden\"></span>\n        <span id=\"hud-phase\" class=\"opacity-70 whitespace-nowrap\">DAY</span>\n      </div>\n      <div class=\"flex items-center gap-2 shrink-0\">\n        <span id=\"hud-cash\" class=\"text-emerald-300\">20🐚</span>\n        <span id=\"hud-shards\" class=\"text-sky-300\">◆0</span>\n        <span id=\"hud-cred\" class=\"text-amber-300\">★0</span>\n        <button id=\"btn-mute\" type=\"button\" class=\"hidden px-1 rounded border border-white/15 opacity-80\">🔇</button>\n      </div>\n    </div>\n\n    <!-- Visual Meters Bar (unlocks at E1·T2!) -->\n    <div id=\"meters\" class=\"hidden px-2.5 py-1.5 border-b border-white/10 bg-black/25 space-y-1 text-xs mono tabular-nums\">\n      <div class=\"flex items-center gap-2\">\n        <span class=\"w-10 text-emerald-400\">HP</span>\n        <div class=\"flex-1 h-2 rounded-full bg-white/10 overflow-hidden\">\n          <div id=\"bar-hp\" class=\"h-full bg-emerald-400 transition-all duration-150\" style=\"width:100%\"></div>\n        </div>\n        <span id=\"txt-hp\" class=\"w-14 text-right\">45/45</span>\n      </div>\n      <div class=\"flex items-center gap-2\">\n        <span id=\"lbl-clock\" class=\"w-10 text-amber-300\">06:00</span>\n        <div class=\"flex-1 h-2 rounded-full bg-white/10 overflow-hidden\">\n          <div id=\"bar-clock\" class=\"h-full bg-amber-300 transition-all duration-200\" style=\"width:100%\"></div>\n        </div>\n        <span id=\"txt-hrs\" class=\"w-14 text-right\">16h</span>\n      </div>\n    </div>\n\n    <!-- Always-Visible Mini Evolve Banner (reinforces Evolve as the core path!) -->\n    <div id=\"evolve-strip\" class=\"flex items-center gap-2 px-2.5 py-1 border-b border-indigo-400/25 bg-indigo-500/[0.08] text-xs\">\n      <span id=\"ev-label\" class=\"mono font-bold text-indigo-200 whitespace-nowrap\">NEXT UPGRADE</span>\n      <div class=\"flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden\">\n        <div id=\"ev-bar\" class=\"h-full bg-indigo-400 transition-all duration-200\" style=\"width:0%\"></div>\n      </div>\n      <button id=\"ev-quick\" type=\"button\" class=\"btn px-2 py-0.5 rounded bg-indigo-500 text-white font-bold mono whitespace-nowrap\">EVOLVE</button>\n    </div>\n\n    <!-- Main Body (fixed compact height so body + live log stays < 450px inline on mobile) -->\n    <div id=\"body\" class=\"overflow-y-auto thin-scroll p-2.5 space-y-2 text-xs\" style=\"height: 154px;\"></div>\n\n    <!-- Always-Visible Scrolling Commentary Log (carries Era 0's voice into Era 1!) -->\n    <div id=\"live-log\" class=\"overflow-y-auto thin-scroll px-2.5 py-1.5 border-t border-white/15 bg-black/35 text-xs mono leading-snug space-y-1\" style=\"height: 82px;\"></div>\n\n    <!-- Bottom Tabs (Day) — expands at E1·T3! -->\n    <div id=\"tabs\" class=\"grid grid-cols-3 gap-1 px-2 py-1.5 border-t border-white/10 bg-white/[0.03] text-xs\"></div>\n\n    <!-- Admin / Playtest Tools Strip -->\n    <div class=\"flex items-center justify-between gap-2 px-2.5 py-1 border-t border-white/10 bg-black/40 text-xs mono\">\n      <span class=\"text-slate-400 font-bold\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1.5\">\n        <button id=\"btn-test\" type=\"button\" class=\"btn px-2 py-0.5 rounded border border-amber-400/40 text-amber-300\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"btn px-2 py-0.5 rounded border border-indigo-400/50 text-indigo-300\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"btn px-2 py-0.5 rounded border border-white/15 text-slate-400\">Reset</button>\n      </div>\n    </div>\n\n  </div>","e2":"<div id=\"shell\" class=\"paper-shell w-full overflow-hidden\">\n\n    <!-- Top HUD (~34px) -->\n    <div class=\"flex items-center justify-between gap-1.5 px-2.5 py-1 border-b border-current/20 text-xs tabular-nums\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span class=\"font-bold whitespace-nowrap\">ALTER EGO</span>\n        <span id=\"hud-tier\" class=\"hidden\"></span>\n        <span id=\"hud-phase\" class=\"opacity-75 truncate\">DAY 1</span>\n      </div>\n      <div class=\"flex items-center gap-2 shrink-0\">\n        <span id=\"hud-clock\">06:00</span>\n        <span id=\"hud-cash\">25 copper</span>\n        <span id=\"hud-shards\">◆0</span>\n        <span id=\"hud-cred\">★0</span>\n        <button id=\"btn-mute\" type=\"button\" class=\"hidden px-1 border border-current/25\">🔇</button>\n      </div>\n    </div>\n\n    <!-- Paper Canvas Stage (fixed 212px so entire embed fits cleanly < 450px on mobile) -->\n    <div id=\"stage\" class=\"relative w-full\" style=\"height: 212px;\">\n      <canvas id=\"game\" class=\"block w-full h-full\"></canvas>\n\n      <!-- Floating HP / Wave chip -->\n      <div class=\"pointer-events-none absolute top-1.5 left-2 right-2 flex items-center justify-between text-xs tabular-nums\">\n        <span id=\"cv-left\" class=\"px-1.5 py-0.5 bg-white/85 text-slate-900 border border-slate-900/40 font-bold\">HP 50/50</span>\n        <span id=\"cv-right\" class=\"px-1.5 py-0.5 bg-white/85 text-slate-900 border border-slate-900/40\">16h</span>\n      </div>\n\n      <!-- Minimal E2·T1 action tags while the page is still blank (no buildings until E2·T2) -->\n      <div id=\"t1-actions\" class=\"hidden absolute top-9 left-1/2 -translate-x-1/2 flex gap-1.5 z-10\">\n        <button id=\"t1-job\" type=\"button\" class=\"game-btn px-2.5 py-1 border border-slate-900 bg-[#faf6eb] text-slate-900 text-xs font-bold\">JOB</button>\n        <button id=\"t1-sleep\" type=\"button\" class=\"game-btn px-2.5 py-1 border border-slate-900 bg-[#faf6eb] text-slate-900 text-xs font-bold\">SLEEP</button>\n        <button id=\"t1-ev\" type=\"button\" class=\"game-btn px-2.5 py-1 border border-slate-900 bg-slate-900 text-white text-xs font-bold\">EVOLVE</button>\n      </div>\n\n      <!-- Wake Up button -->\n      <button id=\"btn-extract\" type=\"button\" class=\"hidden game-btn absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 border-2 border-slate-900 bg-emerald-300 text-slate-950 text-xs font-bold shadow\">WAKE UP</button>\n\n      <!-- Lightweight Drawer Modal (JOB / SHOP / EVOLVE / HOME) -->\n      <div id=\"drawer\" class=\"hidden absolute inset-0 bg-black/45 flex items-end justify-center p-2 z-20\">\n        <div class=\"w-full max-w-[400px] max-h-[92%] bg-[#faf7f0] text-slate-900 border-2 border-slate-900 flex flex-col overflow-hidden shadow-xl\">\n          <div class=\"flex items-center justify-between px-2.5 py-1.5 border-b border-slate-900/25 text-xs font-bold\">\n            <span id=\"dr-title\">Menu</span>\n            <button id=\"dr-close\" type=\"button\" class=\"px-1.5 border border-slate-900\">✕</button>\n          </div>\n          <div id=\"dr-body\" class=\"flex-1 min-h-0 overflow-y-auto thin-scroll p-2 space-y-1.5 text-xs\"></div>\n        </div>\n      </div>\n    </div>\n\n    <!-- Always-Visible Scrolling NPC / World Commentary Log (~66px) -->\n    <div id=\"live-log\" class=\"overflow-y-auto thin-scroll px-2.5 py-1 border-t border-current/20 text-xs leading-snug space-y-0.5\" style=\"height: 66px;\"></div>\n\n    <!-- Touch Controls (~48px) -->\n    <div class=\"flex items-center justify-between gap-1.5 px-2 py-1.5 border-t border-current/20\">\n      <div class=\"flex items-center gap-1.5\">\n        <button id=\"c-left\" type=\"button\" class=\"game-btn w-11 h-9 border-2 border-current/60 text-base font-bold flex items-center justify-center\">←</button>\n        <button id=\"c-right\" type=\"button\" class=\"game-btn w-11 h-9 border-2 border-current/60 text-base font-bold flex items-center justify-center\">→</button>\n      </div>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"c-flee\" type=\"button\" class=\"hidden game-btn px-2 h-9 border-2 border-current/50 text-xs font-bold opacity-80\">FLEE</button>\n        <button id=\"c-dash\" type=\"button\" class=\"hidden game-btn px-2 h-9 border-2 border-current/60 text-xs font-bold\">DASH</button>\n        <button id=\"c-heal\" type=\"button\" class=\"hidden game-btn px-2 h-9 border-2 border-emerald-700 bg-emerald-100 text-emerald-900 text-xs font-bold\">HEAL</button>\n        <button id=\"c-jump\" type=\"button\" class=\"game-btn px-2.5 h-9 border-2 border-current/60 text-xs font-bold\">JUMP</button>\n        <button id=\"c-atk\" type=\"button\" class=\"game-btn px-3 h-9 border-2 border-current bg-slate-900 text-white text-xs font-bold\">ATK</button>\n      </div>\n    </div>\n\n    <!-- Admin / Playtest Strip (~28px) -->\n    <div class=\"flex items-center justify-between gap-2 px-2.5 py-1 border-t border-current/15 text-xs opacity-85\">\n      <span class=\"opacity-75 font-bold\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1.5\">\n        <button id=\"btn-test\" type=\"button\" class=\"game-btn px-2 py-0.5 border border-current/35\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"game-btn px-2 py-0.5 border border-current/35\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"game-btn px-2 py-0.5 border border-current/35\">Reset</button>\n      </div>\n    </div>\n\n  </div>","e3":"<div id=\"shell\" class=\"game-shell\">\n    <!-- Top HUD -->\n    <div id=\"hud\" class=\"px-2 py-1 border-b-2 border-current/35 text-[10px] flex items-center justify-between gap-1 bg-black/25\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span class=\"font-bold whitespace-nowrap\">ALTER EGO</span>\n        <span id=\"hud-tier\" class=\"hidden\"></span>\n        <span id=\"hud-clock\" class=\"whitespace-nowrap opacity-90\">D1 · 06:00</span>\n      </div>\n      <div class=\"flex items-center gap-1.5 whitespace-nowrap\">\n        <span id=\"hud-cu\">30 coins</span>\n        <span id=\"hud-sh\">◆0</span>\n        <span id=\"hud-hp\" class=\"font-bold\">HP 60</span>\n        <button id=\"btn-mute\" type=\"button\" class=\"px-btn px-1 text-[9px] leading-tight\">🔊</button>\n      </div>\n    </div>\n\n    <!-- Main 8-Bit Stage -->\n    <div class=\"relative w-full h-[196px] overflow-hidden border-b-2 border-current/35\">\n      <canvas id=\"game\"></canvas>\n\n      <!-- Night Wave / Loot badge -->\n      <div id=\"night-hud\" class=\"hidden absolute top-1 left-1 right-1 flex justify-between text-[9px] pointer-events-none\">\n        <span id=\"night-wave\" class=\"px-1.5 py-0.5 bg-black/75 border border-white/40 text-white font-bold\">NIGHT W1/2</span>\n        <span id=\"night-loot\" class=\"px-1.5 py-0.5 bg-black/75 border border-amber-300/60 text-amber-200 font-bold\">0 coins · ◆0</span>\n      </div>\n\n      <!-- Contextual Night Action Buttons -->\n      <button id=\"btn-extract\" type=\"button\" class=\"hidden px-btn absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-1 text-[10px] bg-emerald-600 text-white\">WAKE UP</button>\n      <button id=\"btn-flee\" type=\"button\" class=\"hidden px-btn absolute top-6 right-1.5 px-1.5 py-0.5 text-[9px] bg-rose-900/90 text-rose-100\">FLEE</button>\n\n      <!-- Drawer Modal (HOME / JOB / SHOP / EVOLVE) -->\n      <div id=\"drawer\" class=\"hidden absolute inset-0 bg-black/70 flex items-center justify-center p-2 z-20\">\n        <div id=\"drawer-box\" class=\"w-full max-w-[340px] max-h-[180px] overflow-y-auto p-2 border-2 border-amber-200 bg-[#181825] text-slate-100 text-[10px] shadow-[4px_4px_0_rgba(0,0,0,0.65)]\">\n          <div class=\"flex items-center justify-between mb-1.5 border-b border-white/20 pb-1\">\n            <span id=\"dr-title\" class=\"font-bold text-amber-200\">TITLE</span>\n            <button id=\"dr-close\" type=\"button\" class=\"px-btn px-1.5 py-0.5 text-[9px] bg-slate-700 text-white\">X</button>\n          </div>\n          <div id=\"dr-body\" class=\"space-y-1\"></div>\n        </div>\n      </div>\n    </div>\n\n    <!-- Always-Visible Scrolling Commentary Log -->\n    <div id=\"live-log\" class=\"h-[60px] overflow-y-auto px-2 py-1 text-[9.5px] leading-snug bg-black/30 border-b-2 border-current/25 space-y-0.5\"></div>\n\n    <!-- Mobile Touch Controls -->\n    <div class=\"px-2 py-1.5 flex items-center justify-between gap-2 bg-black/20\">\n      <div class=\"flex items-center gap-1.5\">\n        <button id=\"c-left\" type=\"button\" class=\"px-btn w-11 h-9 text-sm bg-black/25\">◄</button>\n        <button id=\"c-right\" type=\"button\" class=\"px-btn w-11 h-9 text-sm bg-black/25\">►</button>\n      </div>\n      <div class=\"flex items-center gap-1.5\">\n        <button id=\"c-heal\" type=\"button\" class=\"hidden px-btn px-2 h-9 text-[9px] bg-emerald-800 text-emerald-100\">WRAP</button>\n        <button id=\"c-dash\" type=\"button\" class=\"hidden px-btn px-2 h-9 text-[10px] bg-amber-700 text-amber-50\">DASH</button>\n        <button id=\"c-jump\" type=\"button\" class=\"px-btn px-2.5 h-9 text-[10px] bg-sky-800 text-sky-50\">JUMP</button>\n        <button id=\"c-atk\" type=\"button\" class=\"px-btn px-3 h-9 text-[10px] bg-rose-700 text-white\">USE</button>\n      </div>\n    </div>\n\n    <!-- Playtest Admin Strip -->\n    <div class=\"px-2 py-1 border-t border-current/25 bg-black/35 text-[9px] flex items-center justify-between gap-1\">\n      <span class=\"opacity-85 font-bold\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"btn-test\" type=\"button\" class=\"px-btn px-1.5 py-0.5 bg-amber-900/60 text-amber-100\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"px-btn px-1.5 py-0.5 bg-sky-900/60 text-sky-100\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"px-btn px-1.5 py-0.5 bg-rose-900/60 text-rose-100\">Reset</button>\n      </div>\n    </div>\n  </div>","e4":"<div id=\"shell\" class=\"game-shell\">\n    <!-- Top HUD -->\n    <div id=\"hud-top\" class=\"px-2 py-1.5 border-b border-amber-200/25 text-[10px] flex items-center justify-between gap-1 bg-black/30\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span class=\"font-bold whitespace-nowrap text-amber-200\">ALTER EGO</span>\n        <span id=\"hud-tier\" class=\"hidden\"></span>\n        <span id=\"hud-clock\" class=\"whitespace-nowrap opacity-90\">D1 · 06:00</span>\n      </div>\n      <div class=\"flex items-center gap-1.5 whitespace-nowrap\">\n        <span id=\"hud-cu\">40 gold</span>\n        <span id=\"hud-sh\">◆0</span>\n        <span id=\"hud-hp\" class=\"font-bold\">HP 80</span>\n        <button id=\"btn-mute\" type=\"button\" class=\"k-btn px-1 text-[9px] leading-tight bg-black/30\">🔊</button>\n      </div>\n    </div>\n\n    <!-- Main 16-Bit Stage -->\n    <div id=\"stage\" class=\"relative w-full overflow-hidden border-b border-amber-200/25\" style=\"height:260px;\">\n      <canvas id=\"game\"></canvas>\n\n      <!-- Night Wave / Loot badge -->\n      <div id=\"night-hud\" class=\"hidden absolute top-1 left-1 right-1 flex justify-between text-[9px] pointer-events-none\">\n        <span class=\"flex gap-1\"><span id=\"night-wave\" class=\"px-1.5 py-0.5 bg-black/75 border border-indigo-300/50 text-indigo-100 font-bold\">NIGHT W1/2</span></span>\n        <span id=\"night-loot\" class=\"px-1.5 py-0.5 bg-black/75 border border-amber-300/60 text-amber-200 font-bold\">0 gold · ◆0</span>\n      </div>\n\n      <!-- Contextual Night Action Buttons -->\n      <button id=\"btn-extract\" type=\"button\" class=\"hidden k-btn absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 text-[10px] bg-emerald-600 text-white\">WAKE UP</button>\n      <button id=\"btn-flee\" type=\"button\" class=\"hidden k-btn absolute top-6 right-1.5 px-1.5 py-0.5 text-[9px] bg-rose-900/90 text-rose-100\">FLEE</button>\n\n      <!-- Drawer Modal (HOME / JOB / SHOP / EVOLVE) -->\n      <div id=\"drawer\" class=\"hidden absolute inset-0 bg-black/70 flex items-center justify-center p-2 z-20\">\n        <div class=\"w-full max-w-[350px] max-h-full overflow-y-auto p-2 border-2 border-amber-300/80 bg-[#181e30] text-slate-100 text-[10px] rounded shadow-lg\">\n          <div class=\"flex items-center justify-between mb-1.5 border-b border-amber-200/20 pb-1\">\n            <span id=\"dr-title\" class=\"font-bold text-amber-200\">TITLE</span>\n            <button id=\"dr-close\" type=\"button\" class=\"k-btn px-1.5 py-0.5 text-[9px] bg-slate-700 text-white\">X</button>\n          </div>\n          <div id=\"dr-body\" class=\"space-y-1\"></div>\n        </div>\n      </div>\n    </div>\n\n    <!-- Always-Visible Scrolling Commentary Log -->\n    <div id=\"live-log\" class=\"h-[52px] overflow-y-auto px-2 py-1 text-[9.5px] leading-snug bg-black/35 border-b border-amber-200/20 space-y-0.5\"></div>\n\n    <!-- Mobile Touch Controls: Virtual Joystick + Lean Buttons -->\n    <div id=\"ctrl-bar\" class=\"px-3 py-3 flex items-center justify-between gap-3 bg-black/25 touch-none\">\n      <div id=\"joy-base\">\n        <span class=\"joy-tick\" style=\"top:4px;left:50%;transform:translateX(-50%);\">▲</span>\n        <span class=\"joy-tick\" style=\"bottom:4px;left:50%;transform:translateX(-50%);\">▼</span>\n        <span class=\"joy-tick\" style=\"left:5px;top:50%;transform:translateY(-50%);\">◄</span>\n        <span class=\"joy-tick\" style=\"right:5px;top:50%;transform:translateY(-50%);\">►</span>\n        <div id=\"joy-knob\"></div>\n      </div>\n      <div class=\"flex items-center gap-2 flex-wrap justify-end\">\n        <button id=\"c-heal\" type=\"button\" class=\"hidden k-btn px-2.5 h-12 text-[9.5px] bg-emerald-800 text-emerald-100\">WRAP</button>\n        <button id=\"c-blk\" type=\"button\" class=\"hidden k-btn px-2.5 h-12 text-[9.5px] bg-indigo-700 text-indigo-50\">PARRY</button>\n        <button id=\"c-dash\" type=\"button\" class=\"hidden k-btn px-3 h-12 text-[10px] bg-amber-700 text-amber-50\">DASH</button>\n        <button id=\"c-jump\" type=\"button\" class=\"k-btn px-3.5 h-12 text-[10px] bg-sky-800 text-sky-50\">JUMP</button>\n        <button id=\"c-atk\" type=\"button\" class=\"k-btn px-4 h-12 text-[10.5px] bg-rose-700 text-white\">USE</button>\n      </div>\n    </div>\n\n    <!-- Playtest Admin Strip -->\n    <div id=\"dev-bar\" class=\"px-2 py-1 border-t border-amber-200/20 bg-black/40 text-[9px] flex items-center justify-between gap-1\">\n      <span class=\"opacity-85 font-bold text-amber-200\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"btn-test\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-amber-900/60 text-amber-100\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-sky-900/60 text-sky-100\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-rose-900/60 text-rose-100\">Reset</button>\n      </div>\n    </div>\n  </div>","e5":"<div id=\"shell\" class=\"game-shell\">\n    <!-- Top HUD -->\n    <div id=\"hud-top\" class=\"px-2.5 py-1.5 border-b-2 border-[#141218] text-[10.5px] flex items-center justify-between gap-2 bg-[#2f262d]\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span id=\"hud-clock\" class=\"whitespace-nowrap text-[#ede2cc] font-extrabold tracking-wide\">D1 · 06:00</span>\n        <span id=\"hud-inj\" class=\"hidden px-1.5 py-0.5 rounded bg-[#7f1d28] border border-[#ff8e8e]/80 text-[#ffe0e0] text-[8.5px] font-black leading-none tracking-wide\">INJ</span>\n      </div>\n      <div class=\"flex items-center gap-2 whitespace-nowrap font-extrabold shrink-0\">\n        <span id=\"hud-hp\" class=\"text-[#f8a08a]\">HP 90</span>\n        <span id=\"hud-cu\" class=\"px-1.5 py-0.5 rounded bg-[#231d21] border border-[#f5d27b]/55 text-[#f5d27b] text-[10px] leading-none\">40p</span>\n        <button id=\"btn-bag\" type=\"button\" class=\"k-btn px-2 py-0.5 text-[9.5px] leading-tight bg-[#3d5c6e] text-[#eef9ff] tracking-wide\">BAG</button>\n        <button id=\"btn-mute\" type=\"button\" class=\"k-btn px-1.5 py-0.5 text-[10px] leading-tight bg-[#463a42] text-white\">🔊</button>\n      </div>\n    </div>\n\n    <!-- Main Flash Vector Stage -->\n    <div id=\"stage\" class=\"relative w-full overflow-hidden border-b-2 border-[#141218]\" style=\"height:280px;\">\n      <canvas id=\"game\"></canvas>\n\n      <!-- Day Errand / Bounty badge -->\n      <div id=\"day-hud\" class=\"hidden absolute top-1.5 left-1.5 flex flex-col gap-1 text-[9px] pointer-events-none z-10\">\n        <span id=\"day-errand\" class=\"hidden px-2 py-0.5 rounded bg-[#141218]/85 border-2 border-[#f2cb79]/80 text-[#fce6a6] font-extrabold tracking-wide\"></span>\n        <span id=\"day-bounty\" class=\"hidden px-2 py-0.5 rounded bg-[#5c1f24]/90 border-2 border-[#ff8e8e]/80 text-[#ffe0e0] font-extrabold tracking-wide\">BOUNTY ON · +50%</span>\n      </div>\n\n      <!-- Night Room / Loot badge -->\n      <div id=\"night-hud\" class=\"hidden absolute top-1.5 left-1.5 right-1.5 flex justify-between items-start text-[9.5px] pointer-events-none z-10\">\n        <span id=\"night-room\" class=\"px-2 py-0.5 rounded bg-[#141218]/85 border-2 border-[#6ce5d8]/70 text-[#d8faf5] font-extrabold tracking-wide\">ROOM 1/2</span>\n        <span id=\"night-loot\" class=\"px-2 py-0.5 rounded bg-[#141218]/85 border-2 border-[#f2cb79]/80 text-[#fce6a6] font-extrabold\">0 pence · ◆0</span>\n      </div>\n\n      <!-- Contextual Night Action Buttons -->\n      <button id=\"btn-extract\" type=\"button\" class=\"hidden k-btn absolute bottom-2.5 left-1/2 -translate-x-1/2 px-4 py-1.5 text-[11px] bg-[#2fa878] text-white z-10\">WAKE UP</button>\n      <button id=\"btn-flee\" type=\"button\" class=\"hidden k-btn absolute top-8 right-1.5 px-2 py-0.5 text-[9px] bg-[#9b323d] text-[#ffe8ea] z-10\">FLEE</button>\n\n      <!-- Drawer Modal (HOME / FOUNDRY / ARMORY / BASTION / MARKET / TAVERN / LIBRARY / CLOCKTOWER) -->\n      <div id=\"drawer\" class=\"hidden absolute inset-0 bg-[#0d0b10]/70 flex items-center justify-center p-2 z-20\">\n        <div class=\"w-full max-w-[356px] max-h-full overflow-y-auto p-2.5 flash-card text-[#f7f0e2] text-[10.5px]\">\n          <div class=\"flex items-center justify-between mb-2 border-b-2 border-[#141218] pb-1.5\">\n            <span id=\"dr-title\" class=\"font-black text-[#f4cf7e] tracking-wide\">TITLE</span>\n            <button id=\"dr-close\" type=\"button\" class=\"k-btn px-2 py-0.5 text-[9.5px] bg-[#4b414c] text-white\">X</button>\n          </div>\n          <div id=\"dr-body\" class=\"space-y-1.5\"></div>\n        </div>\n      </div>\n    </div>\n\n    <!-- Always-Visible Scrolling Commentary Log -->\n    <div id=\"live-log\" class=\"h-[54px] overflow-y-auto px-2 pt-1 pb-2 text-[10px] leading-snug bg-[#1b171d] border-b-2 border-[#141218] space-y-0.5\"></div>\n\n    <!-- Mobile Touch Controls: 108x108 Virtual Joystick + Lean Buttons -->\n    <div id=\"ctrl-bar\" class=\"px-3 py-2.5 flex items-center justify-between gap-2.5 bg-[#2a2329] touch-none\">\n      <div id=\"joy-base\">\n        <span class=\"joy-tick\" style=\"top:5px;left:50%;transform:translateX(-50%);\">▲</span>\n        <span class=\"joy-tick\" style=\"bottom:5px;left:50%;transform:translateX(-50%);\">▼</span>\n        <span class=\"joy-tick\" style=\"left:6px;top:50%;transform:translateY(-50%);\">◄</span>\n        <span class=\"joy-tick\" style=\"right:6px;top:50%;transform:translateY(-50%);\">►</span>\n        <div id=\"joy-knob\"></div>\n      </div>\n      <div class=\"grid grid-cols-2 gap-1.5 shrink-0\" style=\"width:172px;\">\n        <button id=\"c-heal\" type=\"button\" class=\"k-btn px-1.5 h-11 text-[9px] bg-[#2f8c68] text-[#e8fff4] whitespace-nowrap invisible pointer-events-none\">WRAP</button>\n        <button id=\"c-blk\" type=\"button\" class=\"k-btn px-1.5 h-11 text-[9px] bg-[#2c7a8c] text-[#e6fbff] whitespace-nowrap invisible pointer-events-none\">PARRY</button>\n        <button id=\"c-dash\" type=\"button\" class=\"k-btn px-2 h-11 text-[10px] bg-[#c87d2c] text-[#fff6e5] whitespace-nowrap invisible pointer-events-none\">DASH</button>\n        <button id=\"c-atk\" type=\"button\" class=\"k-btn px-1.5 h-11 text-[9.5px] bg-[#bd3b43] text-white whitespace-nowrap\">INTERACT</button>\n      </div>\n    </div>\n\n    <!-- Playtest Admin Strip -->\n    <div id=\"dev-bar\" class=\"px-2 py-1 border-t-2 border-[#141218] bg-[#19151b] text-[9px] flex items-center justify-between gap-1\">\n      <span class=\"font-extrabold text-[#e8c67a] tracking-wide\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"btn-test\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-[#6e4d23] text-[#ffefc8]\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-[#295c6b] text-[#d9f8ff]\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-[#702a31] text-[#ffdce0]\">Reset</button>\n      </div>\n    </div>\n  </div>"};
+      const ERA_CSS = {"e0":"\n    * { box-sizing: border-box; }\n    \n    .thin-scroll::-webkit-scrollbar { width: 4px; }\n    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 99px; }\n    .term {\n      width: 100%;\n      max-width: 480px;\n      margin: 0 auto;\n      background: #0a0d10;\n      color: #d7dee6;\n      border: 1px solid #2c3644;\n      border-radius: 6px;\n      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.75);\n      transition: background-color 400ms ease, border-color 400ms ease, box-shadow 400ms ease;\n    }\n    .term.dream {\n      background: #0d0a1a;\n      border-color: #4f46e5;\n      box-shadow: inset 0 0 48px rgba(79, 70, 229, 0.28);\n    }\n    .cmd-input {\n      background: transparent;\n      color: #f8fafc;\n      border: none;\n      outline: none;\n      caret-color: #fbbf24;\n    }\n  ","e1":"\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }\n    \n    .thin-scroll::-webkit-scrollbar { width: 4px; }\n    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 99px; }\n    .btn { transition: transform 60ms ease, background-color 120ms ease, border-color 120ms ease; }\n    .btn:active { transform: scale(0.96); }\n    .shell {\n      width: 100%;\n      max-width: 480px;\n      margin: 0 auto;\n      background: #10151d;\n      color: #e5ebf3;\n      border: 1px solid #2c384a;\n      border-radius: 10px;\n      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;\n      transition: background-color 350ms ease, border-color 350ms ease, box-shadow 350ms ease;\n    }\n    .shell.t1 {\n      background: #0a0d10;\n      color: #d7dee6;\n      border: 1px solid #2c3644;\n      border-radius: 6px;\n      box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.75);\n      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n    }\n    .shell.dream {\n      background: #0e0a1e;\n      border-color: #6366f1;\n      box-shadow: inset 0 0 42px rgba(99, 102, 241, 0.25);\n    }\n    .shell.t1.dream {\n      background: #0f0e17;\n      border-color: #666;\n      box-shadow: none;\n    }\n    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }\n  ","e2":"\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }\n    \n    .thin-scroll::-webkit-scrollbar { width: 4px; }\n    .thin-scroll::-webkit-scrollbar-thumb { background: rgba(71,85,105,0.35); border-radius: 99px; }\n    .game-btn {\n      touch-action: none;\n      user-select: none;\n      -webkit-user-select: none;\n      transition: transform 60ms ease, opacity 100ms ease;\n    }\n    .game-btn:active, .game-btn.pressed { transform: scale(0.92); }\n    .paper-shell {\n      width: 100%;\n      max-width: 480px;\n      margin: 0 auto;\n      background: #faf7f0;\n      color: #1e293b;\n      border: 2px solid #1e293b;\n      border-radius: 6px;\n      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;\n      transition: background-color 350ms ease, border-color 350ms ease, border-radius 350ms ease;\n    }\n    .paper-shell.t1 {\n      border-width: 1px;\n      border-radius: 10px;\n    }\n    .paper-shell.dream {\n      background: #1b1a24;\n      color: #e2e8f0;\n      border-color: #475569;\n    }\n  ","e3":"\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }\n    \n    .game-shell {\n      width: 100%; max-width: 480px; margin: 0 auto;\n      background: #1f2438; color: #f6ecd9;\n      border: 3px solid #d8a45e;\n      border-radius: 4px;\n      overflow: hidden;\n      box-shadow: 0 4px 16px rgba(0,0,0,0.45);\n      transition: background 0.25s, color 0.25s, border-color 0.25s;\n    }\n    .game-shell.nes {\n      background: #232a42; color: #faf0de; border-color: #e2b46b;\n    }\n    .game-shell.night {\n      background: #090b12; color: #e2e8f0; border-color: #64748b;\n    }\n    canvas { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; image-rendering: crisp-edges; }\n    .px-btn {\n      font-family: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation;\n      border: 2px solid currentColor;\n      border-radius: 2px;\n      box-shadow: 2px 2px 0 rgba(0,0,0,0.45);\n      transition: transform 0.05s;\n    }\n    .px-btn:active, .px-btn.pressed { transform: translate(2px, 2px); box-shadow: none; }\n    #live-log::-webkit-scrollbar { width: 4px; }\n    #live-log::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.45); }\n  ","e4":"\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }\n    \n    .game-shell {\n      width: 100%; max-width: 480px; margin: 0 auto;\n      background: #1b2238; color: #f6eedc;\n      border: 3px solid #c99d4e;\n      touch-action: none;\n      border-radius: 6px;\n      overflow: hidden;\n      box-shadow: 0 6px 20px rgba(0,0,0,0.5);\n    }\n    .game-shell.night {\n      background: #0d1020; color: #e2e8f0; border-color: #6366a8;\n    }\n    canvas { display: block; width: 100%; height: 100%; touch-action: none; image-rendering: pixelated; image-rendering: crisp-edges; }\n    .k-btn {\n      font-family: inherit; font-weight: 700; cursor: pointer; touch-action: none;\n      border: 2px solid rgba(255,255,255,0.4);\n      border-radius: 4px;\n      box-shadow: 0 2px 0 rgba(0,0,0,0.45);\n      transition: transform 0.05s;\n    }\n    .k-btn:active, .k-btn.pressed { transform: translateY(2px); box-shadow: none; }\n    #live-log::-webkit-scrollbar { width: 4px; }\n    #live-log::-webkit-scrollbar-thumb { background: rgba(201,157,78,0.45); }\n    #joy-base {\n      width: 108px; height: 108px;\n      position: relative;\n      border-radius: 9999px;\n      border: 2px solid rgba(253,230,138,0.45);\n      background: rgba(0,0,0,0.48);\n      display: flex; align-items: center; justify-content: center;\n      touch-action: none; flex-shrink: 0;\n    }\n    #joy-knob {\n      width: 44px; height: 44px;\n      border-radius: 9999px;\n      background: rgba(252,211,77,0.88);\n      border: 2px solid #fef3c7;\n      box-shadow: 0 2px 6px rgba(0,0,0,0.5);\n      pointer-events: none;\n    }\n    .joy-tick {\n      position: absolute; font-size: 9px; line-height: 1;\n      color: rgba(254,243,199,0.5); pointer-events: none;\n    }\n  ","e5":"\n    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }\n    \n    .game-shell {\n      width: 100%; max-width: 480px; margin: 0 auto;\n      background: #231e24; color: #f6efe0;\n      border: 3px solid #141218;\n      border-radius: 10px;\n      overflow: hidden;\n      box-shadow: 0 8px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,220,160,0.22);\n      transition: border-radius 0.3s ease;\n      touch-action: none;\n    }\n    .game-shell.t1 {\n      border-radius: 6px;\n    }\n    .game-shell.night {\n      background: #161822; color: #e8eef6;\n      border-color: #141218;\n      box-shadow: 0 8px 24px rgba(0,0,0,0.68), inset 0 1px 0 rgba(94,234,212,0.18);\n    }\n    canvas {\n      display: block; width: 100%; height: 100%;\n      touch-action: none;\n    }\n    canvas.pixelated {\n      image-rendering: -moz-crisp-edges;\n      image-rendering: -webkit-optimize-contrast;\n      image-rendering: crisp-edges;\n      image-rendering: pixelated;\n    }\n    .k-btn {\n      font-family: inherit; font-weight: 800; cursor: pointer; touch-action: none;\n      border: 2.5px solid #141218;\n      border-radius: 8px;\n      box-shadow: 0 3px 0 #141218;\n      letter-spacing: 0.02em;\n      transition: transform 0.05s;\n    }\n    .k-btn:active, .k-btn.pressed { transform: translateY(2px); box-shadow: 0 1px 0 #141218; }\n    #live-log::-webkit-scrollbar { width: 4px; }\n    #live-log::-webkit-scrollbar-thumb { background: rgba(217,168,84,0.5); border-radius: 4px; }\n    #joy-base {\n      width: 108px; height: 108px;\n      position: relative;\n      border-radius: 9999px;\n      border: 3px solid #141218;\n      background: radial-gradient(circle at 38% 34%, #3c363e 0%, #242026 70%, #19161b 100%);\n      box-shadow: inset 0 3px 8px rgba(0,0,0,0.6), 0 3px 0 #141218;\n      display: flex; align-items: center; justify-content: center;\n      touch-action: none; flex-shrink: 0;\n    }\n    #joy-knob {\n      width: 44px; height: 44px;\n      border-radius: 9999px;\n      background: radial-gradient(circle at 34% 30%, #f5d384 0%, #c98f3a 70%, #9b6a23 100%);\n      border: 3px solid #141218;\n      box-shadow: 0 3px 6px rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,255,255,0.45);\n      pointer-events: none;\n    }\n    .joy-tick {\n      position: absolute; font-size: 9px; line-height: 1; font-weight: 900;\n      color: rgba(246,232,196,0.48); pointer-events: none;\n    }\n    .flash-card {\n      border: 2.5px solid #141218;\n      border-radius: 8px;\n      background: #2b242c;\n      box-shadow: 0 3px 0 #141218;\n    }\n    .flash-btn-row {\n      border: 2px solid #141218;\n      border-radius: 6px;\n      box-shadow: 0 2px 0 #141218;\n      background: #362e38;\n      cursor: pointer;\n    }\n    .flash-btn-row:active { transform: translateY(1px); box-shadow: 0 1px 0 #141218; }\n  "};
+      const ERA_HTML = {"e0":"<div id=\"term\" class=\"term w-full overflow-hidden\">\n\n    <!-- Pure Text Status Line (no buttons) -->\n    <div id=\"status\" class=\"px-3 py-1.5 border-b border-white/10 text-xs text-slate-300 tabular-nums whitespace-nowrap overflow-hidden text-ellipsis\">\n      ALTER EGO | DAY 1 | 06:00 (16h)\n    </div>\n\n    <!-- Scrolling Narrative Log -->\n    <div id=\"log\" class=\"overflow-y-auto thin-scroll px-3 py-2.5 space-y-1.5 text-xs leading-relaxed\" style=\"height: 292px;\"></div>\n\n    <!-- Pure Command Prompt (press Enter to submit) -->\n    <form id=\"cmd-form\" class=\"flex items-center gap-2 px-3 py-2 border-t border-white/15 bg-black/50 text-xs\">\n      <span class=\"text-amber-300 font-bold select-none\">&gt;</span>\n      <input id=\"cmd-input\" type=\"text\" autocomplete=\"off\" autocapitalize=\"none\" autocorrect=\"off\" spellcheck=\"false\"\n        enterkeyhint=\"go\"\n        placeholder=\"type a command and press enter (try: help)\"\n        class=\"cmd-input flex-1 min-w-0 text-xs placeholder:text-slate-600\" />\n    </form>\n\n    <!-- Admin / Playtest Tools Strip -->\n    <div class=\"flex items-center justify-between gap-1 px-2 py-1 border-t border-white/10 bg-black/40 text-[9px] font-mono\">\n      <span class=\"opacity-85 font-bold tracking-wide text-slate-300\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"btn-test\" type=\"button\" class=\"px-1.5 py-0.5 rounded border border-amber-400/40 text-amber-300\">+999 flint</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"px-1.5 py-0.5 rounded border border-indigo-400/50 text-indigo-300\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"px-1.5 py-0.5 rounded border border-white/15 text-slate-400\">Reset</button>\n      </div>\n    </div>\n\n  </div>","e1":"<div id=\"shell\" class=\"shell w-full overflow-hidden\">\n\n    <!-- Top Status Header -->\n    <div class=\"flex items-center justify-between gap-1.5 px-2.5 py-1.5 border-b border-white/10 bg-white/[0.04] text-xs mono tabular-nums\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span class=\"font-bold text-amber-300 whitespace-nowrap\">ALTER EGO</span>\n        <span id=\"hud-tier\" class=\"hidden\"></span>\n        <span id=\"hud-phase\" class=\"opacity-70 whitespace-nowrap\">DAY</span>\n      </div>\n      <div class=\"flex items-center gap-2 shrink-0\">\n        <span id=\"hud-cash\" class=\"text-emerald-300\">20🐚</span>\n        <span id=\"hud-shards\" class=\"text-sky-300\">◆0</span>\n        <span id=\"hud-cred\" class=\"text-amber-300\">★0</span>\n        <button id=\"btn-mute\" type=\"button\" class=\"hidden px-1 rounded border border-white/15 opacity-80\">🔇</button>\n      </div>\n    </div>\n\n    <!-- Visual Meters Bar (unlocks at E1·T2!) -->\n    <div id=\"meters\" class=\"hidden px-2.5 py-1.5 border-b border-white/10 bg-black/25 space-y-1 text-xs mono tabular-nums\">\n      <div class=\"flex items-center gap-2\">\n        <span class=\"w-10 text-emerald-400\">HP</span>\n        <div class=\"flex-1 h-2 rounded-full bg-white/10 overflow-hidden\">\n          <div id=\"bar-hp\" class=\"h-full bg-emerald-400 transition-all duration-150\" style=\"width:100%\"></div>\n        </div>\n        <span id=\"txt-hp\" class=\"w-14 text-right\">45/45</span>\n      </div>\n      <div class=\"flex items-center gap-2\">\n        <span id=\"lbl-clock\" class=\"w-10 text-amber-300\">06:00</span>\n        <div class=\"flex-1 h-2 rounded-full bg-white/10 overflow-hidden\">\n          <div id=\"bar-clock\" class=\"h-full bg-amber-300 transition-all duration-200\" style=\"width:100%\"></div>\n        </div>\n        <span id=\"txt-hrs\" class=\"w-14 text-right\">16h</span>\n      </div>\n    </div>\n\n    <!-- Always-Visible Mini Evolve Banner (reinforces Evolve as the core path!) -->\n    <div id=\"evolve-strip\" class=\"hidden flex items-center gap-2 px-2.5 py-1 border-b border-indigo-400/25 bg-indigo-500/[0.08] text-xs\">\n      <span id=\"ev-label\" class=\"mono font-bold text-indigo-200 whitespace-nowrap\">NEXT UPGRADE</span>\n      <div class=\"flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden\">\n        <div id=\"ev-bar\" class=\"h-full bg-indigo-400 transition-all duration-200\" style=\"width:0%\"></div>\n      </div>\n      <button id=\"ev-quick\" type=\"button\" class=\"btn px-2 py-0.5 rounded bg-indigo-500 text-white font-bold mono whitespace-nowrap\">EVOLVE</button>\n    </div>\n\n    <!-- Main Body (fixed compact height so body + live log stays < 450px inline on mobile) -->\n    <div id=\"body\" class=\"overflow-y-auto thin-scroll p-2.5 space-y-2 text-xs\" style=\"height: 154px;\"></div>\n\n    <!-- Always-Visible Scrolling Commentary Log (carries Era 0's voice into Era 1!) -->\n    <div id=\"live-log\" class=\"overflow-y-auto thin-scroll px-2.5 py-1.5 border-t border-white/15 bg-black/35 text-xs mono leading-snug space-y-1\" style=\"height: 82px;\"></div>\n\n    <!-- Bottom Tabs (Day) — expands at E1·T3! -->\n    <div id=\"tabs\" class=\"grid grid-cols-3 gap-1 px-2 py-1.5 border-t border-white/10 bg-white/[0.03] text-xs\"></div>\n\n    <!-- Admin / Playtest Tools Strip -->\n    <div class=\"flex items-center justify-between gap-1 px-2 py-1 border-t border-white/10 bg-black/40 text-[9px] mono\">\n      <span class=\"opacity-85 font-bold tracking-wide text-slate-300\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"btn-test\" type=\"button\" class=\"btn px-1.5 py-0.5 rounded border border-amber-400/40 text-amber-300\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"btn px-1.5 py-0.5 rounded border border-indigo-400/50 text-indigo-300\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"btn px-1.5 py-0.5 rounded border border-white/15 text-slate-400\">Reset</button>\n      </div>\n    </div>\n\n  </div>","e2":"<div id=\"shell\" class=\"paper-shell w-full overflow-hidden\">\n\n    <!-- Top HUD (~34px) -->\n    <div class=\"flex items-center justify-between gap-1.5 px-2.5 py-1 border-b border-current/20 text-xs tabular-nums\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span class=\"font-bold whitespace-nowrap\">ALTER EGO</span>\n        <span id=\"hud-tier\" class=\"hidden\"></span>\n        <span id=\"hud-phase\" class=\"opacity-75 truncate\">DAY 1</span>\n      </div>\n      <div class=\"flex items-center gap-2 shrink-0\">\n        <span id=\"hud-clock\">06:00</span>\n        <span id=\"hud-cash\">25 copper</span>\n        <span id=\"hud-shards\">◆0</span>\n        <span id=\"hud-cred\">★0</span>\n        <button id=\"btn-mute\" type=\"button\" class=\"hidden px-1 border border-current/25\">🔇</button>\n      </div>\n    </div>\n\n    <!-- Paper Canvas Stage (fixed 212px so entire embed fits cleanly < 450px on mobile) -->\n    <div id=\"stage\" class=\"relative w-full\" style=\"height: 212px;\">\n      <canvas id=\"game\" class=\"block w-full h-full\"></canvas>\n\n      <!-- Floating HP / Wave chip -->\n      <div class=\"pointer-events-none absolute top-1.5 left-2 right-2 flex items-center justify-between text-xs tabular-nums\">\n        <span id=\"cv-left\" class=\"px-1.5 py-0.5 bg-white/85 text-slate-900 border border-slate-900/40 font-bold\">HP 50/50</span>\n        <span id=\"cv-right\" class=\"px-1.5 py-0.5 bg-white/85 text-slate-900 border border-slate-900/40\">16h</span>\n      </div>\n\n      <!-- Minimal E2·T1 action tags while the page is still blank (no buildings until E2·T2) -->\n      <div id=\"t1-actions\" class=\"hidden absolute top-9 left-1/2 -translate-x-1/2 flex gap-1.5 z-10\">\n        <button id=\"t1-job\" type=\"button\" class=\"game-btn px-2.5 py-1 border border-slate-900 bg-[#faf6eb] text-slate-900 text-xs font-bold\">JOB</button>\n        <button id=\"t1-sleep\" type=\"button\" class=\"game-btn px-2.5 py-1 border border-slate-900 bg-[#faf6eb] text-slate-900 text-xs font-bold\">SLEEP</button>\n        <button id=\"t1-ev\" type=\"button\" class=\"game-btn px-2.5 py-1 border border-slate-900 bg-slate-900 text-white text-xs font-bold\">EVOLVE</button>\n      </div>\n\n      <!-- Contextual Night Action Buttons -->\n      <button id=\"btn-extract\" type=\"button\" class=\"hidden game-btn absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 border-2 border-slate-900 bg-emerald-300 text-slate-950 text-xs font-bold shadow\">WAKE UP</button>\n      <button id=\"btn-flee\" type=\"button\" class=\"hidden game-btn absolute top-8 right-2 px-1.5 py-0.5 text-[9px] font-bold bg-rose-900/90 text-rose-100 border border-rose-200/40 z-10\">FLEE</button>\n\n      <!-- Lightweight Drawer Modal (JOB / SHOP / EVOLVE / HOME) -->\n      <div id=\"drawer\" class=\"hidden absolute inset-0 bg-black/45 flex items-end justify-center p-2 z-20\">\n        <div class=\"w-full max-w-[400px] max-h-[92%] bg-[#faf7f0] text-slate-900 border-2 border-slate-900 flex flex-col overflow-hidden shadow-xl\">\n          <div class=\"flex items-center justify-between px-2.5 py-1.5 border-b border-slate-900/25 text-xs font-bold\">\n            <span id=\"dr-title\">Menu</span>\n            <button id=\"dr-close\" type=\"button\" class=\"px-1.5 border border-slate-900\">✕</button>\n          </div>\n          <div id=\"dr-body\" class=\"flex-1 min-h-0 overflow-y-auto thin-scroll p-2 space-y-1.5 text-xs\"></div>\n        </div>\n      </div>\n    </div>\n\n    <!-- Always-Visible Scrolling NPC / World Commentary Log (~66px) -->\n    <div id=\"live-log\" class=\"overflow-y-auto thin-scroll px-2.5 py-1 border-t border-current/20 text-xs leading-snug space-y-0.5\" style=\"height: 66px;\"></div>\n\n    <!-- Touch Controls (~48px) -->\n    <div class=\"flex items-center justify-between gap-1.5 px-2 py-1.5 border-t border-current/20\">\n      <div class=\"flex items-center gap-1.5\">\n        <button id=\"c-left\" type=\"button\" class=\"game-btn w-11 h-9 border-2 border-current/60 text-base font-bold flex items-center justify-center\">←</button>\n        <button id=\"c-right\" type=\"button\" class=\"game-btn w-11 h-9 border-2 border-current/60 text-base font-bold flex items-center justify-center\">→</button>\n      </div>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"c-dash\" type=\"button\" class=\"hidden game-btn px-2 h-9 border-2 border-current/60 text-xs font-bold\">DASH</button>\n        <button id=\"c-heal\" type=\"button\" class=\"hidden game-btn px-2 h-9 border-2 border-emerald-700 bg-emerald-100 text-emerald-900 text-xs font-bold\">HEAL</button>\n        <button id=\"c-jump\" type=\"button\" class=\"game-btn px-2.5 h-9 border-2 border-current/60 text-xs font-bold\">JUMP</button>\n        <button id=\"c-atk\" type=\"button\" class=\"game-btn px-3 h-9 border-2 border-current bg-slate-900 text-white text-xs font-bold\">ATK</button>\n      </div>\n    </div>\n\n    <!-- Admin / Playtest Strip (~28px) -->\n    <div class=\"flex items-center justify-between gap-1 px-2 py-1 border-t border-white/15 bg-black/40 text-slate-100 text-[9px]\">\n      <span class=\"opacity-85 font-bold tracking-wide\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"btn-test\" type=\"button\" class=\"game-btn px-1.5 py-0.5 rounded border border-amber-300/40 text-amber-200\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"game-btn px-1.5 py-0.5 rounded border border-sky-300/40 text-sky-200\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"game-btn px-1.5 py-0.5 rounded border border-white/20 text-slate-300\">Reset</button>\n      </div>\n    </div>\n\n  </div>","e3":"<div id=\"shell\" class=\"game-shell\">\n    <!-- Top HUD -->\n    <div id=\"hud\" class=\"px-2 py-1 border-b-2 border-current/35 text-[10px] flex items-center justify-between gap-1 bg-black/25\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span class=\"font-bold whitespace-nowrap\">ALTER EGO</span>\n        <span id=\"hud-tier\" class=\"hidden\"></span>\n        <span id=\"hud-clock\" class=\"whitespace-nowrap opacity-90\">D1 · 06:00</span>\n      </div>\n      <div class=\"flex items-center gap-1.5 whitespace-nowrap\">\n        <span id=\"hud-cu\">30 coins</span>\n        <span id=\"hud-sh\">◆0</span>\n        <span id=\"hud-hp\" class=\"font-bold\">HP 60</span>\n        <button id=\"btn-mute\" type=\"button\" class=\"px-btn px-1 text-[9px] leading-tight\">🔊</button>\n      </div>\n    </div>\n\n    <!-- Main 8-Bit Stage -->\n    <div id=\"stage\" class=\"relative w-full h-[196px] overflow-hidden border-b-2 border-current/35\">\n      <canvas id=\"game\"></canvas>\n\n      <!-- Night Wave / Loot badge -->\n      <div id=\"night-hud\" class=\"hidden absolute top-1 left-1 right-1 flex justify-between text-[9px] pointer-events-none\">\n        <span id=\"night-wave\" class=\"px-1.5 py-0.5 bg-black/75 border border-white/40 text-white font-bold\">NIGHT W1/2</span>\n        <span id=\"night-loot\" class=\"px-1.5 py-0.5 bg-black/75 border border-amber-300/60 text-amber-200 font-bold\">0 coins · ◆0</span>\n      </div>\n\n      <!-- Contextual Night Action Buttons -->\n      <button id=\"btn-extract\" type=\"button\" class=\"hidden px-btn absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-1 text-[10px] bg-emerald-600 text-white\">WAKE UP</button>\n      <button id=\"btn-flee\" type=\"button\" class=\"hidden px-btn absolute top-6 right-1.5 px-1.5 py-0.5 text-[9px] bg-rose-900/90 text-rose-100\">FLEE</button>\n\n      <!-- Drawer Modal (HOME / JOB / SHOP / EVOLVE) -->\n      <div id=\"drawer\" class=\"hidden absolute inset-0 bg-black/70 flex items-center justify-center p-2 z-20\">\n        <div id=\"drawer-box\" class=\"w-full max-w-[340px] max-h-[180px] overflow-y-auto p-2 border-2 border-amber-200 bg-[#181825] text-slate-100 text-[10px] shadow-[4px_4px_0_rgba(0,0,0,0.65)]\">\n          <div class=\"flex items-center justify-between mb-1.5 border-b border-white/20 pb-1\">\n            <span id=\"dr-title\" class=\"font-bold text-amber-200\">TITLE</span>\n            <button id=\"dr-close\" type=\"button\" class=\"px-btn px-1.5 py-0.5 text-[9px] bg-slate-700 text-white\">X</button>\n          </div>\n          <div id=\"dr-body\" class=\"space-y-1\"></div>\n        </div>\n      </div>\n    </div>\n\n    <!-- Always-Visible Scrolling Commentary Log -->\n    <div id=\"live-log\" class=\"h-[60px] overflow-y-auto px-2 py-1 text-[9.5px] leading-snug bg-black/30 border-b-2 border-current/25 space-y-0.5\"></div>\n\n    <!-- Mobile Touch Controls -->\n    <div class=\"px-2 py-1.5 flex items-center justify-between gap-2 bg-black/20\">\n      <div class=\"flex items-center gap-1.5\">\n        <button id=\"c-left\" type=\"button\" class=\"px-btn w-11 h-9 text-sm bg-black/25\">◄</button>\n        <button id=\"c-right\" type=\"button\" class=\"px-btn w-11 h-9 text-sm bg-black/25\">►</button>\n      </div>\n      <div class=\"flex items-center gap-1.5\">\n        <button id=\"c-heal\" type=\"button\" class=\"hidden px-btn px-2 h-9 text-[9px] bg-emerald-800 text-emerald-100\">WRAP</button>\n        <button id=\"c-dash\" type=\"button\" class=\"hidden px-btn px-2 h-9 text-[10px] bg-amber-700 text-amber-50\">DASH</button>\n        <button id=\"c-jump\" type=\"button\" class=\"px-btn px-2.5 h-9 text-[10px] bg-sky-800 text-sky-50\">JUMP</button>\n        <button id=\"c-atk\" type=\"button\" class=\"px-btn px-2 h-9 text-[8.5px] bg-rose-700 text-white\">INTERACT</button>\n      </div>\n    </div>\n\n    <!-- Playtest Admin Strip -->\n    <div class=\"px-2 py-1 border-t border-current/25 bg-black/40 text-[9px] flex items-center justify-between gap-1\">\n      <span class=\"opacity-85 font-bold tracking-wide\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"btn-test\" type=\"button\" class=\"px-btn px-1.5 py-0.5 bg-amber-900/60 text-amber-100\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"px-btn px-1.5 py-0.5 bg-sky-900/60 text-sky-100\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"px-btn px-1.5 py-0.5 bg-rose-900/60 text-rose-100\">Reset</button>\n      </div>\n    </div>\n  </div>","e4":"<div id=\"shell\" class=\"game-shell\">\n    <!-- Top HUD -->\n    <div id=\"hud-top\" class=\"px-2 py-1.5 border-b border-amber-200/25 text-[10px] flex items-center justify-between gap-1 bg-black/30\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span class=\"font-bold whitespace-nowrap text-amber-200\">ALTER EGO</span>\n        <span id=\"hud-tier\" class=\"hidden\"></span>\n        <span id=\"hud-clock\" class=\"whitespace-nowrap opacity-90\">D1 · 06:00</span>\n      </div>\n      <div class=\"flex items-center gap-1.5 whitespace-nowrap\">\n        <span id=\"hud-cu\">40 gold</span>\n        <span id=\"hud-sh\">◆0</span>\n        <span id=\"hud-hp\" class=\"font-bold\">HP 80</span>\n        <button id=\"btn-mute\" type=\"button\" class=\"k-btn px-1 text-[9px] leading-tight bg-black/30\">🔊</button>\n      </div>\n    </div>\n\n    <!-- Main 16-Bit Stage -->\n    <div id=\"stage\" class=\"relative w-full overflow-hidden border-b border-amber-200/25\" style=\"height:260px;\">\n      <canvas id=\"game\"></canvas>\n\n      <!-- Night Wave / Loot badge -->\n      <div id=\"night-hud\" class=\"hidden absolute top-1 left-1 right-1 flex justify-between text-[9px] pointer-events-none\">\n        <span class=\"flex gap-1\"><span id=\"night-wave\" class=\"px-1.5 py-0.5 bg-black/75 border border-indigo-300/50 text-indigo-100 font-bold\">NIGHT W1/2</span></span>\n        <span id=\"night-loot\" class=\"px-1.5 py-0.5 bg-black/75 border border-amber-300/60 text-amber-200 font-bold\">0 gold · ◆0</span>\n      </div>\n\n      <!-- Contextual Night Action Buttons -->\n      <button id=\"btn-extract\" type=\"button\" class=\"hidden k-btn absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 text-[10px] bg-emerald-600 text-white\">WAKE UP</button>\n      <button id=\"btn-flee\" type=\"button\" class=\"hidden k-btn absolute top-6 right-1.5 px-1.5 py-0.5 text-[9px] bg-rose-900/90 text-rose-100\">FLEE</button>\n\n      <!-- Drawer Modal (HOME / JOB / SHOP / EVOLVE) -->\n      <div id=\"drawer\" class=\"hidden absolute inset-0 bg-black/70 flex items-center justify-center p-2 z-20\">\n        <div class=\"w-full max-w-[350px] max-h-full overflow-y-auto p-2 border-2 border-amber-300/80 bg-[#181e30] text-slate-100 text-[10px] rounded shadow-lg\">\n          <div class=\"flex items-center justify-between mb-1.5 border-b border-amber-200/20 pb-1\">\n            <span id=\"dr-title\" class=\"font-bold text-amber-200\">TITLE</span>\n            <button id=\"dr-close\" type=\"button\" class=\"k-btn px-1.5 py-0.5 text-[9px] bg-slate-700 text-white\">X</button>\n          </div>\n          <div id=\"dr-body\" class=\"space-y-1\"></div>\n        </div>\n      </div>\n    </div>\n\n    <!-- Always-Visible Scrolling Commentary Log -->\n    <div id=\"live-log\" class=\"h-[52px] overflow-y-auto px-2 py-1 text-[9.5px] leading-snug bg-black/35 border-b border-amber-200/20 space-y-0.5\"></div>\n\n    <!-- Mobile Touch Controls: Virtual Joystick + Lean Buttons -->\n    <div id=\"ctrl-bar\" class=\"px-3 py-2 flex items-center justify-between gap-3 bg-black/25 touch-none\">\n      <div id=\"joy-base\">\n        <span class=\"joy-tick\" style=\"top:4px;left:50%;transform:translateX(-50%);\">▲</span>\n        <span class=\"joy-tick\" style=\"bottom:4px;left:50%;transform:translateX(-50%);\">▼</span>\n        <span class=\"joy-tick\" style=\"left:5px;top:50%;transform:translateY(-50%);\">◄</span>\n        <span class=\"joy-tick\" style=\"right:5px;top:50%;transform:translateY(-50%);\">►</span>\n        <div id=\"joy-knob\"></div>\n      </div>\n      <div class=\"flex items-center gap-2 flex-wrap justify-end\">\n        <button id=\"c-heal\" type=\"button\" class=\"hidden k-btn px-2.5 h-12 text-[9.5px] bg-emerald-800 text-emerald-100\">WRAP</button>\n        <button id=\"c-blk\" type=\"button\" class=\"hidden k-btn px-2.5 h-12 text-[9.5px] bg-indigo-700 text-indigo-50\">PARRY</button>\n        <button id=\"c-dash\" type=\"button\" class=\"hidden k-btn px-3 h-12 text-[10px] bg-amber-700 text-amber-50\">DASH</button>\n        <button id=\"c-jump\" type=\"button\" class=\"k-btn px-3.5 h-12 text-[10px] bg-sky-800 text-sky-50\">JUMP</button>\n        <button id=\"c-atk\" type=\"button\" class=\"k-btn px-2.5 h-12 text-[9px] bg-rose-700 text-white\">INTERACT</button>\n      </div>\n    </div>\n\n    <!-- Playtest Admin Strip -->\n    <div id=\"dev-bar\" class=\"px-2 py-1 border-t border-amber-200/20 bg-black/40 text-[9px] flex items-center justify-between gap-1\">\n      <span class=\"opacity-85 font-bold tracking-wide text-amber-200\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"btn-test\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-amber-900/60 text-amber-100\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-sky-900/60 text-sky-100\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-rose-900/60 text-rose-100\">Reset</button>\n      </div>\n    </div>\n  </div>","e5":"<div id=\"shell\" class=\"game-shell\">\n    <!-- Top HUD -->\n    <div id=\"hud-top\" class=\"px-2.5 py-1.5 border-b-2 border-[#141218] text-[10.5px] flex items-center justify-between gap-2 bg-[#2f262d]\">\n      <div class=\"flex items-center gap-1.5 min-w-0\">\n        <span id=\"hud-clock\" class=\"whitespace-nowrap text-[#ede2cc] font-extrabold tracking-wide\">D1 · 06:00</span>\n        <span id=\"hud-inj\" class=\"hidden px-1.5 py-0.5 rounded bg-[#7f1d28] border border-[#ff8e8e]/80 text-[#ffe0e0] text-[8.5px] font-black leading-none tracking-wide\">INJ</span>\n      </div>\n      <div class=\"flex items-center gap-2 whitespace-nowrap font-extrabold shrink-0\">\n        <span id=\"hud-hp\" class=\"text-[#f8a08a]\">HP 90</span>\n        <span id=\"hud-cu\" class=\"px-1.5 py-0.5 rounded bg-[#231d21] border border-[#f5d27b]/55 text-[#f5d27b] text-[10px] leading-none\">40p</span>\n        <button id=\"btn-bag\" type=\"button\" class=\"k-btn px-2 py-0.5 text-[9.5px] leading-tight bg-[#3d5c6e] text-[#eef9ff] tracking-wide\">BAG</button>\n        <button id=\"btn-mute\" type=\"button\" class=\"k-btn px-1.5 py-0.5 text-[10px] leading-tight bg-[#463a42] text-white\">🔊</button>\n      </div>\n    </div>\n\n    <!-- Main Flash Vector Stage -->\n    <div id=\"stage\" class=\"relative w-full overflow-hidden border-b-2 border-[#141218]\" style=\"height:280px;\">\n      <canvas id=\"game\"></canvas>\n\n      <!-- Day Errand / Bounty badge -->\n      <div id=\"day-hud\" class=\"hidden absolute top-1.5 left-1.5 flex flex-col gap-1 text-[9px] pointer-events-none z-10\">\n        <span id=\"day-errand\" class=\"hidden px-2 py-0.5 rounded bg-[#141218]/85 border-2 border-[#f2cb79]/80 text-[#fce6a6] font-extrabold tracking-wide\"></span>\n        <span id=\"day-bounty\" class=\"hidden px-2 py-0.5 rounded bg-[#5c1f24]/90 border-2 border-[#ff8e8e]/80 text-[#ffe0e0] font-extrabold tracking-wide\">BOUNTY ON · +50%</span>\n      </div>\n\n      <!-- Night Room / Loot badge -->\n      <div id=\"night-hud\" class=\"hidden absolute top-1.5 left-1.5 right-1.5 flex justify-between items-start text-[9.5px] pointer-events-none z-10\">\n        <span id=\"night-room\" class=\"px-2 py-0.5 rounded bg-[#141218]/85 border-2 border-[#6ce5d8]/70 text-[#d8faf5] font-extrabold tracking-wide\">ROOM 1/2</span>\n        <span id=\"night-loot\" class=\"px-2 py-0.5 rounded bg-[#141218]/85 border-2 border-[#f2cb79]/80 text-[#fce6a6] font-extrabold\">0 pence · ◆0</span>\n      </div>\n\n      <!-- Contextual Night Action Buttons -->\n      <button id=\"btn-extract\" type=\"button\" class=\"hidden k-btn absolute bottom-2.5 left-1/2 -translate-x-1/2 px-4 py-1.5 text-[11px] bg-[#2fa878] text-white z-10\">WAKE UP</button>\n      <button id=\"btn-flee\" type=\"button\" class=\"hidden k-btn absolute top-8 right-1.5 px-2 py-0.5 text-[9px] bg-[#9b323d] text-[#ffe8ea] z-10\">FLEE</button>\n\n      <!-- Drawer Modal (HOME / FOUNDRY / ARMORY / BASTION / MARKET / TAVERN / LIBRARY / CLOCKTOWER) -->\n      <div id=\"drawer\" class=\"hidden absolute inset-0 bg-[#0d0b10]/70 flex items-center justify-center p-2 z-20\">\n        <div class=\"w-full max-w-[356px] max-h-full overflow-y-auto p-2.5 flash-card text-[#f7f0e2] text-[10.5px]\">\n          <div class=\"flex items-center justify-between mb-2 border-b-2 border-[#141218] pb-1.5\">\n            <span id=\"dr-title\" class=\"font-black text-[#f4cf7e] tracking-wide\">TITLE</span>\n            <button id=\"dr-close\" type=\"button\" class=\"k-btn px-2 py-0.5 text-[9.5px] bg-[#4b414c] text-white\">X</button>\n          </div>\n          <div id=\"dr-body\" class=\"space-y-1.5\"></div>\n        </div>\n      </div>\n    </div>\n\n    <!-- Always-Visible Scrolling Commentary Log -->\n    <div id=\"live-log\" class=\"h-[54px] overflow-y-auto px-2 pt-1 pb-2 text-[10px] leading-snug bg-[#1b171d] border-b-2 border-[#141218] space-y-0.5\"></div>\n\n    <!-- Mobile Touch Controls: 108x108 Virtual Joystick + Lean Buttons -->\n    <div id=\"ctrl-bar\" class=\"px-3 py-2.5 flex items-center justify-between gap-2.5 bg-[#2a2329] touch-none\">\n      <div id=\"joy-base\">\n        <span class=\"joy-tick\" style=\"top:5px;left:50%;transform:translateX(-50%);\">▲</span>\n        <span class=\"joy-tick\" style=\"bottom:5px;left:50%;transform:translateX(-50%);\">▼</span>\n        <span class=\"joy-tick\" style=\"left:6px;top:50%;transform:translateY(-50%);\">◄</span>\n        <span class=\"joy-tick\" style=\"right:6px;top:50%;transform:translateY(-50%);\">►</span>\n        <div id=\"joy-knob\"></div>\n      </div>\n      <div class=\"grid grid-cols-2 gap-1.5 shrink-0\" style=\"width:172px;\">\n        <button id=\"c-heal\" type=\"button\" class=\"k-btn px-1.5 h-11 text-[9px] bg-[#2f8c68] text-[#e8fff4] whitespace-nowrap invisible pointer-events-none\">WRAP</button>\n        <button id=\"c-blk\" type=\"button\" class=\"k-btn px-1.5 h-11 text-[9px] bg-[#2c7a8c] text-[#e6fbff] whitespace-nowrap invisible pointer-events-none\">PARRY</button>\n        <button id=\"c-dash\" type=\"button\" class=\"k-btn px-2 h-11 text-[10px] bg-[#c87d2c] text-[#fff6e5] whitespace-nowrap invisible pointer-events-none\">DASH</button>\n        <button id=\"c-atk\" type=\"button\" class=\"k-btn px-1.5 h-11 text-[9.5px] bg-[#bd3b43] text-white whitespace-nowrap\">INTERACT</button>\n      </div>\n    </div>\n\n    <!-- Playtest Admin Strip -->\n    <div id=\"dev-bar\" class=\"px-2 py-1 border-t-2 border-[#141218] bg-[#19151b] text-[9px] flex items-center justify-between gap-1\">\n      <span class=\"font-extrabold text-[#e8c67a] tracking-wide\">DEV TOOLS:</span>\n      <div class=\"flex items-center gap-1\">\n        <button id=\"btn-test\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-[#6e4d23] text-[#ffefc8]\">+999</button>\n        <button id=\"btn-next-tier\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-[#295c6b] text-[#d9f8ff]\">Skip Tier</button>\n        <button id=\"btn-reset\" type=\"button\" class=\"k-btn px-1.5 py-0.5 bg-[#702a31] text-[#ffdce0]\">Reset</button>\n      </div>\n    </div>\n  </div>"};
 
       const styleEl = document.getElementById('ae-era-css');
       const rootEl = document.getElementById('ae-root');
@@ -575,7 +575,7 @@
       if (verb === 'deeper' || verb === 'push' || verb === 'next') {
         if (r.room < r.maxRooms) { r.room++; spawnEnemy(); }
         else print('The dark opens to a glowing doorway. Type “wake” to keep what you grabbed.', 'text-slate-400 italic');
-      } else if (verb === 'wake' || verb === 'leave' || verb === 'home') {
+      } else if (verb === 'wake' || verb === 'extract' || verb === 'leave' || verb === 'home') {
         endNight(true);
       } else {
         print('The night holds its breath. Type “deeper” or “wake”.', 'text-slate-400 italic');
@@ -629,7 +629,7 @@
         state.era0Cleared = true;
         print('=== SOMETHING SHIFTS ===', 'text-white font-bold');
         print('[NARRATOR] The stone walls crack open into light. Everything feels sharper ahead.', 'text-indigo-300 italic');
-        try { __rt.completeEra('e0', 'e1'); } catch {}
+        __rt.completeEra('e0', 'e1');
       }
       r.cleared = true;
       print(r.room < r.maxRooms ? 'Type “deeper” (push farther) or “wake” (keep loot).' : 'The night goes quiet. Type “wake” to keep what’s in your fist.', 'text-emerald-300');
@@ -688,7 +688,7 @@
     }
     if (verb === 'nexttier') {
       if (state.tier < 3) { state.tier++; announceTier(); }
-      else { print('[DEV] Already at top step.', 'text-slate-400 italic'); try { __rt.completeEra('e0', 'e1'); } catch {} }
+      else { print('[DEV] Already at top step.', 'text-slate-400 italic'); __rt.completeEra('e0', 'e1'); }
       save(); updateStatus(); return;
     }
     if (verb === 'reset') {
@@ -888,7 +888,7 @@
   };
   document.getElementById('btn-next-tier').onclick = () => {
     if (state.tier < 3) { state.tier++; announceTier(); }
-    else { print('[DEV] Already at top step.', 'text-slate-400 italic'); try { __rt.completeEra('e0', 'e1'); } catch {} }
+    else { print('[DEV] Already at top step.', 'text-slate-400 italic'); __rt.completeEra('e0', 'e1'); }
     save(); updateStatus();
   };
   document.getElementById('btn-reset').onclick = () => {
@@ -899,36 +899,36 @@
     save(); updateStatus();
   };
 
-  // Dynamically fit log height when the mobile on-screen keyboard opens/closes
-  function fitLogToViewport() {
-    if (!logEl || !document.getElementById('log')) return;
-    const vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : (window.innerHeight || 520);
-    const ids = ['status', 'cmd-form'];
-    let chrome = 0;
-    ids.forEach(id => {
-      const el = document.getElementById(id);
-      if (el && el.offsetHeight) chrome += el.offsetHeight;
-    });
+  // Android-safe dynamic viewport sizing (matches E5 model)
+  function fitStage() {
+    if (!logEl) return;
+    const vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : (window.innerHeight || 640);
+    const statusH = statusEl ? statusEl.offsetHeight : 30;
+    const formEl = document.getElementById('cmd-form');
+    const formH = formEl ? formEl.offsetHeight : 36;
     const devRow = document.getElementById('btn-reset')?.closest('.flex.items-center.justify-between');
-    if (devRow && devRow.offsetHeight) chrome += devRow.offsetHeight;
-    // Account for outer combined-build header/footer if present
+    const devH = devRow ? devRow.offsetHeight : 28;
+    let extra = 0;
     ['.ae-topbar', '.ae-meta', '.ae-devbar'].forEach(sel => {
       const el = document.querySelector(sel);
-      if (el && el.offsetHeight) chrome += el.offsetHeight;
+      if (el && el.offsetHeight) extra += el.offsetHeight;
     });
-    const target = Math.max(96, Math.min(292, Math.floor(vh - chrome - 14)));
-    logEl.style.height = target + 'px';
+    const avail = Math.floor(vh - statusH - formH - devH - extra - 18);
+    logEl.style.height = `${Math.max(250, avail)}px`;
     logEl.scrollTop = logEl.scrollHeight;
   }
-  __rt.onWin('resize', fitLogToViewport);
-  __rt.onVV('resize', fitLogToViewport);
-  __rt.onVV('scroll', fitLogToViewport);
+  const fitLogToViewport = fitStage;
+  __rt.onWin('resize', fitStage);
+  if (window.visualViewport) {
+    __rt.onVV('resize', fitStage);
+    __rt.onVV('scroll', fitStage);
+  }
   cmdInput.addEventListener('focus', () => {
-    setTimeout(() => { fitLogToViewport(); try { cmdInput.scrollIntoView({ block: 'nearest' }); } catch {} }, 120);
-    setTimeout(fitLogToViewport, 320);
+    setTimeout(() => { fitStage(); try { cmdInput.scrollIntoView({ block: 'nearest' }); } catch {} }, 120);
+    setTimeout(fitStage, 320);
   });
   cmdInput.addEventListener('blur', () => {
-    setTimeout(fitLogToViewport, 180);
+    setTimeout(fitStage, 180);
   });
 
   if (state.log.length === 0) {
@@ -939,7 +939,7 @@
     logEl.scrollTop = logEl.scrollHeight;
   }
   updateStatus();
-  fitLogToViewport();
+  fitStage();
 })();
 
 },
@@ -966,43 +966,43 @@
     },
     {
       tier: 2, name: 'Meters',
-      cash: 30, shards: 2, cred: 0,
+      cash: 115, shards: 4, cred: 0,
       unlock: 'Styled buttons, live HP & Daylight Clock bars, and Enemy HP bar.',
       quip: 'Progress bars! Humans will grind forever if a rectangle fills up.',
     },
     {
       tier: 3, name: 'Log & Progress',
-      cash: 65, shards: 5, cred: 2,
+      cash: 160, shards: 7, cred: 2,
       unlock: 'Log tab, EVOLVE progress bar & Work Tier 2 (Haul Timber).',
       quip: 'A progress bar for your progress bars. Keep pushing—this is how you move forward.',
     },
     {
       tier: 4, name: 'Shop',
-      cash: 115, shards: 9, cred: 5,
+      cash: 260, shards: 10, cred: 5,
       unlock: 'Shop tab open! Weapons, Armor & usable Consumables.',
       quip: 'Stock up while it’s bright out. Anything you pack stays with you tonight.',
     },
     {
       tier: 5, name: 'Audio & Icons',
-      cash: 180, shards: 14, cred: 9,
+      cash: 315, shards: 10, cred: 9,
       unlock: 'Icons, basic Web Audio SFX, Work Tier 3 (Carve Spears) & Flint Axe.',
       quip: 'Beeps and boops online! Also, carving spears pays way better than berries.',
     },
     {
       tier: 6, name: 'Deeper Nights',
-      cash: 265, shards: 20, cred: 14,
+      cash: 460, shards: 14, cred: 14,
       unlock: '3-Room Night Runs, Supply Crates, Work Tier 4 (Stone Mason) & Leather Jerkin.',
       quip: 'The dark just got a third room. More risk, more shards, faster evolution.',
     },
     {
       tier: 7, name: 'Masterwork',
-      cash: 375, shards: 28, cred: 20,
+      cash: 790, shards: 26, cred: 20,
       unlock: 'Work Tier 5 (Tribal Scribe), top gear & Night Tonic.',
       quip: 'One step left here. Keep going.',
     },
     {
       tier: 8, name: 'The Edge',
-      cash: 520, shards: 38, cred: 28,
+      cash: 1060, shards: 28, cred: 28,
       unlock: 'Something cold presses against the edge of the screen. Go to sleep and find out what.',
       quip: 'Huh. The borders feel strangely restless tonight…',
     },
@@ -1150,7 +1150,6 @@
   const liveLogEl = document.getElementById('live-log');
   const tabsEl = document.getElementById('tabs');
   const muteBtn = document.getElementById('btn-mute');
-  if (muteBtn) muteBtn.textContent = muted ? '🔇' : '🔊';
 
   function updateChrome() {
     shellEl.classList.toggle('t1', state.tier === 1);
@@ -1573,7 +1572,7 @@
       if (r.boss) {
         state.e1Cleared = true;
         r.msg = 'THE BORDER WARDEN shatters! The flat UI peels open into ink and paper.';
-        try { __rt.completeEra('e1', 'e2'); } catch {}
+        __rt.completeEra('e1', 'e2');
         say('You broke right through the edge of the screen.');
       } else {
         r.msg = `${e.name} dissolved! +${fmtCur(cash)}, +◆${shards}, +★${cred}`;
@@ -1616,7 +1615,7 @@
     if (state.tier < 8) doEvolve();
     else startNight();
   };
-  muteBtn.onclick = () => { ensureAudio(); muted = !muted; __aud.muted = muted; muteBtn.textContent = muted ? '🔇' : '🔊'; };
+  muteBtn.textContent = muted ? '🔇' : '🔊'; muteBtn.onclick = () => { ensureAudio(); muted = !muted; __aud.muted = muted; muteBtn.textContent = muted ? '🔇' : '🔊'; };
 
   // Admin / Test Tools
   document.getElementById('btn-test').onclick = () => {
@@ -1626,7 +1625,7 @@
   };
   document.getElementById('btn-next-tier').onclick = () => {
     const nt = E1_TIERS[state.tier + 1];
-    if (!nt) { say('[DEV] Already at top step.'); try { __rt.completeEra('e1', 'e2'); } catch {} render(); return; }
+    if (!nt) { say('[DEV] Already at top step.'); __rt.completeEra('e1', 'e2'); render(); return; }
     state.tier++; sfx.evolve(); say(nt.quip);
     save(); render();
   };
@@ -1636,7 +1635,24 @@
     render();
   };
 
+  // Android-safe dynamic viewport sizing (matches E5 model)
+  function fitStage() {
+    const bodyEl = document.getElementById('body');
+    const shellEl = document.getElementById('shell');
+    if (!bodyEl || !shellEl) return;
+    const vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : (window.innerHeight || 640);
+    let chrome = 0;
+    Array.from(shellEl.children).forEach(ch => {
+      if (ch !== bodyEl && ch.offsetHeight) chrome += ch.offsetHeight;
+    });
+    const avail = Math.floor(vh - chrome - 18);
+    bodyEl.style.height = `${Math.max(250, avail)}px`;
+  }
+  __rt.onWin('resize', fitStage);
+  if (window.visualViewport) __rt.onVV('resize', fitStage);
+
   render();
+  fitStage();
 })();
 
 },
@@ -1655,21 +1671,21 @@
   // --- ERA 2: PAPER (E2·T1–T8) · Currency: copper ---
   const E2_TIERS = [
     null,
-    { tier: 1, name: 'First Line',     cost: 0,   shards: 0, cred: 0,  unlock: 'Blank page, single ink line & stick-figure movement.',       quip: 'A whole line! Look at you, walking across actual paper.' },
-    { tier: 2, name: 'Notebook Lines', cost: 40,  shards: 2, cred: 0,  unlock: 'Ruled notebook paper + walkable Day Village (HOME, JOB, EVOLVE).', quip: 'Blue lines, red margin, and actual neighbors.' },
-    { tier: 3, name: 'The Sketchpad',  cost: 85,  shards: 5, cred: 2,  unlock: 'Hand-drawn roofs, clouds & reachable platforms (+ roof stashes!).', quip: 'Whoever drew these rooftops left spare copper up there.' },
-    { tier: 4, name: 'Pencil Notes',   cost: 145, shards: 9, cred: 5,  unlock: 'Hatch shading, HP bars, damage numbers & Day-only SHOP!',    quip: 'Pencil shading! And a real shop—while the sun is up, anyway.' },
-    { tier: 5, name: 'Margin Doodles', cost: 220, shards: 14, cred: 9, unlock: 'Hit flash, footstep dust, hitstop, shake & upgraded paper SFX!', quip: 'Now every swing feels like slamming a sketchbook shut.' },
-    { tier: 6, name: 'Eraser Roll',    cost: 320, shards: 20, cred: 14, unlock: 'DASH (dodge w/ cooldown & i-frames) + enemy [!] telegraphs!', quip: 'Eraser dust and i-frames. Just don’t spam it.' },
-    { tier: 7, name: 'Bold Ink',       cost: 440, shards: 28, cred: 20, unlock: '3-Hit Melee Combo + thicker ink outlines + Supply Crates!',  quip: 'Bold ink strokes. That third swing really leaves a mark.' },
-    { tier: 8, name: 'Dark Margin',    cost: 600, shards: 38, cred: 28, unlock: 'The ink gets thick and restless near the edge of the page…', quip: 'Something smudged across the back margin. Sleep lightly tonight.' },
+    { tier: 1, name: 'First Line',     cost: 0,    shards: 0,  cred: 0,  unlock: 'Blank page, single ink line & stick-figure movement.',       quip: 'A whole line! Look at you, walking across actual paper.' },
+    { tier: 2, name: 'Notebook Lines', cost: 360,  shards: 12, cred: 0,  unlock: 'Ruled notebook paper + walkable Day Village (HOME, JOB, EVOLVE).', quip: 'Blue lines, red margin, and actual neighbors.' },
+    { tier: 3, name: 'The Sketchpad',  cost: 460,  shards: 19, cred: 2,  unlock: 'Hand-drawn roofs, clouds & reachable platforms (+ roof stashes!).', quip: 'Whoever drew these rooftops left spare copper up there.' },
+    { tier: 4, name: 'Pencil Notes',   cost: 650,  shards: 20, cred: 5,  unlock: 'Hatch shading, HP bars, damage numbers & Day-only SHOP!',    quip: 'Pencil shading! And a real shop—while the sun is up, anyway.' },
+    { tier: 5, name: 'Margin Doodles', cost: 780,  shards: 28, cred: 9,  unlock: 'Hit flash, footstep dust, hitstop, shake & upgraded paper SFX!', quip: 'Now every swing feels like slamming a sketchbook shut.' },
+    { tier: 6, name: 'Eraser Roll',    cost: 960,  shards: 30, cred: 14, unlock: 'DASH (dodge w/ cooldown & i-frames) + enemy [!] telegraphs!', quip: 'Eraser dust and i-frames. Just don’t spam it.' },
+    { tier: 7, name: 'Bold Ink',       cost: 1120, shards: 39, cred: 20, unlock: '3-Hit Melee Combo + thicker ink outlines + Supply Crates!',  quip: 'Bold ink strokes. That third swing really leaves a mark.' },
+    { tier: 8, name: 'Dark Margin',    cost: 1450, shards: 41, cred: 28, unlock: 'The ink gets thick and restless near the edge of the page…', quip: 'Something smudged across the back margin. Sleep lightly tonight.' },
   ];
 
   const JOBS = [
-    { id: 'sketch', name: 'Carry Parchment', hrs: 4, pay: 28, cred: 0, reqTier: 1 },
-    { id: 'fence',  name: 'Mend Ink Fence',  hrs: 4, pay: 46, cred: 1, reqTier: 3 },
-    { id: 'press',  name: 'Turn Paper Mill', hrs: 6, pay: 84, cred: 2, reqTier: 5 },
-    { id: 'scribe', name: 'Draft Guild Map', hrs: 6, pay: 128, cred: 3, reqTier: 7 },
+    { id: 'sketch', name: 'Carry Parchment', hrs: 4, pay: 28,  cred: 0, reqTier: 1 },
+    { id: 'fence',  name: 'Mend Ink Fence',  hrs: 4, pay: 46,  cred: 1, reqTier: 3, reqCred: 2 },
+    { id: 'press',  name: 'Turn Paper Mill', hrs: 6, pay: 84,  cred: 2, reqTier: 5, reqHp: 70 },
+    { id: 'scribe', name: 'Draft Guild Map', hrs: 6, pay: 128, cred: 3, reqTier: 7, reqCred: 8, reqAtk: 24 },
   ];
 
   const GEAR = [
@@ -1714,9 +1730,9 @@
   function beep(f, d, type = 'triangle', vol = 0.045, slide = null) {
     if (muted || !audioCtx) return;
     const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = state.tier < 5 ? 'sine' : type; o.frequency.setValueAtTime(f, now);
+    o.type = type; o.frequency.setValueAtTime(f, now);
     if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + d);
-    g.gain.setValueAtTime(state.tier < 5 ? vol * 0.65 : vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + d);
+    g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + d);
     o.connect(g).connect(audioCtx.destination); o.start(now); o.stop(now + d);
   }
   const sfx = {
@@ -1789,12 +1805,11 @@
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
   const liveLogEl = document.getElementById('live-log');
-  const btnFlee = document.getElementById('c-flee');
+  const btnFlee = document.getElementById('btn-flee');
   const btnExtract = document.getElementById('btn-extract');
   const btnDash = document.getElementById('c-dash');
   const btnHeal = document.getElementById('c-heal');
   const btnMute = document.getElementById('btn-mute');
-  if (btnMute) btnMute.textContent = muted ? '🔇' : '🔊';
   const drawer = document.getElementById('drawer');
   const drTitle = document.getElementById('dr-title');
   const drBody = document.getElementById('dr-body');
@@ -1807,6 +1822,7 @@
   }
 
   function updateHUD() {
+    shellEl.classList.toggle('t1', state.tier === 1);
     shellEl.classList.toggle('dream', state.phase === 'night');
     document.getElementById('hud-tier').textContent = '';
     document.getElementById('hud-phase').textContent = state.phase === 'night'
@@ -1843,7 +1859,7 @@
     { id: 'home',   x: 0.18, label: 'HOME',   w: 44, h: 42, reqTier: 2, npc: 'neighbor' },
     { id: 'job',    x: 0.50, label: 'JOB',    w: 46, h: 48, reqTier: 2, npc: 'farmer' },
     { id: 'evolve', x: 0.82, label: 'EVOLVE', w: 48, h: 52, reqTier: 2, npc: 'scribe' },
-    { id: 'shop',   x: 1.42, label: 'SHOP',   w: 46, h: 44, reqTier: 4, npc: 'smith' },
+    { id: 'shop',   x: 1.42, label: 'SHOP',   w: 46, h: 44, reqTier: 1, npc: 'smith' },
   ];
 
   // Easily reachable platforms (GRAVITY 2.6, JUMP_V 1.28 -> apex ~0.315!)
@@ -1923,7 +1939,7 @@
         });
       });
       crates = [];
-      if (state.tier >= 7) {
+      {
         const cx = 0.25 + Math.random() * 0.55;
         crates.push({ x: cx, y: 0, hp: 1, val: 18 + state.tier * 4 });
       }
@@ -1962,14 +1978,25 @@
       document.getElementById('d-sleep').onclick = () => startNight();
     } else if (id === 'job') {
       const avail = JOBS.filter(j => state.tier >= j.reqTier);
-      drTitle.textContent = `JOB · Work Tiers (${avail.length}/${JOBS.length})`;
-      drBody.innerHTML = avail.map(j => `
-        <button data-j="${j.id}" class="w-full flex justify-between items-center px-2 py-1.5 border border-slate-900 bg-white">
-          <span><b>${j.name}</b> (${j.hrs}h)</span>
-          <span class="font-bold text-emerald-800">+${j.pay} copper${j.cred ? ` +★${j.cred}` : ''}</span>
-        </button>`).join('');
+      const jobReqs = j => {
+        const miss = [];
+        if (j.reqCred && state.cred < j.reqCred) miss.push(`★${j.reqCred}`);
+        if (j.reqHp && maxHP() < j.reqHp) miss.push(`${j.reqHp} HP`);
+        if (j.reqAtk && atkDmg() < j.reqAtk) miss.push(`${j.reqAtk} ATK`);
+        return miss;
+      };
+      drTitle.textContent = `JOB · Work (${avail.filter(j => jobReqs(j).length === 0).length}/${avail.length} open)`;
+      drBody.innerHTML = avail.map(j => {
+        const miss = jobReqs(j);
+        const ok = miss.length === 0;
+        return `<button data-j="${j.id}" ${ok ? '' : 'disabled'} class="w-full flex justify-between items-center px-2 py-1.5 border ${ok ? 'border-slate-900 bg-white' : 'border-dashed border-slate-900/40 bg-black/5 text-slate-500 opacity-75'}">
+          <span>${ok ? '' : '🔒 '}<b>${j.name}</b> (${j.hrs}h)</span>
+          <span class="font-bold ${ok ? 'text-emerald-800' : 'text-rose-700'}">${ok ? `+${j.pay} copper${j.cred ? ` +★${j.cred}` : ''}` : `Req: ${miss.join(' · ')}`}</span>
+        </button>`;
+      }).join('');
       drBody.querySelectorAll('[data-j]').forEach(b => b.onclick = () => {
         ensureAudio(); const j = JOBS.find(x => x.id === b.dataset.j);
+        if (!j || jobReqs(j).length > 0) return;
         if (!spendHours(j.hrs)) { openDrawer('job'); return; }
         state.cu += j.pay; state.cred += j.cred;
         sfx.coin(); logMsg(`${pick(NPC_CHAT.job)} (+${j.pay} copper)`);
@@ -2078,7 +2105,7 @@
           const cr = e.blot ? 6 : 1 + (state.tier >= 5 ? 1 : 0);
           state.run.cu += cu; state.run.shards += sh; state.run.cred += cr;
           if (state.tier >= 4) addFloat(e.x, e.y + 0.22, `+${cu} copper ◆${sh}`, '#86efac');
-          if (e.blot) { state.e2Cleared = true; logMsg('[Night] The ink blot dissolves! The page snaps onto a sharper grid.'); try { __rt.completeEra('e2', 'e3'); } catch {} }
+          if (e.blot) { state.e2Cleared = true; logMsg('[Night] The ink blot dissolves! The page snaps onto a sharper grid.'); __rt.completeEra('e2', 'e3'); }
         }
       }
     });
@@ -2136,7 +2163,7 @@
       } }
 
     const prevY = pl.y;
-    const maxCam = (state.phase === 'day' && state.tier >= 4) ? 1.0 : 0;
+    const maxCam = state.phase === 'day' ? 1.0 : 0;
     const maxWorldX = maxCam > 0 ? 1.95 : 0.95;
     pl.x = Math.max(0.05, Math.min(maxWorldX, pl.x + pl.vx * dt));
     const targetCam = Math.max(0, Math.min(maxCam, pl.x - 0.5));
@@ -2237,6 +2264,18 @@
     npcBubbles = npcBubbles.filter(b => { b.life -= dt; return b.life > 0; });
   }
 
+  function fitStage() {
+    const stageEl = document.getElementById('stage');
+    const shellEl = document.getElementById('shell');
+    if (!stageEl || !shellEl) return;
+    const vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : (window.innerHeight || 640);
+    let chrome = 0;
+    Array.from(shellEl.children).forEach(ch => {
+      if (ch !== stageEl && ch.offsetHeight) chrome += ch.offsetHeight;
+    });
+    const avail = Math.floor(vh - chrome - 18);
+    stageEl.style.height = `${Math.max(250, avail)}px`;
+  }
   function resize() {
     const r = document.getElementById('stage').getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2685,13 +2724,13 @@
       finishNight(true);
     }
   });
-  btnMute.onclick = () => { ensureAudio(); muted = !muted; __aud.muted = muted; btnMute.textContent = muted ? '🔇' : '🔊'; };
+  btnMute.textContent = muted ? '🔇' : '🔊'; btnMute.onclick = () => { ensureAudio(); muted = !muted; __aud.muted = muted; btnMute.textContent = muted ? '🔇' : '🔊'; };
 
   // Test tools
   document.getElementById('btn-test').onclick = () => { state.cu += 999; state.shards += 20; state.cred += 10; logMsg('[DEV] +999 copper, +◆20, +★10 added.'); save(); updateHUD(); };
   document.getElementById('btn-next-tier').onclick = () => {
-    const nt = E2_TIERS[state.tier + 1]; if (!nt) { logMsg('[DEV] Already at top step.'); try { __rt.completeEra('e2', 'e3'); } catch {} return; }
-    state.tier++; sfx.evolve(); logMsg(`[DEV] ${nt.quip}`); save(); setupDay();
+    const nt = E2_TIERS[state.tier + 1]; if (!nt) { logMsg('[DEV] Already at top step.'); __rt.completeEra('e2', 'e3'); return; }
+    state.tier++; sfx.evolve(); logMsg(`[DEV → E2·T${nt.tier}] ${nt.quip}`); save(); setupDay();
   };
   document.getElementById('btn-reset').onclick = () => {
     try { localStorage.removeItem(SAVE_KEY); } catch {}
@@ -2716,9 +2755,11 @@
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') ctrl.left = false;
     else if (e.code === 'ArrowRight' || e.code === 'KeyD') ctrl.right = false;
   });
-  __rt.onWin('resize', resize);
+  function onResize() { fitStage(); resize(); }
+  __rt.onWin('resize', onResize);
+  if (window.visualViewport) __rt.onVV('resize', onResize);
 
-  resize(); renderLog(); setupDay(); requestAnimationFrame(loop);
+  fitStage(); resize(); renderLog(); setupDay(); requestAnimationFrame(loop);
 })();
 
 },
@@ -2736,22 +2777,22 @@
   // --- Era 3 Tiers (8-Bit Retro, Iron Age) ---
   const E3_TIERS = [
     null,
-    { tier: 1, name: 'Classic 8-Bit',   cost: 0,    shards: 0,  cred: 0,  quip: 'Warm sandstone and crisp pixels. Welcome to the Iron Age.' },
-    { tier: 2, name: 'Pixel Masonry',   cost: 55,   shards: 2,  cred: 1,  quip: 'Stone blocks and brick walls snap onto the grid.' },
-    { tier: 3, name: 'Horizon & Chiptune',cost: 95,  shards: 4,  cred: 2,  quip: 'Layered sky, distant hills, and square waves hum in the distance.' },
-    { tier: 4, name: 'Double Jump + Shop',cost: 150, shards: 6,  cred: 3,  quip: 'Double Jump unlocked! Scroll right across the town road for SHOP.' },
-    { tier: 5, name: 'Hitstop & Dust',  cost: 220,  shards: 9,  cred: 4,  quip: 'Heavier impact, floating numbers, and THROW daggers for high targets.' },
-    { tier: 6, name: 'Dash & Crates',   cost: 300,  shards: 12, cred: 5,  quip: 'DASH unlocked for Night runs. Smash wooden Supply Crates for coins!' },
-    { tier: 7, name: '3-Wave & Combo',  cost: 410,  shards: 16, cred: 7,  quip: '3-hit sword combo and deeper Night runs. Something stirs past wave 2.' },
-    { tier: 8, name: 'High Citadel',    cost: 540,  shards: 22, cred: 9,  quip: 'Torchlit walls and full 8-bit polish. Wait until nightfall.' },
+    { tier: 1, name: 'Classic 8-Bit',      cost: 0,    shards: 0,  cred: 0,  quip: 'Warm sandstone and crisp pixels. Welcome to the Iron Age.' },
+    { tier: 2, name: 'Pixel Masonry',      cost: 510,  shards: 12, cred: 1,  quip: 'Stone blocks and brick walls snap onto the grid.' },
+    { tier: 3, name: 'Horizon & Chiptune', cost: 770,  shards: 19, cred: 2,  quip: 'Layered sky, distant hills, and square waves hum in the distance.' },
+    { tier: 4, name: 'Double Jump + Shop', cost: 1070, shards: 28, cred: 3,  quip: 'Double Jump unlocked! Scroll right across the town road for SHOP.' },
+    { tier: 5, name: 'Hitstop & Dust',     cost: 1440, shards: 40, cred: 4,  quip: 'Heavier impact, floating numbers, and THROW daggers for high targets.' },
+    { tier: 6, name: 'Crates & Watch',     cost: 1680, shards: 53, cred: 5,  quip: 'Smash wooden Supply Crates for coins, and Gate Watch opens at the hall!' },
+    { tier: 7, name: '3-Wave & Combo',     cost: 2300, shards: 71, cred: 7,  quip: '3-hit sword combo and deeper Night runs. Something stirs past wave 2.' },
+    { tier: 8, name: 'High Citadel',       cost: 2720, shards: 92, cred: 9,  quip: 'Torchlit walls and full 8-bit polish. Wait until nightfall.' },
   ];
 
   // --- Iron Age Work Tiers ---
   const JOBS = [
-    { id: 'ore',    name: 'Haul Iron Ore',    hrs: 4, pay: 30, cred: 1, reqTier: 1 },
-    { id: 'brick',  name: 'Stack Mud Bricks', hrs: 4, pay: 48, cred: 1, reqTier: 2 },
-    { id: 'forge',  name: 'Pump Bellows',     hrs: 4, pay: 70, cred: 2, reqTier: 4 },
-    { id: 'guard',  name: 'Gate Watch',       hrs: 6, pay: 115, cred: 3, reqTier: 6 },
+    { id: 'ore',    name: 'Haul Iron Ore',    hrs: 4, pay: 30,  cred: 1, reqTier: 1 },
+    { id: 'brick',  name: 'Stack Mud Bricks', hrs: 4, pay: 48,  cred: 1, reqTier: 2, reqCred: 2 },
+    { id: 'forge',  name: 'Pump Bellows',     hrs: 4, pay: 70,  cred: 2, reqTier: 4, reqAtk: 26 },
+    { id: 'guard',  name: 'Gate Watch',       hrs: 6, pay: 115, cred: 3, reqTier: 6, reqHp: 115, reqCred: 6 },
   ];
 
   // --- Day-Only Shop Gear (staggered unlocks T4–T7) ---
@@ -2761,7 +2802,7 @@
     { id: 'w_glav',  slot: 'weapon', name: 'Legion Blade',  cost: 290, dmg: 20, reqTier: 7 },
     { id: 'a_tunic', slot: 'armor',  name: 'Padded Tunic',  cost: 75,  hp: 22,  reqTier: 4 },
     { id: 'a_mail',  slot: 'armor',  name: 'Ring Mail',     cost: 195, hp: 45,  reqTier: 6 },
-    { id: 'c_wrap',  slot: 'item',   name: 'Herbal Wrap',   cost: 30,  heal: 26,reqTier: 4 },
+    { id: 'c_wrap',  slot: 'item',   name: 'Herbal Wrap',   cost: 30,  heal: 26,reqTier: 1 },
   ];
 
   // --- In-world Iron Age Villager Speech Bubbles (passing remarks, 30s cd) ---
@@ -2807,7 +2848,7 @@
     const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
     o.type = state.tier < 3 ? 'triangle' : type; o.frequency.setValueAtTime(f, now);
     if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + d);
-    g.gain.setValueAtTime(state.tier < 3 ? vol * 0.8 : vol, now);
+    g.gain.setValueAtTime(vol, now);
     g.gain.exponentialRampToValueAtTime(0.0001, now + d);
     o.connect(g); g.connect(audioCtx.destination);
     o.start(now); o.stop(now + d);
@@ -2878,7 +2919,6 @@
   const btnHeal = document.getElementById('c-heal');
   const btnAtk = document.getElementById('c-atk');
   const btnMute = document.getElementById('btn-mute');
-  if (btnMute) btnMute.textContent = muted ? '🔇' : '🔊';
   const drawer = document.getElementById('drawer');
   const drTitle = document.getElementById('dr-title');
   const drBody = document.getElementById('dr-body');
@@ -2911,8 +2951,10 @@
       const pct = Math.min(100, Math.round((pl.x / 2.42) * 100)); nightWave.textContent = state.run.cleared ? 'GATE OPEN →' : `RUN ${pct}%`;
       nightLoot.textContent = `${state.run.cu} coins · ◆${state.run.shards}`;
     }
-    btnAtk.textContent = isNight ? 'ATK' : 'USE';
-    btnDash.classList.toggle('hidden', state.tier < 6 || !isNight);
+    btnAtk.textContent = isNight ? 'ATK' : 'INTERACT';
+    btnAtk.classList.toggle('text-[10px]', isNight);
+    btnAtk.classList.toggle('text-[8.5px]', !isNight);
+    btnDash.classList.toggle('hidden', !isNight);
     btnHeal.classList.toggle('hidden', !isNight || state.herbs <= 0);
     btnHeal.textContent = `WRAP(${state.herbs})`;
     btnFlee.classList.toggle('hidden', !isNight || !state.run || state.run.cleared);
@@ -2923,7 +2965,7 @@
     { id: 'home',   x: 0.18, label: 'HOME',   w: 44, h: 40, reqTier: 1, npc: 'elder' },
     { id: 'job',    x: 0.50, label: 'JOB',    w: 46, h: 44, reqTier: 1, npc: 'mason' },
     { id: 'evolve', x: 0.82, label: 'EVOLVE', w: 46, h: 52, reqTier: 1, npc: 'oracle' },
-    { id: 'shop',   x: 1.44, label: 'SHOP',   w: 48, h: 42, reqTier: 4, npc: 'smith' },
+    { id: 'shop',   x: 1.44, label: 'SHOP',   w: 48, h: 42, reqTier: 1, npc: 'smith' },
   ];
 
   const GRAVITY = 2.6, JUMP_V = 1.28;
@@ -2968,22 +3010,18 @@
     state.run = { hp: startHp, cu: 0, shards: 0, cred: 0, cleared: false, gateX: 2.42 };
     pl = { x: 0.14, y: 0, vx: 0, vy: 0, facing: 1, grounded: true, jumpsLeft: maxJumps(), atkT: 0, dashT: 0, inv: 0, walk: 0, comboVis: 0 };
     drops = []; particles = []; floats = []; npcBubbles = []; camX = 0;
-    platforms = state.tier >= 2
-      ? [
-          { x: 0.32, w: 0.22, y: 0.19 },
-          { x: 0.78, w: 0.24, y: 0.22 },
-          { x: 1.24, w: 0.24, y: 0.19 },
-          { x: 1.66, w: 0.24, y: 0.24 },
-          { x: 2.02, w: 0.20, y: 0.19 },
-        ]
-      : [];
-    crates = state.tier >= 6
-      ? [
-          { x: 0.42, y: 0.19, hp: 1, val: 20 + state.tier * 5 },
-          { x: 1.34, y: 0.19, hp: 1, val: 22 + state.tier * 5 },
-          { x: 2.10, y: 0.19, hp: 1, val: 28 + state.tier * 5 },
-        ]
-      : [];
+    platforms = [
+      { x: 0.32, w: 0.22, y: 0.19 },
+      { x: 0.78, w: 0.24, y: 0.22 },
+      { x: 1.24, w: 0.24, y: 0.19 },
+      { x: 1.66, w: 0.24, y: 0.24 },
+      { x: 2.02, w: 0.20, y: 0.19 },
+    ];
+    crates = [
+      { x: 0.42, y: 0.19, hp: 1, val: 20 + state.tier * 5 },
+      { x: 1.34, y: 0.19, hp: 1, val: 22 + state.tier * 5 },
+      { x: 2.10, y: 0.19, hp: 1, val: 28 + state.tier * 5 },
+    ];
     btnExtract.classList.add('hidden');
     spawnWave();
     logMsg('[Night] Head east to the gate.');
@@ -3054,13 +3092,19 @@
     } else if (id === 'job') {
       drTitle.textContent = `JOB BOARD (${state.hoursLeft}h left)`;
       JOBS.forEach(j => {
-        const unlocked = state.tier >= j.reqTier;
-        const canAfford = unlocked && state.hoursLeft >= j.hrs;
+        const tierOk = state.tier >= j.reqTier;
+        const miss = [];
+        if (j.reqCred && state.cred < j.reqCred) miss.push(`★${j.reqCred}`);
+        if (j.reqAtk && atkDmg() < j.reqAtk) miss.push(`${j.reqAtk} ATK`);
+        if (j.reqHp && maxHP() < j.reqHp) miss.push(`${j.reqHp} HP`);
+        const statsOk = miss.length === 0;
+        const canAfford = tierOk && statsOk && state.hoursLeft >= j.hrs;
         const row = document.createElement('button');
         row.type = 'button';
         row.disabled = !canAfford;
-        row.className = `px-btn w-full p-1.5 text-left flex justify-between items-center ${canAfford ? 'bg-slate-800 text-white' : 'bg-slate-900 text-slate-500 opacity-70'}`;
-        row.innerHTML = `<span>${j.name} (${j.hrs}h)</span><span>${unlocked ? `+${j.pay} coins` : `T${j.reqTier}`}</span>`;
+        row.className = `px-btn w-full p-1.5 text-left flex justify-between items-center ${canAfford ? 'bg-slate-800 text-white' : 'bg-slate-900 text-slate-500 opacity-75'}`;
+        const right = !tierOk ? 'Locked' : (!statsOk ? `Req: ${miss.join(' · ')}` : `+${j.pay} coins`);
+        row.innerHTML = `<span>${(!tierOk || !statsOk) ? '🔒 ' : ''}${j.name} (${j.hrs}h)</span><span>${right}</span>`;
         if (canAfford) row.onclick = () => {
           state.hoursLeft -= j.hrs; state.cu += j.pay; state.cred += j.cred;
           sfx.coin(); logMsg(`${pick(NPC_CHAT.job)} (+${j.pay} coins)`);
@@ -3080,7 +3124,7 @@
         row.disabled = !canBuy;
         row.className = `px-btn w-full p-1.5 text-left flex justify-between items-center ${canBuy ? 'bg-slate-800 text-white' : 'bg-slate-900 text-slate-500 opacity-75'}`;
         const stat = g.dmg ? `+${g.dmg} ATK` : (g.hp ? `+${g.hp} HP` : `+${g.heal} HP`);
-        row.innerHTML = `<span>${g.name} (${stat})</span><span>${!unlocked ? `T${g.reqTier}` : (owned ? 'OWNED' : `${g.cost} coins`)}</span>`;
+        row.innerHTML = `<span>${g.name} (${stat})</span><span>${!unlocked ? 'Locked' : (owned ? 'OWNED' : `${g.cost} coins`)}</span>`;
         if (canBuy) row.onclick = () => {
           state.cu -= g.cost;
           if (g.slot === 'item') state.herbs++;
@@ -3127,13 +3171,9 @@
       return;
     }
     if (!state.run || ctrl.atkCd > 0) return;
-    if (state.tier >= 7) {
-      ctrl.combo = ctrl.comboT > 0 ? (ctrl.combo % 3) + 1 : 1;
-      ctrl.comboT = 0.65;
-      ctrl.atkCd = ctrl.combo === 3 ? 0.3 : 0.18;
-    } else {
-      ctrl.combo = 1; ctrl.atkCd = 0.25;
-    }
+    ctrl.combo = ctrl.comboT > 0 ? (ctrl.combo % 3) + 1 : 1;
+    ctrl.comboT = 0.65;
+    ctrl.atkCd = ctrl.combo === 3 ? 0.3 : 0.18;
     pl.atkT = 0.14; pl.comboVis = ctrl.combo; sfx.atk(ctrl.combo);
     const dmg = Math.round(atkDmg() * (ctrl.combo === 3 ? 1.5 : 1));
     const reach = ctrl.combo === 3 ? 0.19 : 0.15;
@@ -3152,7 +3192,7 @@
           state.run.cu += cu; state.run.shards += sh; state.run.cred += cr;
           if (state.tier >= 5) addFloat(e.x, e.y + 0.23, `+${cu} coins ◆${sh}`, '#86efac');
           spawnDrop(e.x, e.y);
-          if (e.boss) { state.e3Cleared = true; logMsg('[Night] The sentinel shatters! The horizon opens wider.'); try { __rt.completeEra('e3', 'e4'); } catch {} }
+          if (e.boss) { state.e3Cleared = true; logMsg('[Night] The sentinel shatters! The horizon opens wider.'); __rt.completeEra('e3', 'e4'); }
         }
       }
     });
@@ -3172,13 +3212,13 @@
 
     if (enemies.length === 0 && !state.run.cleared) {
       state.run.cleared = true;
-      logMsg('[Night] Clear! Reach the east gate.');
+      logMsg('[Night] Clear! Step through the WAKE UP gate to the east.');
     }
     updateHUD();
   }
 
   function triggerDash() {
-    if (state.phase !== 'night' || state.tier < 6 || ctrl.dashCd > 0 || drawerOpen) return;
+    if (state.phase !== 'night' || ctrl.dashCd > 0 || drawerOpen) return;
     ensureAudio();
     ctrl.dashCd = 0.72; pl.dashT = 0.16; pl.inv = 0.28; sfx.dash();
     burst(pl.x, pl.y + 0.06, '#e2e8f0', 5);
@@ -3218,7 +3258,7 @@
     }
 
     const prevY = pl.y;
-    const maxCam = state.phase === 'night' ? 1.6 : (state.tier >= 4 ? 1.0 : 0);
+    const maxCam = state.phase === 'night' ? 1.6 : 1.0;
     const maxWorldX = state.phase === 'night' ? 2.52 : (maxCam > 0 ? 1.95 : 0.95);
     pl.x = Math.max(0.05, Math.min(maxWorldX, pl.x + pl.vx * dt));
     const targetCam = Math.max(0, Math.min(maxCam, pl.x - 0.45));
@@ -3339,10 +3379,11 @@
       }
     } else if (state.run && state.run.cleared) {
       btnAtk.style.opacity = '1';
-      const atGate = Math.abs(pl.x - (state.run.gateX || 2.42)) < 0.18;
-      btnExtract.classList.toggle('hidden', !atGate);
+      btnExtract.classList.add('hidden');
+      const atGate = Math.abs(pl.x - (state.run.gateX || 2.42)) < 0.16;
+      if (atGate) { finishNight(true); return; }
       const pct = Math.min(100, Math.round((pl.x / 2.42) * 100));
-      nightWave.textContent = atGate ? 'EXIT GATE' : `GATE → ${pct}%`;
+      nightWave.textContent = `GATE → ${pct}%`;
     } else {
       btnAtk.style.opacity = '1';
     }
@@ -3382,14 +3423,31 @@
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
   let W = 0, H = 0;
+  function fitStage() {
+    const stageEl = document.getElementById('stage');
+    const shellEl = document.getElementById('shell');
+    if (!stageEl || !shellEl) return;
+    const vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : (window.innerHeight || 640);
+    let chrome = 0;
+    Array.from(shellEl.children).forEach(ch => {
+      if (ch !== stageEl && ch.offsetHeight) chrome += ch.offsetHeight;
+    });
+    const avail = Math.floor(vh - chrome - 18);
+    stageEl.style.height = `${Math.max(250, avail)}px`;
+  }
   function resize() {
     const r = canvas.getBoundingClientRect();
     W = Math.max(240, Math.round(r.width));
-    H = Math.max(140, Math.round(r.height));
-    canvas.width = W; canvas.height = H;
+    H = Math.max(160, Math.round(r.height));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
   }
-  __rt.onWin('resize', resize);
+  function onResize() { fitStage(); resize(); }
+  __rt.onWin('resize', onResize);
+  if (window.visualViewport) __rt.onVV('resize', onResize);
 
   function palette(isNight) {
     const t = state.tier;
@@ -3647,7 +3705,7 @@
       pxRect(gx - 10, gY - 46, 20, 46, state.run.cleared ? '#34d399' : '#1e293b');
       if (state.run.cleared) {
         ctx.fillStyle = '#fef08a'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
-        ctx.fillText('EXIT', gx, gY - 58);
+        ctx.fillText('WAKE UP', gx, gY - 58);
       }
     }
 
@@ -3767,13 +3825,13 @@
       finishNight(true);
     }
   });
-  btnMute.onclick = () => { ensureAudio(); muted = !muted; __aud.muted = muted; btnMute.textContent = muted ? '🔇' : '🔊'; };
+  btnMute.textContent = muted ? '🔇' : '🔊'; btnMute.onclick = () => { ensureAudio(); muted = !muted; __aud.muted = muted; btnMute.textContent = muted ? '🔇' : '🔊'; };
 
   // Test tools
   document.getElementById('btn-test').onclick = () => { state.cu += 999; state.shards += 25; state.cred += 12; logMsg('[DEV] +999 coins, +◆25, +★12 added.'); save(); updateHUD(); };
   document.getElementById('btn-next-tier').onclick = () => {
     const nt = E3_TIERS[state.tier + 1]; if (!nt) { logMsg('[DEV] Already at top step.'); __rt.completeEra('e3', 'e4'); return; }
-    state.tier++; sfx.evolve(); logMsg(`[DEV] ${nt.quip}`); save(); setupDay();
+    state.tier++; sfx.evolve(); logMsg(`[DEV → E3·T${nt.tier}] ${nt.quip}`); save(); setupDay();
   };
   document.getElementById('btn-reset').onclick = () => {
     try { localStorage.removeItem(SAVE_KEY); } catch {}
@@ -3800,7 +3858,7 @@
     else if (e.code === 'ArrowRight' || e.code === 'KeyD') ctrl.right = false;
   });
 
-  renderLog(); resize(); setupDay();
+  renderLog(); fitStage(); resize(); setupDay();
   requestAnimationFrame(loop);
 })();
 
@@ -3819,22 +3877,22 @@
   // --- Era 4 Tiers (16-Bit Kingdom, Medieval) ---
   const E4_TIERS = [
     null,
-    { tier: 1, name: '16-Bit Dawn',       cost: 0,   shards: 0,  cred: 0,  quip: 'Gradient skies and timber walls. Welcome to the Kingdom.' },
-    { tier: 2, name: 'Castle Horizon',    cost: 90,  shards: 3,  cred: 1,  quip: 'Distant towers rise behind the hills. Gold glints on the ledges.' },
-    { tier: 3, name: 'Synth & Weather',   cost: 160, shards: 6,  cred: 2,  quip: 'Richer 16-bit audio and shifting leaves & embers.' },
-    { tier: 4, name: 'Parry & Smithy',    cost: 250, shards: 9,  cred: 4,  quip: 'The road east is open. Higher ledges hold better loot.' },
-    { tier: 5, name: 'Steel & Lanterns',  cost: 360, shards: 13, cred: 6,  quip: 'Warm lanterns glow along the street. Steel hits heavier now.' },
-    { tier: 6, name: 'Enchantments',      cost: 500, shards: 18, cred: 8,  quip: 'The smith can bind Ember or Frost runes to your blade.' },
-    { tier: 7, name: '3-Wave Keep',       cost: 680, shards: 24, cred: 11, quip: 'Nights run deeper now. Something heavy paces behind the gate.' },
-    { tier: 8, name: 'Sovereign Gate',    cost: 900, shards: 32, cred: 15, quip: 'The castle lanterns burn low tonight. Rest up.' },
+    { tier: 1, name: '16-Bit Dawn',       cost: 0,    shards: 0,   cred: 0,  quip: 'Gradient skies and timber walls. Welcome to the Kingdom.' },
+    { tier: 2, name: 'Castle Horizon',    cost: 1120, shards: 23,  cred: 1,  quip: 'Distant towers rise behind the hills. Gold glints on the ledges.' },
+    { tier: 3, name: 'Synth & Weather',   cost: 1800, shards: 44,  cred: 2,  quip: 'Richer 16-bit audio and shifting leaves & embers.' },
+    { tier: 4, name: 'Parry & Smithy',    cost: 2200, shards: 48,  cred: 4,  quip: 'The road east is open. Higher ledges hold better loot.' },
+    { tier: 5, name: 'Steel & Lanterns',  cost: 3280, shards: 80,  cred: 6,  quip: 'Warm lanterns glow along the street. Steel hits heavier now.' },
+    { tier: 6, name: 'Enchantments',      cost: 3850, shards: 104, cred: 8,  quip: 'The smith can bind Ember or Frost runes to your blade.' },
+    { tier: 7, name: '3-Wave Keep',       cost: 5100, shards: 134, cred: 11, quip: 'Nights run deeper now. Something heavy paces behind the gate.' },
+    { tier: 8, name: 'Sovereign Gate',    cost: 6100, shards: 168, cred: 15, quip: 'The castle lanterns burn low tonight. Rest up.' },
   ];
 
   // --- Medieval Work Tiers ---
   const JOBS = [
     { id: 'wood',   name: 'Chop Firewood',  hrs: 4, pay: 45,  cred: 1, reqTier: 1 },
-    { id: 'mason',  name: 'Cobble Road',    hrs: 4, pay: 70,  cred: 1, reqTier: 2 },
-    { id: 'squire', name: 'Squire Duties',  hrs: 4, pay: 105, cred: 2, reqTier: 4 },
-    { id: 'guard',  name: 'Watchtower',     hrs: 6, pay: 175, cred: 4, reqTier: 6 },
+    { id: 'mason',  name: 'Cobble Road',    hrs: 4, pay: 70,  cred: 1, reqTier: 2, reqCred: 2 },
+    { id: 'squire', name: 'Squire Duties',  hrs: 4, pay: 105, cred: 2, reqTier: 4, reqAtk: 35, reqHp: 130 },
+    { id: 'guard',  name: 'Watchtower',     hrs: 6, pay: 175, cred: 4, reqTier: 6, reqAtk: 50, reqHp: 170, reqCred: 10 },
   ];
 
   // --- Day-Only Shop Gear (Screen 2, unlocks at T4) ---
@@ -3845,7 +3903,7 @@
     { id: 'a_chain', slot: 'armor',  name: 'Chain Hauberk',    cost: 120, hp: 30,  reqTier: 4 },
     { id: 'a_plate', slot: 'armor',  name: 'Plate Cuirass',    cost: 260, hp: 60,  reqTier: 5 },
     { id: 'a_bless', slot: 'armor',  name: 'Blessed Plate',    cost: 450, hp: 95,  reqTier: 7 },
-    { id: 'c_wrap',  slot: 'item',   name: 'Herbal Wrap',      cost: 40,  heal: 34, reqTier: 4 },
+    { id: 'c_wrap',  slot: 'item',   name: 'Herbal Wrap',      cost: 40,  heal: 34, reqTier: 1 },
     { id: 'c_elix',  slot: 'item',   name: 'Elixir',           cost: 85,  heal: 70, reqTier: 7 },
   ];
 
@@ -3894,7 +3952,7 @@
     if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
   }
   function noiseBurst(dur = 0.08, vol = 0.05) {
-    if (muted || !audioCtx || state.tier < 3) return;
+    if (muted || !audioCtx) return;
     const len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
     const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
     const data = buf.getChannelData(0);
@@ -3910,15 +3968,15 @@
     if (muted || !audioCtx) return;
     const now = audioCtx.currentTime;
     if (state.tier < 3) {
-      // Dry, flat 8-bit carry-over blip (no filter, no harmony, no echo)
+      // Carry-over E3 chiptune square wave at full volume (noiseBurst enabled from T1)
       const o = audioCtx.createOscillator(), g = audioCtx.createGain();
       o.type = 'square';
       o.frequency.setValueAtTime(f, now);
-      if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + d * 0.8);
-      g.gain.setValueAtTime(vol * 0.6, now);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + d * 0.8);
+      if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + d);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + d);
       o.connect(g); g.connect(audioCtx.destination);
-      o.start(now); o.stop(now + d * 0.8);
+      o.start(now); o.stop(now + d);
       return;
     }
     // Rich 16-bit SNES-style synth: filtered lead + detuned harmonic fifth + subtle echo
@@ -4034,7 +4092,6 @@
   const btnHeal = document.getElementById('c-heal');
   const btnAtk = document.getElementById('c-atk');
   const btnMute = document.getElementById('btn-mute');
-  if (btnMute) btnMute.textContent = muted ? '🔇' : '🔊';
   const drawer = document.getElementById('drawer');
   const drTitle = document.getElementById('dr-title');
   const drBody = document.getElementById('dr-body');
@@ -4066,7 +4123,9 @@
       nightWave.textContent = state.run.cleared ? 'GATE →' : `RUN ${Math.min(100, Math.round((pl.x / 2.38) * 100))}%`;
       nightLoot.textContent = `${state.run.cu} gold · ◆${state.run.shards}`;
     }
-    btnAtk.textContent = isNight ? 'ATK' : 'USE';
+    btnAtk.textContent = isNight ? 'ATK' : 'INTERACT';
+    btnAtk.classList.toggle('text-[10.5px]', isNight);
+    btnAtk.classList.toggle('text-[9px]', !isNight);
 
     btnDash.classList.toggle('hidden', !isNight);
     btnBlk.classList.toggle('hidden', !isNight || state.tier < 4);
@@ -4080,7 +4139,7 @@
     { id: 'home',   x: 0.18, y: 0,    label: 'HOME',   w: 48, h: 46, reqTier: 1, npc: 'innkeeper' },
     { id: 'job',    x: 0.50, y: 0,    label: 'GUILD',  w: 52, h: 50, reqTier: 1, npc: 'bailiff' },
     { id: 'evolve', x: 0.82, y: 0.28, label: 'SHRINE', w: 46, h: 56, reqTier: 1, npc: 'chronicler' },
-    { id: 'shop',   x: 1.44, y: 0.24, label: 'SHOP',   w: 50, h: 46, reqTier: 4, npc: 'smith' },
+    { id: 'shop',   x: 1.44, y: 0.24, label: 'SHOP',   w: 50, h: 46, reqTier: 1, npc: 'smith' },
   ];
 
   const GRAVITY = 2.6, JUMP_V = 1.28;
@@ -4171,14 +4230,12 @@
       { x: 1.42, w: 0.30, y: 0.52 }, // East upper rampart bridge
       { x: 1.82, w: 0.22, y: 0.24 }, // Approach step onto exit terrace
     ];
-    crates = state.tier >= 6
-      ? [
-          { x: 0.85, y: 0.50, hp: 1, val: 48 + state.tier * 8 },
-          { x: 1.21, y: 0.48, hp: 1, val: 44 + state.tier * 8 },
-          { x: 1.56, y: 0.52, hp: 1, val: 58 + state.tier * 8 },
-          { x: 1.93, y: 0.24, hp: 1, val: 42 + state.tier * 8 },
-        ]
-      : [];
+    crates = [
+      { x: 0.85, y: 0.50, hp: 1, val: 48 + state.tier * 8 },
+      { x: 1.21, y: 0.48, hp: 1, val: 44 + state.tier * 8 },
+      { x: 1.56, y: 0.52, hp: 1, val: 58 + state.tier * 8 },
+      { x: 1.93, y: 0.24, hp: 1, val: 42 + state.tier * 8 },
+    ];
     btnExtract.classList.add('hidden');
     spawnWave();
     logMsg('[Night] Climb the keep walls to reach the east gate.');
@@ -4252,14 +4309,18 @@
     } else if (id === 'job') {
       drTitle.textContent = `GUILD BOARD (${state.hoursLeft}h left)`;
       JOBS.forEach(j => {
-        const unlocked = state.tier >= j.reqTier;
-        if (!unlocked) return;
-        const canAfford = state.hoursLeft >= j.hrs;
+        if (state.tier < j.reqTier) return;
+        const miss = [];
+        if (j.reqCred && state.cred < j.reqCred) miss.push(`★${j.reqCred}`);
+        if (j.reqAtk && atkDmg() < j.reqAtk) miss.push(`${j.reqAtk} ATK`);
+        if (j.reqHp && maxHP() < j.reqHp) miss.push(`${j.reqHp} HP`);
+        const statsOk = miss.length === 0;
+        const canAfford = statsOk && state.hoursLeft >= j.hrs;
         const row = document.createElement('button');
         row.type = 'button';
         row.disabled = !canAfford;
-        row.className = `k-btn w-full p-1.5 text-left flex justify-between items-center ${canAfford ? 'bg-slate-800 text-white' : 'bg-slate-900 text-slate-500 opacity-70'}`;
-        row.innerHTML = `<span>${j.name} (${j.hrs}h)</span><span class="text-amber-200">+${j.pay} gold</span>`;
+        row.className = `k-btn w-full p-1.5 text-left flex justify-between items-center ${canAfford ? 'bg-slate-800 text-white' : 'bg-slate-900 text-slate-500 opacity-75'}`;
+        row.innerHTML = `<span>${statsOk ? '' : '🔒 '}${j.name} (${j.hrs}h)</span><span class="${statsOk ? 'text-amber-200' : 'text-rose-300'}">${statsOk ? `+${j.pay} gold` : `Req: ${miss.join(' · ')}`}</span>`;
         if (canAfford) row.onclick = () => {
           state.hoursLeft -= j.hrs; state.cu += j.pay; state.cred += j.cred;
           sfx.coin(); logMsg(`${pick(NPC_CHAT.job)} (+${j.pay} gold)`);
@@ -4422,7 +4483,7 @@
           const cr = e.warden ? 10 : 2;
           state.run.cu += cu; state.run.shards += sh; state.run.cred += cr;
           addFloat(e.x, e.y, `+${cu} gold ◆${sh}`, '#86efac', e.warden ? 76 : 46);
-          if (e.warden) { state.e4Cleared = true; logMsg('[Night] The knight falls! The sky shifts into sharper focus.'); try { __rt.completeEra('e4', 'e5'); } catch {} }
+          if (e.warden) { state.e4Cleared = true; logMsg('[Night] The knight falls! The sky shifts into sharper focus.'); __rt.completeEra('e4', 'e5'); }
         }
       }
     });
@@ -4442,7 +4503,7 @@
 
     if (enemies.length === 0 && !state.run.cleared) {
       state.run.cleared = true;
-      logMsg('[Night] Clear! Reach the east gate.');
+      logMsg('[Night] Clear! Step through the WAKE UP gate to the east.');
     }
     updateHUD();
   }
@@ -4509,7 +4570,7 @@
     }
 
     const prevX = pl.x, prevY = pl.y;
-    const maxCam = state.phase === 'night' ? 1.55 : (state.tier >= 4 ? 1.0 : 0);
+    const maxCam = state.phase === 'night' ? 1.55 : 1.0;
     const maxWorldX = state.phase === 'night' ? 2.48 : (maxCam > 0 ? 1.95 : 0.95);
     pl.x = Math.max(0.05, Math.min(maxWorldX, pl.x + pl.vx * dt));
 
@@ -4574,7 +4635,7 @@
                 if (e.hp <= 0) {
                   const cu = e.warden ? 260 : 44 + state.tier * 16;
                   state.run.cu += cu; state.run.shards += e.warden ? 10 : 3 + Math.floor(state.tier * 0.6); state.run.cred += e.warden ? 10 : 2;
-                  if (e.warden) { state.e4Cleared = true; logMsg('[Night] The knight falls! The sky shifts into sharper focus.'); try { __rt.completeEra('e4', 'e5'); } catch {} }
+                  if (e.warden) { state.e4Cleared = true; logMsg('[Night] The knight falls! The sky shifts into sharper focus.'); __rt.completeEra('e4', 'e5'); }
                 }
               }
             });
@@ -4599,18 +4660,16 @@
     btnDash.style.opacity = ctrl.dashCd > 0 ? '0.45' : '1';
     btnBlk.style.opacity = ctrl.blkCd > 0 ? '0.45' : '1';
 
-    // Weather drift (T3+)
-    if (state.tier >= 3) {
-      weather.forEach(w => {
-        if (state.phase === 'night') {
-          w.y -= w.s * dt * 1.1; w.x += Math.sin(gTime * 1.6 + w.p) * 0.02 * dt;
-          if (w.y < 0) { w.y = 1; w.x = Math.random(); }
-        } else {
-          w.y += w.s * dt * 0.9; w.x += Math.sin(gTime * 1.8 + w.p) * 0.03 * dt;
-          if (w.y > 1) { w.y = 0; w.x = Math.random(); }
-        }
-      });
-    }
+    // Weather drift (always active from T1)
+    weather.forEach(w => {
+      if (state.phase === 'night') {
+        w.y -= w.s * dt * 1.1; w.x += Math.sin(gTime * 1.6 + w.p) * 0.02 * dt;
+        if (w.y < 0) { w.y = 1; w.x = Math.random(); }
+      } else {
+        w.y += w.s * dt * 0.9; w.x += Math.sin(gTime * 1.8 + w.p) * 0.03 * dt;
+        if (w.y > 1) { w.y = 0; w.x = Math.random(); }
+      }
+    });
 
     if (state.phase === 'day') {
       coins.forEach(c => {
@@ -4658,7 +4717,7 @@
               const cu = e.warden ? 260 : 44 + state.tier * 16;
               state.run.cu += cu; state.run.shards += e.warden ? 10 : 3 + Math.floor(state.tier * 0.6); state.run.cred += e.warden ? 10 : 2;
               addFloat(e.x, e.y, `+${cu} gold`, '#fb923c', e.warden ? 64 : 38);
-              if (e.warden) { state.e4Cleared = true; logMsg('[Night] The knight falls! The sky shifts into sharper focus.'); try { __rt.completeEra('e4', 'e5'); } catch {} }
+              if (e.warden) { state.e4Cleared = true; logMsg('[Night] The knight falls! The sky shifts into sharper focus.'); __rt.completeEra('e4', 'e5'); }
               continue;
             }
           }
@@ -4743,7 +4802,7 @@
       enemies = enemies.filter(e => e.hp > 0);
       if (enemies.length === 0 && !state.run.cleared) {
         state.run.cleared = true;
-        logMsg('[Night] Clear! Reach the east gate.');
+        logMsg('[Night] Clear! Step through the WAKE UP gate to the east.');
         updateHUD();
       }
     }
@@ -4773,7 +4832,7 @@
                 const cu = e.warden ? 260 : 44 + state.tier * 16;
                 state.run.cu += cu; state.run.shards += e.warden ? 10 : 3 + Math.floor(state.tier * 0.6); state.run.cred += e.warden ? 10 : 2;
                 addFloat(e.x, e.y, `+${cu} gold`, '#86efac', e.warden ? 76 : 46);
-                if (e.warden) { state.e4Cleared = true; logMsg('[Night] The knight falls! The sky shifts into sharper focus.'); try { __rt.completeEra('e4', 'e5'); } catch {} }
+                if (e.warden) { state.e4Cleared = true; logMsg('[Night] The knight falls! The sky shifts into sharper focus.'); __rt.completeEra('e4', 'e5'); }
               }
               enemies = enemies.filter(x => x.hp > 0);
               return false;
@@ -4811,9 +4870,10 @@
     }
     if (state.phase === 'night' && state.run && state.run.cleared) {
       btnAtk.style.opacity = '1';
+      btnExtract.classList.add('hidden');
       const atGate = Math.abs(pl.x - (state.run.gateX || 2.34)) < 0.16 && Math.abs(pl.y - (state.run.gateY || 0)) < 0.18;
-      btnExtract.classList.toggle('hidden', !atGate);
-      nightWave.textContent = atGate ? 'EXIT GATE' : 'GATE →';
+      if (atGate) { finishNight(true); return; }
+      nightWave.textContent = 'GATE →';
     }
     particles = particles.filter(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 1.5 * dt; p.life -= dt; return p.life > 0; });
     floats = floats.filter(f => { f.y += 0.24 * dt; f.life -= dt; return f.life > 0; });
@@ -4831,25 +4891,29 @@
   function fitStage() {
     if (!stageEl) return;
     const vh = (window.visualViewport && window.visualViewport.height) ? window.visualViewport.height : (window.innerHeight || 640);
-    const topH = hudTopEl ? hudTopEl.offsetHeight : 28;
+    const topH = hudTopEl ? hudTopEl.offsetHeight : 32;
     const logH = logEl ? logEl.offsetHeight : 52;
-    const ctrlH = ctrlBarEl ? ctrlBarEl.offsetHeight : 132;
+    const ctrlH = ctrlBarEl ? ctrlBarEl.offsetHeight : 128;
     const devH = devBarEl ? devBarEl.offsetHeight : 28;
-    const chrome = 40; // body padding + shell borders + version strip headroom
-    const avail = Math.floor(vh - topH - logH - ctrlH - devH - chrome);
-    stageEl.style.height = `${Math.max(260, avail)}px`;
+    const avail = Math.floor(vh - topH - logH - ctrlH - devH - 42);
+    stageEl.style.height = `${Math.max(250, avail)}px`;
   }
   function resize() {
     const r = canvas.getBoundingClientRect();
     W = Math.max(240, Math.round(r.width));
-    H = Math.max(140, Math.round(r.height));
-    canvas.width = W; canvas.height = H;
+    H = Math.max(160, Math.round(r.height));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
   }
   function handleViewportChange() { fitStage(); resize(); }
   __rt.onWin('resize', handleViewportChange);
   __rt.onWin('orientationchange', handleViewportChange);
-  __rt.onVV('resize', handleViewportChange);
+  if (window.visualViewport && window.visualViewport.addEventListener) {
+    __rt.onVV('resize', handleViewportChange);
+  }
   const pxRect = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 
   function drawHero(x, y, dir, atkT, isNight) {
@@ -5130,7 +5194,7 @@
       pxRect(gx - 12, gy - 50, 24, 50, state.run.cleared ? '#34d399' : '#1e293b');
       if (state.run.cleared) {
         ctx.fillStyle = '#fef08a'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center';
-        ctx.fillText('EXIT', gx, gy - 62);
+        ctx.fillText('WAKE UP', gx, gy - 62);
       }
     }
 
@@ -5175,14 +5239,12 @@
 
     ctx.restore(); // End world-space camera
 
-    // Weather particles (leaves by Day, embers/fireflies at Night, T3+)
-    if (t >= 3) {
-      weather.forEach(w => {
-        ctx.globalAlpha = isNight ? 0.75 : 0.65;
-        pxRect(w.x * W, w.y * (gY - 8), isNight ? 2 : 3, 2, isNight ? '#fde047' : '#d97706');
-        ctx.globalAlpha = 1;
-      });
-    }
+    // Weather particles (leaves by Day, embers/fireflies at Night, always active from T1)
+    weather.forEach(w => {
+      ctx.globalAlpha = isNight ? 0.75 : 0.65;
+      pxRect(w.x * W, w.y * (gY - 8), isNight ? 2 : 3, 2, isNight ? '#fde047' : '#d97706');
+      ctx.globalAlpha = 1;
+    });
 
     // Screen-clamped villager speech bubbles (Day only)
     if (!isNight && npcBubbles.length) {
@@ -5325,14 +5387,14 @@
       finishNight(true);
     }
   });
-  btnMute.onclick = () => { ensureAudio(); muted = !muted; __aud.muted = muted; btnMute.textContent = muted ? '🔇' : '🔊'; };
+  btnMute.textContent = muted ? '🔇' : '🔊'; btnMute.onclick = () => { ensureAudio(); muted = !muted; __aud.muted = muted; btnMute.textContent = muted ? '🔇' : '🔊'; };
 
   // Dev Tools
   document.getElementById('btn-test').onclick = () => { state.cu += 999; state.shards += 30; state.cred += 15; logMsg('[DEV] +999 gold, +◆30, +★15 added.'); save(); updateHUD(); };
   document.getElementById('btn-next-tier').onclick = () => {
     const nt = E4_TIERS[state.tier + 1];
-    if (!nt) { logMsg('[DEV] Already at top step.'); try { __rt.completeEra('e4', 'e5'); } catch {} return; }
-    state.tier++; sfx.evolve(); logMsg(`[DEV] ${nt.quip}`); save(); setupDay();
+    if (!nt) { logMsg('[DEV] Already at top step.'); __rt.completeEra('e4', 'e5'); return; }
+    state.tier++; sfx.evolve(); logMsg(`[DEV → E4·T${nt.tier}] ${nt.quip}`); save(); setupDay();
   };
   document.getElementById('btn-reset').onclick = () => {
     try { localStorage.removeItem(SAVE_KEY); } catch {}
@@ -5450,7 +5512,7 @@
     '“A good shield turns a stray shot right back at the gunner who fired it.”',
     '“Strong coffee steadies the hand when the halls get dark and loud.”',
     '“Keep clear of glowing floor grates. Let the brutes wander over them instead.”',
-    '“The Armory smith swears the heavy wrench leaves bruisers seeing stars.”',
+    '“The Weapons smith swears the heavy wrench leaves bruisers seeing stars.”',
     '“Red steel drums in the back halls don’t take kindly to sparks.”',
     '“Foundry pays a fair bit extra to anyone clever enough to spot a shortcut.”',
   ];
@@ -5476,7 +5538,7 @@
   const NPC_CHAT = {
     barks: {
       sweeper:  ['Coal dust settles everywhere.', 'Keep your boots dry tonight.', 'Grab a hot stew at the Tavern if you’re beat.'],
-      tinker:   ['Brass holds when iron snaps.', 'Blades are over at the Armory; shields at the Bastion.', 'Try the spectacles if you want sharper aim.'],
+      tinker:   ['Brass holds when iron snaps.', 'Blades are at the Weapons shop; shields at the Armor shop.', 'Try the spectacles if you want sharper aim.'],
       watchman: ['Town bell struck late last night.', 'Library stays quiet if you want to study.', 'Funny—roads feel wider every morning.'],
       courier:  ['Side gates unlock if you look north.', 'Oil casks pack a wallop—mind the spark.', 'Carry a chart if you go four halls deep.'],
     },
@@ -5534,7 +5596,7 @@
     const data = buf.getChannelData(0);
     for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
     const src = audioCtx.createBufferSource(); src.buffer = buf;
-    const flt = audioCtx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = freq; flt.Q.value = 1.6;
+    const flt = audioCtx.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = state.tier <= 2 ? 1400 : freq; flt.Q.value = 1.6;
     const g = audioCtx.createGain();
     g.gain.setValueAtTime(vol, audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
@@ -5545,25 +5607,38 @@
     if (muted || !audioCtx) return;
     const now = audioCtx.currentTime;
     if (state.tier < 3) {
-      // Carry-over E4 16-bit synth (triangle + fifth harmonic)
+      // Full carry-over E4·T8 layered 16-bit synth (filtered lead + fifth harmonic + echo)
       const flt = audioCtx.createBiquadFilter();
       flt.type = 'lowpass';
-      flt.frequency.setValueAtTime(2800, now);
-      flt.frequency.exponentialRampToValueAtTime(900, now + d * 1.25);
+      flt.frequency.setValueAtTime(3200, now);
+      flt.frequency.exponentialRampToValueAtTime(900, now + d * 1.4);
       flt.connect(audioCtx.destination);
       const o = audioCtx.createOscillator(), g = audioCtx.createGain();
       o.type = type; o.frequency.setValueAtTime(f, now);
-      if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + d * 1.15);
-      g.gain.setValueAtTime(vol * 1.2, now);
-      g.gain.exponentialRampToValueAtTime(0.0001, now + d * 1.25);
-      o.connect(g); g.connect(flt); o.start(now); o.stop(now + d * 1.25);
+      if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + d * 1.35);
+      g.gain.setValueAtTime(vol * 1.45, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + d * 1.4);
+      o.connect(g); g.connect(flt); o.start(now); o.stop(now + d * 1.4);
 
       const o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
       o2.type = 'triangle'; o2.frequency.setValueAtTime(f * 1.498, now);
-      if (slide) o2.frequency.exponentialRampToValueAtTime(slide * 1.498, now + d * 1.15);
-      g2.gain.setValueAtTime(vol * 0.65, now);
-      g2.gain.exponentialRampToValueAtTime(0.0001, now + d * 1.25);
-      o2.connect(g2); g2.connect(flt); o2.start(now); o2.stop(now + d * 1.25);
+      if (slide) o2.frequency.exponentialRampToValueAtTime(slide * 1.498, now + d * 1.35);
+      g2.gain.setValueAtTime(vol * 0.85, now);
+      g2.gain.exponentialRampToValueAtTime(0.0001, now + d * 1.4);
+      o2.connect(g2); g2.connect(flt); o2.start(now); o2.stop(now + d * 1.4);
+
+      if (echo) {
+        setTimeout(() => {
+          if (muted || !audioCtx) return;
+          const t2 = audioCtx.currentTime;
+          const eo = audioCtx.createOscillator(), eg = audioCtx.createGain();
+          eo.type = 'sine'; eo.frequency.setValueAtTime(f * 2, t2);
+          eg.gain.setValueAtTime(vol * 0.5, t2);
+          eg.gain.exponentialRampToValueAtTime(0.0001, t2 + d * 1.5);
+          eo.connect(eg); eg.connect(audioCtx.destination);
+          eo.start(t2); eo.stop(t2 + d * 1.5);
+        }, 75);
+      }
       return;
     }
     // Flash-era punchy layered SFX: crisp transient + body thump + harmonic + optional echo tail
@@ -5599,33 +5674,33 @@
   }
   const sfx = {
     click() {
-      if (state.tier >= 3) noiseBurst(0.025, 0.035, 2900);
+      noiseBurst(0.025, 0.035, 2900);
       tone(520, 0.045, 'triangle', 0.032, 620);
     },
     swing(combo = 1) {
-      if (state.tier >= 3) noiseBurst(0.055, 0.05, 1600 + combo * 280);
+      noiseBurst(0.055, 0.05, 1600 + combo * 280);
       tone(combo === 3 ? 280 : 340, combo === 3 ? 0.13 : 0.08, 'sawtooth', 0.032, 115);
     },
     hit() {
-      if (state.tier >= 3) noiseBurst(0.06, 0.07, 1100);
+      noiseBurst(0.06, 0.07, 1100);
       tone(190, 0.1, 'square', 0.05, 72);
     },
     crate() {
-      if (state.tier >= 3) noiseBurst(0.085, 0.065, 900);
+      noiseBurst(0.085, 0.065, 900);
       tone(240, 0.09, 'triangle', 0.05, 95);
     },
     hurt() {
-      if (state.tier >= 3) noiseBurst(0.09, 0.075, 580);
+      noiseBurst(0.09, 0.075, 580);
       tone(145, 0.18, 'sawtooth', 0.065, 56);
     },
     dash() {
-      if (state.tier >= 3) noiseBurst(0.075, 0.045, 2400);
+      noiseBurst(0.075, 0.045, 2400);
       tone(300, 0.11, 'triangle', 0.038, 690);
     },
     parry() {
       tone(660, 0.1, 'triangle', 0.055, 980, true);
       tone(1320, 0.16, 'sine', 0.04, 1480, true);
-      if (state.tier >= 3) noiseBurst(0.04, 0.05, 3600);
+      noiseBurst(0.04, 0.05, 3600);
     },
     coin() {
       tone(880, 0.09, 'triangle', 0.042, 1180, true);
@@ -5694,7 +5769,7 @@
       run: null,
       log: [
         'Morning chill lifts off the asphalt. Lamps flicker down the block.',
-        'Walk to the Foundry to earn pence, or visit the Armory, Bastion, Market, Tavern, Library & Clocktower.',
+        'Walk to the Foundry to earn pence, or visit Weapons, Armor, Market, Tavern, Library & Clocktower.',
       ],
     };
   }
@@ -5802,7 +5877,6 @@
   const btnExtract = document.getElementById('btn-extract');
   const btnFlee = document.getElementById('btn-flee');
   const btnMute = document.getElementById('btn-mute');
-  if (btnMute) btnMute.textContent = muted ? '🔇' : '🔊';
   const btnAtk = document.getElementById('c-atk');
   const btnDash = document.getElementById('c-dash');
   const btnBlk = document.getElementById('c-blk');
@@ -5815,7 +5889,7 @@
   const logEl = document.getElementById('live-log');
 
   let drawerOpen = false;
-  let W = 380, H = 280, DPR = 1;
+  let W = 380, H = 280, DPR = 1, renderScale = 1, lastRenderTier = -1, lastRenderW = 0, lastRenderH = 0, lastRenderDpr = 0;
   let lastTs = 0, gTime = 0, shake = 0, hitstop = 0;
 
   // --- Log ---
@@ -5889,11 +5963,11 @@
       { id: 'home',    label: 'HOME',       x: 112, y: 120, w: 148, h: 110, roof: '#6e453c', wall: '#c7b8a3', trim: '#e6c173', doorX: 186, doorY: 230, action: 'SLEEP',   reqTier: 1 },
       { id: 'library', label: 'LIBRARY',    x: 300, y: 120, w: 136, h: 110, roof: '#3d5952', wall: '#b8b09c', trim: '#a8d9c7', doorX: 368, doorY: 230, action: 'STUDY',   reqTier: 1 },
       { id: 'foundry', label: 'FOUNDRY',    x: 686, y: 88,  w: 244, h: 154, roof: '#494750', wall: '#8f4739', trim: '#d99e4e', doorX: 808, doorY: 242, action: 'WORK',    reqTier: 1 },
-      { id: 'armory',  label: 'ARMORY',     x: 966, y: 126, w: 146, h: 110, roof: '#6e2f34', wall: '#9e8e84', trim: '#f2a879', doorX: 1039, doorY: 236, action: 'WEAPONS', reqTier: 1 },
+      { id: 'armory',  label: 'WEAPONS',    x: 966, y: 126, w: 146, h: 110, roof: '#6e2f34', wall: '#9e8e84', trim: '#f2a879', doorX: 1039, doorY: 236, action: 'SHOP',    reqTier: 1 },
       { id: 'tavern',  label: 'TAVERN',     x: 112, y: 522, w: 148, h: 118, roof: '#6b442a', wall: '#c4ab8a', trim: '#f5ca72', doorX: 186, doorY: 640, action: 'TAVERN',  reqTier: 1 },
       { id: 'clock',   label: 'CLOCKTOWER', x: 298, y: 514, w: 150, h: 122, roof: '#36565c', wall: '#a8a29c', trim: '#e9c675', doorX: 373, doorY: 636, action: 'EVOLVE',  reqTier: 1 },
       { id: 'market',  label: 'MARKET',     x: 742, y: 524, w: 184, h: 124, roof: '#4f5359', wall: '#c9b392', trim: '#f0cc75', doorX: 834, doorY: 648, action: 'SHOP',    reqTier: 1 },
-      { id: 'bastion', label: 'BASTION',    x: 962, y: 516, w: 158, h: 124, roof: '#34516e', wall: '#9fa8b0', trim: '#8ed6f0', doorX: 1041, doorY: 640, action: 'ARMOR',   reqTier: 1 },
+      { id: 'bastion', label: 'ARMOR',      x: 962, y: 516, w: 158, h: 124, roof: '#34516e', wall: '#9fa8b0', trim: '#8ed6f0', doorX: 1041, doorY: 640, action: 'SHOP',    reqTier: 1 },
     ];
   }
 
@@ -5964,6 +6038,7 @@
     hudHp.textContent = `HP ${curHp}`;
 
     const isNight = state.phase === 'night';
+    shell.classList.toggle('t1', state.tier === 1);
     shell.classList.toggle('night', isNight);
     dayHud.classList.toggle('hidden', isNight);
     if (!isNight) {
@@ -5979,7 +6054,7 @@
     const hideDash = !isNight;
     btnDash.classList.toggle('invisible', hideDash);
     btnDash.classList.toggle('pointer-events-none', hideDash);
-    const hideBlk = !isNight || state.tier < 4;
+    const hideBlk = !isNight;
     btnBlk.classList.toggle('invisible', hideBlk);
     btnBlk.classList.toggle('pointer-events-none', hideBlk);
     const hasHeal = ((state.bag.c_wrap || 0) + (state.bag.c_tonic || 0)) > 0;
@@ -6002,8 +6077,7 @@
     } else if (state.run) {
       nightRoom.textContent = `ROOM ${state.run.room}/${state.run.totalRooms}${state.run.bounty ? ' ★' : ''}`;
       nightLoot.textContent = `${fmtCu(state.run.cu)} · ◆${state.run.shards}`;
-      const finalCleared = state.run.cleared && state.run.room >= state.run.totalRooms;
-      btnExtract.classList.toggle('hidden', !finalCleared);
+      btnExtract.classList.add('hidden');
       btnFlee.classList.toggle('hidden', !!state.run.cleared);
       btnAtk.style.opacity = ctrl.atkCd > 0 ? '0.5' : '1';
       btnDash.style.opacity = ctrl.dashCd > 0 ? '0.5' : '1';
@@ -6337,7 +6411,7 @@
         }
       });
     } else if (b.id === 'armory') {
-      openDrawer('ARMORY — WEAPONS', body => {
+      openDrawer('WEAPONS', body => {
         const info = document.createElement('div');
         info.className = 'text-[#d9cbb5] text-[9.5px] pb-0.5';
         info.textContent = `ATK ${baseDMG()} (STR ${effSTR()}) · CRIT ${effCritPct()}% · ${fmtCu(state.cu)}`;
@@ -6384,7 +6458,7 @@
         }
       });
     } else if (b.id === 'bastion') {
-      openDrawer('BASTION — SHIELDS & ARMOR', body => {
+      openDrawer('ARMOR & SHIELDS', body => {
         const info = document.createElement('div');
         info.className = 'text-[#d9cbb5] text-[9.5px] pb-0.5';
         info.textContent = `DEF ${effDEF()}% · Max HP ${maxHP()} · ${fmtCu(state.cu)}`;
@@ -7069,7 +7143,7 @@
     sfx.door();
     if (state.run.room >= state.run.totalRooms) {
       doors = [{ x: ROOM_W / 2 - 42, y: 0, w: 84, h: WALL_T + 8, perk: 'exit', label: 'WAKE UP', color: '#38d39f' }];
-      logMsg('The hall falls quiet. An exit gate hums open to the north.');
+      logMsg('The hall falls quiet. Step through the WAKE UP gate to the north.');
     } else {
       const nextIsFinal = state.run.room + 1 >= state.run.totalRooms;
       if (state.tier < 4 || nextIsFinal) {
@@ -7310,9 +7384,7 @@
       if (state.tier >= 5) { shake = 12; hitstop = 0.12; }
       sfx.evolve();
       logMsg('The great brass frame rattles silent. A pale dawn washes over the dust.');
-      try {
-        __rt.completeEra('e5', 'done');
-      } catch {}
+      __rt.completeEra('e5', 'done');
     }
     updateHUD();
   }
@@ -7590,7 +7662,7 @@
   }
 
   function triggerBlock() {
-    if (drawerOpen || state.phase !== 'night' || !state.run || state.tier < 4 || ctrl.blkCd > 0) return;
+    if (drawerOpen || state.phase !== 'night' || !state.run || ctrl.blkCd > 0) return;
     const sh = getShield();
     ctrl.blkCd = hasBoon('guard') ? 0.80 : 1.0;
     ctrl.atkHolding = false; ctrl.atkHoldT = 0;
@@ -8102,26 +8174,104 @@
     camY += (tcy - camY) * Math.min(1, dt * 8);
   }
 
-  // --- Flash Vector Drawing Helpers ---
+  // --- Progressive Visual Style Helper (T1-T3 crisp 16-bit pixel-grid -> T4-T8 sharp Flash Quality: Low DPR vector) ---
+  function getVisualScale(tier) {
+    if (tier <= 1) return { resScale: 1,   pixelated: true, snapStep: 2, outlineMul: 0.78, smooth: false };
+    if (tier === 2) return { resScale: 1,  pixelated: true, snapStep: 2, outlineMul: 0.85, smooth: false };
+    if (tier === 3) return { resScale: 1,  pixelated: true, snapStep: 1, outlineMul: 0.92, smooth: false };
+    if (tier === 4) return { resScale: DPR, pixelated: true, snapStep: 0, outlineMul: 0.92, smooth: false };
+    if (tier === 5) return { resScale: DPR, pixelated: true, snapStep: 0, outlineMul: 0.96, smooth: false };
+    return { resScale: DPR, pixelated: true, snapStep: 0, outlineMul: 1.0, smooth: false };
+  }
+  function snapPx(v) {
+    const step = state.tier <= 2 ? 2 : (state.tier === 3 ? 1 : 0);
+    return step > 0 ? Math.round(v / step) * step : v;
+  }
+  function snapDim(v) {
+    const step = state.tier <= 2 ? 2 : (state.tier === 3 ? 1 : 0);
+    if (step <= 0) return v;
+    return Math.max(step, Math.round(v / step) * step);
+  }
+  function pxFillRect(x, y, w, h) {
+    ctx.fillRect(snapPx(x), snapPx(y), snapDim(w), snapDim(h));
+  }
+  function pxStrokeRect(x, y, w, h) {
+    ctx.strokeRect(snapPx(x), snapPx(y), snapDim(w), snapDim(h));
+  }
+  function applyVisualScale(force = false) {
+    const vs = getVisualScale(state.tier);
+    const targetW = Math.max(120, Math.round(W * vs.resScale));
+    const targetH = Math.max(80, Math.round(H * vs.resScale));
+    if (force || state.tier !== lastRenderTier || targetW !== lastRenderW || targetH !== lastRenderH || DPR !== lastRenderDpr) {
+      lastRenderTier = state.tier;
+      lastRenderW = targetW;
+      lastRenderH = targetH;
+      lastRenderDpr = DPR;
+      renderScale = vs.resScale;
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+    }
+    canvas.classList.add('pixelated');
+    canvas.style.imageRendering = 'pixelated';
+    ctx.imageSmoothingEnabled = false;
+    return vs;
+  }
+
+  // --- Crisp Drawing Helpers (90deg pixel-snapped rects T1-T3, integer-snapped rounded corners T4+) ---
   function roundRectPath(x, y, w, h, r) {
+    if (state.tier <= 3) {
+      ctx.beginPath();
+      ctx.rect(snapPx(x), snapPx(y), snapDim(w), snapDim(h));
+      return;
+    }
+    const rx = Math.round(x), ry = Math.round(y), rw = Math.round(w), rh = Math.round(h);
+    const er = Math.min(Math.round(r), Math.floor(Math.min(rw, rh) / 2));
+    if (er <= 0) {
+      ctx.beginPath();
+      ctx.rect(rx, ry, rw, rh);
+      return;
+    }
     ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.moveTo(rx + er, ry);
+    ctx.lineTo(rx + rw - er, ry);
+    ctx.quadraticCurveTo(rx + rw, ry, rx + rw, ry + er);
+    ctx.lineTo(rx + rw, ry + rh - er);
+    ctx.quadraticCurveTo(rx + rw, ry + rh, rx + rw - er, ry + rh);
+    ctx.lineTo(rx + er, ry + rh);
+    ctx.quadraticCurveTo(rx, ry + rh, rx, ry + rh - er);
+    ctx.lineTo(rx, ry + er);
+    ctx.quadraticCurveTo(rx, ry, rx + er, ry);
     ctx.closePath();
   }
   function drawOutlinedRect(x, y, w, h, fill, r = 5, lw = 2.6) {
+    const vs = getVisualScale(state.tier);
+    const effLw = Math.max(1, Math.round(lw * vs.outlineMul));
     roundRectPath(x, y, w, h, r);
     ctx.fillStyle = fill; ctx.fill();
-    ctx.lineWidth = lw; ctx.strokeStyle = OUTLINE; ctx.stroke();
+    ctx.lineWidth = effLw; ctx.strokeStyle = OUTLINE; ctx.stroke();
   }
   function drawGlow(x, y, r, rgbaInner) {
+    if (state.tier < 3) return;
+    if (state.tier === 3) {
+      // Stepped concentric pixel bands (no blurry soft radial gradient at T1-T3)
+      ctx.save();
+      ctx.fillStyle = rgbaInner;
+      const sx = snapPx(x), sy = snapPx(y);
+      const bands = [
+        { scale: 1.0, alpha: 0.14 },
+        { scale: 0.68, alpha: 0.22 },
+        { scale: 0.38, alpha: 0.30 },
+      ];
+      bands.forEach(b => {
+        const s = Math.max(2, Math.round(r * b.scale) * 2);
+        ctx.globalAlpha = b.alpha;
+        ctx.fillRect(Math.round(sx - s / 2), Math.round(sy - s / 2), s, s);
+      });
+      ctx.restore();
+      return;
+    }
     const g = ctx.createRadialGradient(x, y, 2, x, y, r);
     g.addColorStop(0, rgbaInner);
     g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -8130,8 +8280,9 @@
   }
 
   function drawGear(cx, cy, outerR, teeth, rot, fill, holeR) {
+    const vs = getVisualScale(state.tier);
     ctx.save();
-    ctx.translate(cx, cy);
+    ctx.translate(snapPx(cx), snapPx(cy));
     ctx.rotate(rot);
     ctx.beginPath();
     const innerR = outerR * 0.78;
@@ -8148,7 +8299,7 @@
     }
     ctx.closePath();
     ctx.fillStyle = fill; ctx.fill();
-    ctx.lineWidth = 2.4; ctx.strokeStyle = OUTLINE; ctx.stroke();
+    ctx.lineWidth = Math.max(1, Math.round(2.4 * vs.outlineMul)); ctx.strokeStyle = OUTLINE; ctx.stroke();
     ctx.beginPath(); ctx.arc(0, 0, holeR, 0, Math.PI * 2);
     ctx.fillStyle = '#2b242c'; ctx.fill(); ctx.stroke();
     ctx.restore();
@@ -8181,12 +8332,16 @@
     const armTint = state.armor === 'a_aegis' ? '#58a6ad' : state.armor === 'a_coat' ? '#6d4b3c' : state.armor === 'a_vest' ? '#7a8a94' : '#c84b44';
 
     ctx.save();
-    ctx.translate(pl.x, pl.y);
+    ctx.translate(Math.round(pl.x), Math.round(pl.y));
 
-    // Shadow oval (T2+)
+    // Shadow oval (T2+: crisp pixel rect at T2-T3, smooth oval at T4+)
     if (state.tier >= 2) {
       ctx.fillStyle = 'rgba(15,12,18,0.42)';
-      ctx.beginPath(); ctx.ellipse(0, 6, 13, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+      if (state.tier <= 3) {
+        pxFillRect(-12, 2, 24, 8);
+      } else {
+        ctx.beginPath(); ctx.ellipse(0, 6, 13, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+      }
     }
 
     // Parry dome (clearer shield feedback: translucent fill + pulsing outer ring)
@@ -8235,41 +8390,78 @@
     ctx.scale(sx, sy);
 
     // Walking legs
+    const vs = getVisualScale(state.tier);
     const legSwing = walking ? Math.sin(pl.walkT) * 6 : 0;
-    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 5; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-4, -2); ctx.lineTo(-4 - legSwing, 6); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(4, -2); ctx.lineTo(4 + legSwing, 6); ctx.stroke();
+    if (state.tier <= 3) {
+      // Crisp 16-bit blocky pixel legs & tunic (2px grid at T1-T2, 1px at T3)
+      const lx1 = snapPx(-6 - legSwing * 0.6), lx2 = snapPx(2 + legSwing * 0.6);
+      const bodyBob = snapPx(bob);
+      ctx.fillStyle = OUTLINE;
+      pxFillRect(lx1, -2, 6, 8);
+      pxFillRect(lx2, -2, 6, 8);
+      ctx.fillStyle = armTint;
+      pxFillRect(-8, -20 - bodyBob, 16, 18);
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = Math.max(1, Math.round(2.4 * vs.outlineMul));
+      pxStrokeRect(-8, -20 - bodyBob, 16, 18);
+      // Flat cel-shade highlight strip (T2+)
+      if (state.tier >= 2) {
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        pxFillRect(-6, -18 - bodyBob, 4, 10);
+        ctx.fillStyle = 'rgba(20,16,26,0.18)';
+        pxFillRect(4, -18 - bodyBob, 2, 10);
+      }
+      // Belt pixel stripe
+      ctx.fillStyle = '#3a2c24';
+      pxFillRect(-8, -8 - bodyBob, 16, 4);
+      // Crisp 16-bit square head
+      const headY = -36 - bodyBob;
+      ctx.fillStyle = '#f7f1e3';
+      pxFillRect(-10, headY, 20, 16);
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = Math.max(1, Math.round(2.4 * vs.outlineMul));
+      pxStrokeRect(-10, headY, 20, 16);
+      // Dark hair cap band for classic E4 16-bit silhouette
+      ctx.fillStyle = '#2e242c';
+      pxFillRect(-10, headY, 20, 4);
+      // Crisp square pixel eyes facing aim
+      const ex = snapPx(Math.cos(aim) * 2.5);
+      const ey = snapPx(Math.sin(aim) * 1.4);
+      ctx.fillStyle = OUTLINE;
+      pxFillRect(ex - 4, headY + 6 + ey, 2, 4);
+      pxFillRect(ex + 2, headY + 6 + ey, 2, 4);
+    } else {
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = Math.max(2, Math.round(5 * vs.outlineMul)); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-4, -2); ctx.lineTo(-4 - legSwing, 6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(4, -2); ctx.lineTo(4 + legSwing, 6); ctx.stroke();
 
-    // Coat tail
-    ctx.fillStyle = armTint;
-    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.moveTo(-6, -12 - bob); ctx.lineTo(6, -12 - bob); ctx.lineTo(9, 1 - bob); ctx.lineTo(-9, 1 - bob); ctx.closePath();
-    ctx.fill(); ctx.stroke();
+      // Coat tail
+      ctx.fillStyle = armTint;
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = Math.max(1, Math.round(2.4 * vs.outlineMul));
+      ctx.beginPath();
+      ctx.moveTo(-6, -12 - bob); ctx.lineTo(6, -12 - bob); ctx.lineTo(9, 1 - bob); ctx.lineTo(-9, 1 - bob); ctx.closePath();
+      ctx.fill(); ctx.stroke();
 
-    // Capsule torso
-    drawOutlinedRect(-8, -19 - bob, 16, 18, (state.tier >= 5 && pl.hurtFlash > 0) ? '#ffffff' : armTint, 7, 2.6);
-    // Flat cel-shade highlight & shade strip (T2+)
-    if (state.tier >= 2) {
+      // Capsule torso
+      drawOutlinedRect(-8, -19 - bob, 16, 18, (state.tier >= 5 && pl.hurtFlash > 0) ? '#ffffff' : armTint, 7, 2.6);
+      // Flat cel-shade highlight & shade strip
       ctx.fillStyle = 'rgba(255,255,255,0.22)';
       ctx.fillRect(-5, -16 - bob, 4, 12);
       ctx.fillStyle = 'rgba(20,16,26,0.18)';
       ctx.fillRect(3, -16 - bob, 3, 12);
+
+      // Round Flash stick-hero head
+      const headY = -28 - bob;
+      ctx.beginPath(); ctx.arc(0, headY, 10.5, 0, Math.PI * 2);
+      ctx.fillStyle = (state.tier >= 5 && pl.hurtFlash > 0) ? '#ff9d9d' : '#f7f1e3';
+      ctx.fill();
+      ctx.lineWidth = Math.max(1, Math.round(2.8 * vs.outlineMul)); ctx.strokeStyle = OUTLINE; ctx.stroke();
+
+      // Expressive eyes facing aim
+      const ex = Math.cos(aim) * 3.2;
+      const ey = Math.sin(aim) * 1.8;
+      ctx.fillStyle = OUTLINE;
+      ctx.beginPath(); ctx.arc(ex - 2.6, headY + ey, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(ex + 2.6, headY + ey, 1.8, 0, Math.PI * 2); ctx.fill();
     }
-
-    // Round Flash stick-hero head
-    const headY = -28 - bob;
-    ctx.beginPath(); ctx.arc(0, headY, 10.5, 0, Math.PI * 2);
-    ctx.fillStyle = (state.tier >= 5 && pl.hurtFlash > 0) ? '#ff9d9d' : '#f7f1e3';
-    ctx.fill();
-    ctx.lineWidth = 2.8; ctx.strokeStyle = OUTLINE; ctx.stroke();
-
-    // Expressive eyes facing aim
-    const ex = Math.cos(aim) * 3.2;
-    const ey = Math.sin(aim) * 1.8;
-    ctx.fillStyle = OUTLINE;
-    ctx.beginPath(); ctx.arc(ex - 2.6, headY + ey, 1.8, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(ex + 2.6, headY + ey, 1.8, 0, Math.PI * 2); ctx.fill();
 
     // Weapon swing arc (simple line below T7; lush bold-outlined vector smear arc at T7+)
     if (pl.swingT > 0) {
@@ -8317,16 +8509,20 @@
 
   function drawEnemy(e) {
     ctx.save();
-    ctx.translate(e.x, e.y);
+    ctx.translate(Math.round(e.x), Math.round(e.y));
     const isBoss = e.type === 'warden';
     const isHeavy = e.type === 'heavy';
     const isP2 = isBoss && e.phase === 2;
-    const bob = state.tier >= 2 ? Math.sin(e.walkT) * (isBoss ? 3 : 2) : 0;
+    const bob = state.tier >= 2 ? snapPx(Math.sin(e.walkT) * (isBoss ? 3 : 2)) : 0;
 
-    // Shadow oval (T2+)
+    // Shadow oval (T2+: crisp pixel rect at T2-T3, smooth oval at T4+)
     if (state.tier >= 2) {
       ctx.fillStyle = 'rgba(10,8,14,0.45)';
-      ctx.beginPath(); ctx.ellipse(0, isBoss ? 14 : 6, e.r * 1.05, e.r * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+      if (state.tier <= 3) {
+        pxFillRect(-e.r, isBoss ? 10 : 2, e.r * 2, e.r * 0.7);
+      } else {
+        ctx.beginPath(); ctx.ellipse(0, isBoss ? 14 : 6, e.r * 1.05, e.r * 0.52, 0, 0, Math.PI * 2); ctx.fill();
+      }
     }
 
     // Elite Champion aura ring (T7+)
@@ -8400,10 +8596,22 @@
       ctx.beginPath(); ctx.arc(0, -r * 1.72 - bob, 14, 0, Math.PI * 2);
       ctx.fillStyle = isP2 ? '#e08b55' : '#d2aa5e'; ctx.fill(); ctx.stroke();
     } else {
-      // Round head
-      ctx.beginPath(); ctx.arc(0, -r * 1.75 - bob, isHeavy ? 10 : 8.5, 0, Math.PI * 2);
-      ctx.fillStyle = isHeavy ? '#7e7885' : e.type === 'gunner' ? '#d8c8be' : '#c9b59d'; ctx.fill();
-      ctx.lineWidth = 2.4; ctx.strokeStyle = OUTLINE; ctx.stroke();
+      // Head (pixel-snapped square at T1-T3; crisp round Flash head at T4+)
+      const eVs = getVisualScale(state.tier);
+      const hr = isHeavy ? 10 : 8.5;
+      const hCol = isHeavy ? '#7e7885' : e.type === 'gunner' ? '#d8c8be' : '#c9b59d';
+      if (state.tier <= 3) {
+        const hs = snapDim(hr * 1.8);
+        const hx = snapPx(-hs / 2), hy = snapPx(-r * 1.45 - hs + 2 - bob);
+        ctx.fillStyle = hCol;
+        ctx.fillRect(hx, hy, hs, hs);
+        ctx.lineWidth = Math.max(1, Math.round(2.4 * eVs.outlineMul)); ctx.strokeStyle = OUTLINE;
+        ctx.strokeRect(hx, hy, hs, hs);
+      } else {
+        ctx.beginPath(); ctx.arc(0, -r * 1.75 - bob, hr, 0, Math.PI * 2);
+        ctx.fillStyle = hCol; ctx.fill();
+        ctx.lineWidth = Math.max(1, Math.round(2.4 * eVs.outlineMul)); ctx.strokeStyle = OUTLINE; ctx.stroke();
+      }
     }
 
     // Elite Champion crown
@@ -8453,11 +8661,12 @@
     ctx.fillStyle = '#363942';
     ctx.fillRect(0, 0, TOWN_W, TOWN_H);
 
-    // Rounded outer district curb & muted park-green civic turf
+    // Rounded outer district curb & muted park-green civic turf (crisp square at T1)
+    const tVs = getVisualScale(state.tier);
     ctx.save();
     roundRectPath(12, 12, TOWN_W - 24, TOWN_H - 24, 48);
     ctx.fillStyle = '#4e5d4c'; ctx.fill();
-    ctx.lineWidth = 4; ctx.strokeStyle = OUTLINE; ctx.stroke();
+    ctx.lineWidth = Math.max(1.5, 4 * tVs.outlineMul); ctx.strokeStyle = OUTLINE; ctx.stroke();
     ctx.restore();
 
     // Subtle quadrant concrete plaza pads with expansion seams
@@ -8578,17 +8787,35 @@
     };
     drawSignpost(R.cx, R.cy - R.outerR - 20, '↑ FOUNDRY');
     drawSignpost(R.cx - R.outerR - 50, R.cy, '← HOME · LIBRARY');
-    drawSignpost(R.cx + R.outerR + 54, R.cy, '→ MARKET · BASTION');
+    drawSignpost(R.cx + R.outerR + 54, R.cy, '→ MARKET · ARMOR');
     drawSignpost(R.cx, R.cy + R.outerR + 22, '↓ CLOCKTOWER');
 
-    // Bold Flash overhead park trees tucked neatly into turf wedges & plaza corners
+    // Bold Flash overhead park trees tucked neatly into turf wedges & plaza corners (stepped pixel blocks at T1-T3)
     const drawTree = (tx, ty, r) => {
-      if (state.tier >= 2) {
-        ctx.fillStyle = 'rgba(15,12,18,0.28)';
-        ctx.beginPath(); ctx.arc(tx + 5, ty + 6, r, 0, Math.PI * 2); ctx.fill();
+      if (state.tier <= 3) {
+        const s = snapDim(r * 1.7), hx = snapPx(tx - s / 2), hy = snapPx(ty - s / 2);
+        if (state.tier >= 2) {
+          ctx.fillStyle = 'rgba(15,12,18,0.28)';
+          ctx.fillRect(hx + 4, hy + 4, s, s);
+        }
+        ctx.fillStyle = '#4e7048';
+        ctx.fillRect(hx, hy, s, s);
+        ctx.strokeStyle = OUTLINE; ctx.lineWidth = Math.max(1, Math.round(2.4 * tVs.outlineMul));
+        ctx.strokeRect(hx, hy, s, s);
+        const s2 = snapDim(r * 1.0);
+        ctx.fillStyle = '#6f9660';
+        ctx.fillRect(hx + 2, hy + 2, s2, s2);
+        if (state.tier >= 2) {
+          const s3 = snapDim(r * 0.45);
+          ctx.fillStyle = '#92b87e';
+          ctx.fillRect(hx + 4, hy + 4, s3, s3);
+        }
+        return;
       }
+      ctx.fillStyle = 'rgba(15,12,18,0.28)';
+      ctx.beginPath(); ctx.arc(tx + 5, ty + 6, r, 0, Math.PI * 2); ctx.fill();
       ctx.beginPath(); ctx.arc(tx, ty, r, 0, Math.PI * 2);
-      ctx.fillStyle = '#4e7048'; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = OUTLINE; ctx.stroke();
+      ctx.fillStyle = '#4e7048'; ctx.fill(); ctx.lineWidth = Math.max(1, Math.round(2.6 * tVs.outlineMul)); ctx.strokeStyle = OUTLINE; ctx.stroke();
       ctx.beginPath(); ctx.arc(tx - r * 0.25, ty - r * 0.22, r * 0.56, 0, Math.PI * 2);
       ctx.fillStyle = '#6f9660'; ctx.fill();
       ctx.beginPath(); ctx.arc(tx - r * 0.35, ty - r * 0.32, r * 0.22, 0, Math.PI * 2);
@@ -8949,11 +9176,23 @@
       if (state.tier < n.reqTier) return;
       if (state.tier >= 2) {
         ctx.fillStyle = 'rgba(15,12,18,0.35)';
-        ctx.beginPath(); ctx.ellipse(n.x, n.y + 6, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+        if (state.tier <= 3) {
+          pxFillRect(n.x - 10, n.y + 2, 20, 6);
+        } else {
+          ctx.beginPath(); ctx.ellipse(n.x, n.y + 6, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+        }
       }
       drawOutlinedRect(n.x - 7, n.y - 16, 14, 17, n.tint, 6, 2.3);
-      ctx.beginPath(); ctx.arc(n.x, n.y - 24, 8, 0, Math.PI * 2);
-      ctx.fillStyle = '#efe3cf'; ctx.fill(); ctx.lineWidth = 2.3; ctx.strokeStyle = OUTLINE; ctx.stroke();
+      if (state.tier <= 3) {
+        const hx = snapPx(n.x - 7), hy = snapPx(n.y - 30);
+        ctx.fillStyle = '#efe3cf';
+        ctx.fillRect(hx, hy, 14, 14);
+        ctx.lineWidth = Math.max(1, Math.round(2.3 * tVs.outlineMul)); ctx.strokeStyle = OUTLINE;
+        ctx.strokeRect(hx, hy, 14, 14);
+      } else {
+        ctx.beginPath(); ctx.arc(n.x, n.y - 24, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#efe3cf'; ctx.fill(); ctx.lineWidth = Math.max(1, Math.round(2.3 * tVs.outlineMul)); ctx.strokeStyle = OUTLINE; ctx.stroke();
+      }
       drawOutlinedRect(n.x - 9, n.y - 32, 18, 6, n.hat, 3, 2);
       if (activeNpc && activeNpc.id === n.id) {
         drawOutlinedRect(n.x - 53, n.y - 54, 106, 17, '#141218', 5, 2);
@@ -9561,8 +9800,10 @@
   }
 
   function draw() {
+    const vs = applyVisualScale();
     ctx.save();
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
+    ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, W, H);
     if (state.phase === 'night') {
       ctx.fillStyle = '#181a24';
@@ -9576,11 +9817,16 @@
     if (state.phase === 'day') drawTown();
     else drawNight();
 
-    // Particles
+    // Particles (crisp pixel squares at T1-T3, crisp circles at T4+)
     particles.forEach(p => {
       ctx.globalAlpha = Math.max(0, 1 - p.t / p.dur);
       ctx.fillStyle = p.color;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      if (state.tier <= 3) {
+        const ps = snapDim(Math.max(2, Math.round(p.r * 1.8)));
+        pxFillRect(p.x - ps / 2, p.y - ps / 2, ps, ps);
+      } else {
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      }
     });
     ctx.globalAlpha = 1;
 
@@ -9589,10 +9835,11 @@
       ctx.globalAlpha = Math.max(0, 1 - p.t / p.dur);
       ctx.font = p.big ? '900 13px sans-serif' : '800 11px sans-serif';
       ctx.textAlign = 'center';
-      ctx.lineWidth = 3; ctx.strokeStyle = OUTLINE;
-      ctx.strokeText(p.txt, p.x, p.y);
+      ctx.lineWidth = Math.max(1, Math.round(3 * vs.outlineMul)); ctx.strokeStyle = OUTLINE;
+      const pxPos = snapPx(p.x), pyPos = snapPx(p.y);
+      ctx.strokeText(p.txt, pxPos, pyPos);
       ctx.fillStyle = p.color;
-      ctx.fillText(p.txt, p.x, p.y);
+      ctx.fillText(p.txt, pxPos, pyPos);
     });
     ctx.globalAlpha = 1;
     ctx.restore();
@@ -9600,7 +9847,7 @@
     // Screen-space dusk-to-midnight ambient vignette (T8)
     if (state.tier >= 8) {
       ctx.save();
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
       const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.28, W / 2, H / 2, Math.max(W, H) * 0.72);
       vg.addColorStop(0, 'rgba(0,0,0,0)');
       vg.addColorStop(1, state.phase === 'day' ? 'rgba(32,18,40,0.28)' : 'rgba(10,12,26,0.44)');
@@ -9611,7 +9858,7 @@
 
     // Screen-space compact corner minimap (T7+)
     ctx.save();
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.setTransform(renderScale, 0, 0, renderScale, 0, 0);
     drawMinimap();
     ctx.restore();
   }
@@ -9640,13 +9887,11 @@
     W = Math.max(240, Math.round(r.width));
     H = Math.max(160, Math.round(r.height));
     DPR = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.round(W * DPR);
-    canvas.height = Math.round(H * DPR);
-    ctx.imageSmoothingEnabled = true;
+    applyVisualScale(true);
   }
   function onResize() { fitStage(); resize(); }
   __rt.onWin('resize', onResize);
-  __rt.onVV('resize', onResize);
+  if (window.visualViewport) __rt.onVV('resize', onResize);
 
   // --- Virtual Joystick (108x108, 44x44 knob, maxR=30, isolated multi-touch, no watchdog/pointerCapture) ---
   const joyBase = document.getElementById('joy-base');
@@ -9763,7 +10008,7 @@
     if (drawerOpen && drTitle.textContent === 'BAG — STATS & GEAR') closeDrawer();
     else openBagDrawer();
   };
-  btnMute.onclick = () => { ensureAudio(); muted = !muted; __aud.muted = muted; btnMute.textContent = muted ? '🔇' : '🔊'; };
+  btnMute.textContent = muted ? '🔇' : '🔊'; btnMute.onclick = () => { ensureAudio(); muted = !muted; __aud.muted = muted; btnMute.textContent = muted ? '🔇' : '🔊'; };
 
   // DEV TOOLS
   document.getElementById('btn-test').onclick = () => {
@@ -9775,7 +10020,7 @@
     const next = TRACK[state.tier + 1];
     if (!next) {
       logMsg('[DEV] At top progression step.');
-      try { __rt.completeEra('e5', 'done'); } catch {}
+      __rt.completeEra('e5', 'done');
       return;
     }
     state.tier++;
