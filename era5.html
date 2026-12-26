@@ -2632,27 +2632,46 @@
       } else if (e.state === 'idle') {
         e.ax = dx / dist; e.ay = dy / dist;
         e.timer -= dt * slowMul;
-        const spd = (e.type === 'warden' ? (e.phase === 2 ? 48 : 42) : e.type === 'heavy' ? 34 : e.type === 'gunner' ? 34 : e.type === 'shield' ? 38 : 44) * slowMul;
+        const tierSpdMul = 0.72 + (state.tier - 1) * 0.055;
+        const baseSpd = e.type === 'warden' ? (e.phase === 2 ? 78 : 68) : e.type === 'heavy' ? 54 : e.type === 'gunner' ? 56 : e.type === 'shield' ? 60 : 72;
+        const spd = baseSpd * tierSpdMul * slowMul;
+        const steer = Math.min(1, dt * 8);
         const flankSign = (idx % 2 === 0 ? 1 : -1);
         const flankBias = (dist > 58 && dist < 210) ? flankSign * 0.36 : 0;
         const perpX = -dy / dist, perpY = dx / dist;
         if (e.type === 'gunner') {
-          if (dist < 130) { e.vx -= (dx / dist) * spd * 0.5; e.vy -= (dy / dist) * spd * 0.5; }
-          else if (dist > 220) { e.vx += (dx / dist) * spd * 0.6; e.vy += (dy / dist) * spd * 0.6; }
+          let tvx = 0, tvy = 0;
+          if (dist < 130) { tvx = -(dx / dist) * spd * 0.85; tvy = -(dy / dist) * spd * 0.85; }
+          else if (dist > 220) { tvx = (dx / dist) * spd; tvy = (dy / dist) * spd; }
+          e.vx += (tvx - e.vx) * steer;
+          e.vy += (tvy - e.vy) * steer;
           if (e.timer <= 0) { e.state = 'windup'; e.windup = 0.95; e.windupMax = 0.95; e.atkKind = 'shot'; }
         } else if (e.type === 'heavy') {
-          if (dist > e.r + pl.r + 24) { e.vx += ((dx / dist) + perpX * flankBias) * spd * 0.7; e.vy += ((dy / dist) + perpY * flankBias) * spd * 0.7; }
+          let tvx = 0, tvy = 0;
+          if (dist > e.r + pl.r + 24) {
+            let mvx = (dx / dist) + perpX * flankBias;
+            let mvy = (dy / dist) + perpY * flankBias;
+            const ml = Math.hypot(mvx, mvy) || 1;
+            tvx = (mvx / ml) * spd; tvy = (mvy / ml) * spd;
+          }
+          e.vx += (tvx - e.vx) * steer;
+          e.vy += (tvy - e.vy) * steer;
           if (e.timer <= 0 && dist < 110) {
             e.state = 'windup'; e.atkKind = 'slam'; e.windup = 1.05; e.windupMax = 1.05; e.slamR = 78;
           }
         } else {
           const isLungr = e.type === 'warden' || e.elite;
           const trigDist = e.type === 'warden' ? 230 : (e.elite ? 115 : 76);
+          let tvx = 0, tvy = 0;
           if (dist > e.r + pl.r + 18) {
             const fb = e.type === 'warden' ? 0 : flankBias;
-            e.vx += ((dx / dist) + perpX * fb) * spd * 0.7;
-            e.vy += ((dy / dist) + perpY * fb) * spd * 0.7;
+            let mvx = (dx / dist) + perpX * fb;
+            let mvy = (dy / dist) + perpY * fb;
+            const ml = Math.hypot(mvx, mvy) || 1;
+            tvx = (mvx / ml) * spd; tvy = (mvy / ml) * spd;
           }
+          e.vx += (tvx - e.vx) * steer;
+          e.vy += (tvy - e.vy) * steer;
           if (e.timer <= 0 && (dist < trigDist || e.type === 'warden')) {
             e.state = 'windup';
             if (e.type === 'warden') {
@@ -2761,7 +2780,9 @@
 
       e.x = clampNum(e.x + e.vx * dt, WALL_T + e.r, ROOM_W - WALL_T - e.r);
       e.y = clampNum(e.y + e.vy * dt, WALL_T + e.r, ROOM_H - WALL_T - e.r);
-      e.vx *= Math.pow(0.015, dt); e.vy *= Math.pow(0.015, dt);
+      if (e.state !== 'idle' || e.stunT > 0) {
+        e.vx *= Math.pow(0.015, dt); e.vy *= Math.pow(0.015, dt);
+      }
       pillars.forEach(p => circleRectResolve(e, p.x, p.y, p.w, p.h));
       crates.forEach(c => { if (!c.smashed) circleRectResolve(e, c.x, c.y, c.w, c.h); });
     });
