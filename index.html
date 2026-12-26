@@ -526,7 +526,7 @@
   </div>
 
   <div id="devStrip">
-    <span id="devLabel">DEV TOOLS: v0.9.9</span>
+    <span id="devLabel">DEV TOOLS: v0.9.10</span>
     <div class="dev-btns">
       <button id="devPrev" class="dev-btn" title="Previous tier">◀</button>
       <button id="devSkip" class="dev-btn" title="Next tier">▶</button>
@@ -573,9 +573,9 @@
       2:  'Time exists now. Terrible news.',
       3:  'Even unconscious, there is paperwork.',
       4:  'Buttons. Society has peaked.',
-      5:  'A bag. Finally, somewhere to hoard lint.',
-      6:  'Someone started keeping notes on me.',
-      7:  'Retail therapy, but grimier.',
+      5:  'A health bar and a dodge. Things just got personal.',
+      6:  'Pickier employers. Also, try not to get hit.',
+      7:  'A bag and a storefront. Retail therapy, but grimier.',
       8:  'Did that rock just make a noise?',
       9:  'Borders got a tint. Rent probably doubled.',
       10: 'A slate rectangle. Very avant-garde.',
@@ -693,7 +693,7 @@
         hasStrJob: t >= 4,
         hasMeters: t >= 5,
         hasBag: t >= 7,
-        hasLogStrip: t >= 6,
+        hasLogStrip: t >= 13,
         hasNoHitBonus: t >= 6,
         hasEvolve: t >= 2,
         hasShop: t >= 7,
@@ -3144,13 +3144,18 @@
       if (s.wraps > 0) addBtn('WRAP (' + s.wraps + ')', '', () => SIM.useConsumable('wrap'));
     } else {
       if (!td.hasSideMove) {
-        if (s.textEnemy) addBtn('ATK', 'danger', () => SIM.textAttack());
+        if (s.textEnemy) {
+          addBtn('ATK', 'danger', () => SIM.textAttack());
+          if (td.hasMeters) addBtn('DODGE', 'primary', () => SIM.textDodge());
+        }
       }
       // Single WAKE UP rule: on T24+ Night the East Exit Gate IS the single WAKE UP doorway!
       if (!td.hasNightScroll) {
         addBtn('WAKE UP', 'night', () => SIM.queueTransition('finishNight', { mode: 'wake' }), !s.nightCleared);
       }
-      addBtn('FLEE', 'danger', () => SIM.queueTransition('finishNight', { mode: 'flee' }));
+      if (!s.nightCleared) {
+        addBtn('FLEE', 'danger', () => SIM.queueTransition('finishNight', { mode: 'flee' }));
+      }
       if (s.wraps > 0 && s.hp < s.maxHp) addBtn('WRAP (' + s.wraps + ')', '', () => SIM.useConsumable('wrap'));
     }
   }
@@ -3261,7 +3266,7 @@
     el.btnAct.classList.toggle('night', s.phase === 'night');
 
     buildButtons();
-    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.9 (' + s.tier + '/' + DATA.MAX_TIER + ')';
+    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.10 (' + s.tier + '/' + DATA.MAX_TIER + ')';
     if (el.devPrev) el.devPrev.disabled = s.tier <= 1;
     fitStage();
   }
@@ -3321,6 +3326,7 @@
   syncUI();
 
   // Main loop with atomic end-of-frame transition queue
+  let lastNightCleared = false;
   let lastT = performance.now();
   function loop(now) {
     try {
@@ -3334,11 +3340,18 @@
 
       if (SIM.processTransitions()) {
         INPUT.clearAll();
+        lastNightCleared = SIM.getState().nightCleared;
         syncUI();
       } else if (td.hasSideMove && s.phase === 'night') {
+        if (s.nightCleared !== lastNightCleared) {
+          lastNightCleared = s.nightCleared;
+          syncUI();
+        }
         // Keep HP meter live during combat
         el.hpText.textContent = Math.max(0, Math.floor(s.hp)) + '/' + s.maxHp;
         el.hpFill.style.width = Math.max(0, Math.min(100, (s.hp / s.maxHp) * 100)) + '%';
+      } else {
+        lastNightCleared = s.nightCleared;
       }
     } finally {
       requestAnimationFrame(loop);
