@@ -1,0 +1,2235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ALTER EGO</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #0b0e13;
+    color: #e2e8f0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-x: hidden;
+  }
+  body { padding: 8px 6px 24px; }
+
+  #game-shell {
+    max-width: 480px;
+    width: 100%;
+    margin: 0 auto;
+    background: #141922;
+    border: 1px solid #263042;
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Top persistent HUD */
+  #hud-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 8px 10px;
+    background: #10141c;
+    border-bottom: 1px solid #232c3b;
+    min-height: 36px;
+  }
+  .hud-left, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  #phase-badge {
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: #1f2937;
+    color: #f3c969;
+    border: 1px solid #334155;
+  }
+  #phase-badge.night {
+    background: #1c192b;
+    color: #b4a7ff;
+    border-color: #3f3861;
+  }
+  #clock-text {
+    font-size: 12px;
+    color: #cbd5e1;
+    font-weight: 600;
+  }
+  #inj-badge {
+    display: none;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #5c1f24;
+    color: #fda4af;
+    border: 1px solid #881337;
+  }
+  .stat-pill {
+    font-size: 11px;
+    color: #dce4f0;
+    white-space: nowrap;
+  }
+  .stat-pill b { color: #f6d365; font-weight: 700; }
+  .stat-pill.shard b { color: #93c5fd; }
+  .stat-pill.cred b { color: #a7f3d0; }
+  #mute-btn {
+    display: none;
+    background: #1e2636;
+    border: 1px solid #334155;
+    color: #e2e8f0;
+    border-radius: 6px;
+    width: 30px;
+    height: 26px;
+    font-size: 13px;
+    padding: 0;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  /* Live visual meters (appears at unlock 5) */
+  #hud-meters {
+    display: none;
+    padding: 6px 10px 7px;
+    background: #11161f;
+    border-bottom: 1px solid #232c3b;
+    gap: 10px;
+  }
+  .meter-col { flex: 1; min-width: 0; }
+  .meter-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #94a3b8;
+    margin-bottom: 3px;
+    letter-spacing: 0.04em;
+  }
+  .meter-track {
+    height: 7px;
+    background: #1f2735;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid #2c374b;
+  }
+  .meter-fill {
+    height: 100%;
+    width: 100%;
+    transition: width 0.14s linear;
+  }
+  #hp-fill { background: #ef4444; }
+  #clock-fill { background: #eab308; }
+
+  /* Main Stage */
+  #stage-wrap {
+    position: relative;
+    width: 100%;
+    height: 260px;
+    background: #12161d;
+    overflow: hidden;
+    border-bottom: 1px solid #232c3b;
+  }
+  #text-stage {
+    position: absolute;
+    inset: 0;
+    padding: 12px;
+    overflow-y: auto;
+    color: #d6dde8;
+    font-size: 12.5px;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    transition: opacity 0.45s ease;
+  }
+  #text-stage .sys { color: #94a3b8; }
+  #text-stage .warn { color: #fca5a5; }
+  #text-stage .good { color: #86efac; }
+  #text-stage .gold { color: #fde68a; }
+  #text-stage .echo { color: #7dd3fc; }
+
+  #game-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+  }
+
+  /* Toast */
+  #toast {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    transform: translateX(-50%);
+    background: rgba(16, 20, 28, 0.92);
+    border: 1px solid #475569;
+    color: #f8fafc;
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    max-width: 90%;
+    text-align: center;
+    z-index: 25;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; }
+
+  /* Live Log Strip (appears at unlock 6) */
+  #live-log {
+    display: none;
+    height: 62px;
+    overflow-y: auto;
+    padding: 5px 10px;
+    background: #0f131b;
+    border-bottom: 1px solid #232c3b;
+    font-size: 11px;
+    line-height: 1.38;
+    color: #9aa8bd;
+  }
+  #live-log div { margin-bottom: 1px; }
+  #live-log .l-good { color: #86efac; }
+  #live-log .l-warn { color: #fca5a5; }
+  #live-log .l-gold { color: #fde68a; }
+  #live-log .l-info { color: #bae6fd; }
+
+  /* Controls Container (persistent additive) */
+  #controls {
+    padding: 8px;
+    background: #141922;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* Text Parser Input */
+  #parser-row {
+    display: flex;
+    gap: 6px;
+  }
+  #cmd-input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    background: #0d1118;
+    border: 1px solid #2e3b4e;
+    border-radius: 8px;
+    color: #f1f5f9;
+    padding: 0 10px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+  }
+  #cmd-input:focus { border-color: #60a5fa; }
+  #cmd-send {
+    height: 40px;
+    padding: 0 14px;
+    background: #223047;
+    color: #e2e8f0;
+    border: 1px solid #3b4f6e;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Additive Action Row */
+  #action-row {
+    display: none;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  /* Additive Move Row (side-view controls) */
+  #move-row {
+    display: none;
+    grid-template-columns: 1fr 1fr 1.1fr 1.2fr 0.9fr 0.9fr;
+    gap: 5px;
+  }
+
+  .k-btn {
+    height: 48px;
+    border-radius: 9px;
+    border: 1px solid #334155;
+    background: #1d2636;
+    color: #f1f5f9;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    text-align: center;
+  }
+  .k-btn:active, .k-btn.pressed {
+    transform: translateY(1px);
+    background: #2c3a52;
+  }
+  .k-btn.primary { background: #264166; border-color: #4f79b0; color: #dbeafe; }
+  .k-btn.danger { background: #4a1e24; border-color: #88323e; color: #fecdd3; }
+  .k-btn.gold { background: #453615; border-color: #9e7b2b; color: #fef08a; }
+  .k-btn.heal { background: #193e2e; border-color: #2f7d5b; color: #bbf7d0; }
+  .k-btn.muted-slot { opacity: 0.35; pointer-events: none; }
+  .k-btn.hidden-slot { display: none; }
+  .k-btn .sub {
+    display: block;
+    font-size: 9px;
+    opacity: 0.8;
+    font-weight: 500;
+    margin-top: 1px;
+  }
+  .k-btn-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.05;
+  }
+
+  /* Overlay Modals (EVOLVE & SHOP) */
+  .modal-backdrop {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(9, 12, 18, 0.86);
+    z-index: 30;
+    padding: 14px;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 420px;
+    max-height: 92%;
+    overflow-y: auto;
+    background: #171e29;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #263144;
+  }
+  .modal-title {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #f8fafc;
+  }
+  .modal-close {
+    background: #232d3f;
+    color: #cbd5e1;
+    border: 1px solid #3b4b63;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-family: inherit;
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .evolve-desc {
+    color: #cbd5e1;
+    font-size: 12px;
+    margin-bottom: 10px;
+    line-height: 1.45;
+  }
+  .cost-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .cost-box {
+    background: #10151e;
+    border: 1px solid #263245;
+    border-radius: 8px;
+    padding: 7px 6px;
+    text-align: center;
+    font-size: 11px;
+  }
+  .cost-box .lbl { color: #94a3b8; font-size: 10px; display: block; margin-bottom: 2px; }
+  .cost-box.ok { border-color: #2f7d5b; color: #86efac; }
+  .cost-box.no { border-color: #6b2b34; color: #fca5a5; }
+  .shop-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    background: #10151e;
+    border: 1px solid #263245;
+    border-radius: 8px;
+    margin-bottom: 6px;
+  }
+  .shop-info { font-size: 11.5px; }
+  .shop-info b { color: #f1f5f9; display: block; }
+  .shop-info span { color: #94a3b8; font-size: 10.5px; }
+  .shop-buy {
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 7px;
+    border: 1px solid #4f79b0;
+    background: #233b5d;
+    color: #e2e8f0;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .shop-buy:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    border-color: #334155;
+    background: #1c2432;
+  }
+
+  /* DEV TOOLS bar */
+  #dev-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+    background: #0d1118;
+    border-top: 1px solid #222b3a;
+    font-size: 10.5px;
+    color: #7e8da3;
+  }
+  #dev-label { font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }
+  .dev-btns { display: flex; gap: 5px; }
+  .dev-btn {
+    background: #1a2230;
+    color: #cbd5e1;
+    border: 1px solid #2e3b4e;
+    border-radius: 5px;
+    padding: 4px 7px;
+    font-family: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .dev-btn:active { background: #2b384e; }
+  .dev-btn.reset { color: #fca5a5; border-color: #5c2a30; }
+</style>
+</head>
+<body>
+
+<div id="game-shell">
+  <div id="hud-top">
+    <div class="hud-left">
+      <span id="phase-badge">CAVE</span>
+      <span id="clock-text">06:00</span>
+      <span id="inj-badge">INJ</span>
+    </div>
+    <div class="hud-right">
+      <span class="stat-pill">coins <b id="ui-coins">0</b></span>
+      <span class="stat-pill shard">shards <b id="ui-shards">0</b></span>
+      <span class="stat-pill cred">cred <b id="ui-cred">0</b></span>
+      <button id="mute-btn" type="button" aria-label="Toggle audio">🔊</button>
+    </div>
+  </div>
+
+  <div id="hud-meters">
+    <div class="meter-col">
+      <div class="meter-label"><span>HP</span><span id="hp-text">100/100</span></div>
+      <div class="meter-track"><div id="hp-fill" class="meter-fill"></div></div>
+    </div>
+    <div class="meter-col">
+      <div class="meter-label"><span>DAYLIGHT</span><span id="day-text">06:00 → 22:00</span></div>
+      <div class="meter-track"><div id="clock-fill" class="meter-fill"></div></div>
+    </div>
+  </div>
+
+  <div id="stage-wrap">
+    <div id="text-stage"></div>
+    <canvas id="game-canvas"></canvas>
+    <div id="toast"></div>
+  </div>
+
+  <div id="live-log"></div>
+
+  <div id="controls">
+    <form id="parser-row" autocomplete="off">
+      <input id="cmd-input" type="text" placeholder="Type a command (help, look, take, work, sleep)..." aria-label="Command input">
+      <button id="cmd-send" type="submit">RUN</button>
+    </form>
+
+    <div id="action-row">
+      <button id="btn-act-1" class="k-btn primary" type="button"><span class="k-btn-col"><span>WORK</span><span class="sub">+coins</span></span></button>
+      <button id="btn-act-2" class="k-btn gold" type="button"><span class="k-btn-col"><span>EVOLVE</span><span class="sub">upgrade</span></span></button>
+      <button id="btn-act-3" class="k-btn" type="button"><span class="k-btn-col"><span>SHOP</span><span class="sub">gear</span></span></button>
+      <button id="btn-act-4" class="k-btn danger" type="button"><span class="k-btn-col"><span>NIGHT</span><span class="sub">descend</span></span></button>
+    </div>
+
+    <div id="move-row">
+      <button id="btn-left" class="k-btn" type="button">←</button>
+      <button id="btn-right" class="k-btn" type="button">→</button>
+      <button id="btn-jump" class="k-btn primary" type="button">JUMP</button>
+      <button id="btn-main" class="k-btn danger" type="button">ATK</button>
+      <button id="btn-wrap" class="k-btn heal" type="button"><span class="k-btn-col"><span>WRAP</span><span class="sub" id="wrap-count">0</span></span></button>
+      <button id="btn-dash" class="k-btn gold" type="button">DASH</button>
+    </div>
+  </div>
+
+  <!-- EVOLVE Modal -->
+  <div id="evolve-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">EVOLVE</span>
+        <button class="modal-close" type="button" data-close="evolve-modal">CLOSE</button>
+      </div>
+      <div id="evolve-body"></div>
+    </div>
+  </div>
+
+  <!-- SHOP Modal -->
+  <div id="shop-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">SHOP</span>
+        <button class="modal-close" type="button" data-close="shop-modal">CLOSE</button>
+      </div>
+      <div id="shop-body"></div>
+    </div>
+  </div>
+
+  <div id="dev-bar">
+    <span id="dev-label">DEV TOOLS: v0.7.0</span>
+    <div class="dev-btns">
+      <button id="dev-plus" class="dev-btn" type="button">+999</button>
+      <button id="dev-skip" class="dev-btn" type="button">Skip Tier</button>
+      <button id="dev-reset" class="dev-btn reset" type="button">Reset</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     CONFIG & UNLOCKS (era-less single-engine feature flags)
+     Internal tier numbers (1..18, extensible to 46+) NEVER
+     appear in visible player text.
+     ========================================================= */
+  const VERSION = 'v0.7.0';
+  const SAVE_KEY = 'alter_ego_unified_v070';
+  const MAX_TIER = 18;
+
+  const UNLOCK = {
+    dayWork: 2,
+    nightLoop: 3,
+    actionBtns: 4,
+    meters: 5,
+    liveLog: 6,
+    evolve: 7,
+    shop: 8,
+    audioSine: 9,
+    deepNight: 10,
+    canvasMono: 11,
+    canvasPaper: 12,
+    sideView: 13,
+    platforms: 14,
+    crates: 15,
+    dayScroll: 16,
+    audioTri: 17,
+    comboDash: 18
+  };
+
+  // One-shift-per-tier progression definitions
+  const EVOLVE_STEPS = {
+    1:  { name: 'Kindle the Routine',   hint: 'A steady daylight rhythm opens beyond the cave.', coins: 0,   shards: 0, cred: 0 },
+    2:  { name: 'Step Into the Dark',   hint: 'Something stirs once the sun drops.',             coins: 12,  shards: 0, cred: 1 },
+    3:  { name: 'Shape the Controls',   hint: 'Quick actions take form beneath your hands.',     coins: 24,  shards: 1, cred: 2 },
+    4:  { name: 'Read the Pulse',       hint: 'Vitality and daylight settle into clear bars.',   coins: 36,  shards: 2, cred: 3 },
+    5:  { name: 'Keep the Chronicle',   hint: 'A live scroll preserves every strike and step.',  coins: 48,  shards: 3, cred: 4 },
+    6:  { name: 'Open the Forge Mind',  hint: 'A dedicated evolution panel unlocks.',            coins: 60,  shards: 4, cred: 5 },
+    7:  { name: 'Raise the Stall',      hint: 'A daylight merchant opens for business.',         coins: 80,  shards: 5, cred: 6 },
+    8:  { name: 'Hear the Hollow',      hint: 'Quiet tones answer every motion.',                coins: 100, shards: 6, cred: 8 },
+    9:  { name: 'Pack Bandages',        hint: 'Deeper hollows await; carry field wraps.',        coins: 125, shards: 8, cred: 10 },
+    10: { name: 'Sketch the Silhouette',hint: 'Ink gathers into a fragile world.',               coins: 155, shards: 10, cred: 12 },
+    11: { name: 'Warm the Parchment',   hint: 'Soft paper grain steadies the canvas.',           coins: 185, shards: 12, cred: 14 },
+    12: { name: 'Break the Horizon',    hint: 'Step freely left, right, and skyward.',           coins: 220, shards: 15, cred: 17 },
+    13: { name: 'Lift the Ledges',      hint: 'High walkways appear across day and night.',      coins: 260, shards: 18, cred: 20 },
+    14: { name: 'Stock the Crates',     hint: 'Timber supply crates can be smashed for loot.',   coins: 310, shards: 22, cred: 24 },
+    15: { name: 'Extend the Street',    hint: 'The daylight path stretches to new cottages.',    coins: 370, shards: 26, cred: 28 },
+    16: { name: 'Deepen the Tone',      hint: 'Warmer resonance fills every leap and clash.',    coins: 440, shards: 30, cred: 33 },
+    17: { name: 'Master the Flurry',    hint: 'Three-hit combos, quick dash, and a grave foe.',  coins: 520, shards: 36, cred: 40 }
+  };
+
+  const SHOP_ITEMS = [
+    { id: 'wpn_iron',  kind: 'weapon', name: 'Iron Blade',    desc: '+8 ATK',           cost: 35,  atk: 8 },
+    { id: 'wpn_honed', kind: 'weapon', name: 'Honed Edge',    desc: '+16 ATK',          cost: 120, atk: 16 },
+    { id: 'wpn_dusk',  kind: 'weapon', name: 'Dusk Cleaver',  desc: '+28 ATK',          cost: 280, atk: 28 },
+    { id: 'arm_vest',  kind: 'armor',  name: 'Woven Vest',    desc: '+25 max HP',       cost: 40,  hp: 25 },
+    { id: 'arm_plate', kind: 'armor',  name: 'Plate Harness', desc: '+60 max HP',       cost: 160, hp: 60 },
+    { id: 'wrap',      kind: 'wrap',   name: 'WRAP',          desc: 'Restores 45 HP',   cost: 18 }
+  ];
+
+  const NPC_LINES = [
+    'Morning air feels sharper today.',
+    'Timber crates stacked by the lane again.',
+    'Heard heavy footsteps past midnight.',
+    'Door to the stall stays open till dusk.',
+    'Watch your footing on the high beams.'
+  ];
+
+  function fmtCu(n) {
+    return Math.floor(Number(n) || 0).toString();
+  }
+
+  function fmtClock(mins) {
+    const m = Math.max(0, Math.min(24 * 60 - 1, Math.floor(mins)));
+    const hh = String(Math.floor(m / 60)).padStart(2, '0');
+    const mm = String(m % 60).padStart(2, '0');
+    return hh + ':' + mm;
+  }
+
+  function has(flag) {
+    return state.tier >= UNLOCK[flag];
+  }
+
+  /* =========================================================
+     SINGLE CONTINUOUS STATE (extensible straight to T46+)
+     ========================================================= */
+  function createDefaultState() {
+    return {
+      version: VERSION,
+      tier: 1,
+      phase: 'day',       // 'day' | 'night'
+      dayNum: 1,
+      clock: 6 * 60,      // 06:00 -> 22:00 (360..1320)
+      coins: 0,
+      shards: 0,
+      cred: 0,
+      unbankedCoins: 0,
+      unbankedShards: 0,
+      hp: 100,
+      maxHp: 100,
+      atk: 12,
+      injured: false,
+      wraps: 1,
+      owned: {},
+      muted: false,
+      // Cave text puzzle flags (T1)
+      cave: { torchTaken: false, boulderPushed: false, flaskTried: false, looked: false },
+      // Night encounter (text & canvas shared)
+      nightDepth: 0,
+      nightCleared: false,
+      bossDefeated: false,
+      enemy: null,        // text-mode enemy
+      // Live logs
+      textLines: [],
+      logLines: [],
+      // Extensible placeholder buckets for future milestones
+      meta: { totalClears: 0, totalDash: 0 }
+    };
+  }
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.tier === 'number') {
+          const base = createDefaultState();
+          return Object.assign(base, parsed, {
+            cave: Object.assign(base.cave, parsed.cave || {}),
+            owned: parsed.owned || {},
+            meta: Object.assign(base.meta, parsed.meta || {})
+          });
+        }
+      }
+    } catch (e) {}
+    return createDefaultState();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function effectiveMaxHp() {
+    return state.injured ? Math.max(40, Math.round(state.maxHp * 0.8)) : state.maxHp;
+  }
+
+  /* =========================================================
+     ONE SHARED AudioContext (unlocks at T9, sine -> triangle T17)
+     ========================================================= */
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!has('audioSine')) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        try { audioCtx = new AC(); } catch (e) { return null; }
+      }
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, dur, vol, slideTo) {
+    if (!has('audioSine') || state.muted) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const isWarm = has('audioTri');
+      osc.type = isWarm ? 'triangle' : 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(Math.max(40, slideTo), now + dur);
+      const peak = (isWarm ? vol * 1.45 : vol) * 0.9;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    } catch (e) {}
+  }
+
+  function sfx(kind) {
+    if (kind === 'click')  playTone(420, 0.05, 0.06, 320);
+    if (kind === 'coin')   playTone(680, 0.11, 0.09, 980);
+    if (kind === 'jump')   playTone(230, 0.12, 0.08, 420);
+    if (kind === 'hit')    playTone(170, 0.10, 0.12, 68);
+    if (kind === 'hurt')   playTone(140, 0.18, 0.13, 55);
+    if (kind === 'crate')  playTone(260, 0.09, 0.10, 110);
+    if (kind === 'dash')   playTone(510, 0.10, 0.08, 190);
+    if (kind === 'wrap')   playTone(380, 0.22, 0.09, 590);
+    if (kind === 'evolve') {
+      playTone(330, 0.20, 0.10, 440);
+      setTimeout(function () { playTone(520, 0.28, 0.11, 660); }, 110);
+    }
+    if (kind === 'boss')   playTone(110, 0.32, 0.14, 52);
+  }
+
+  /* =========================================================
+     DOM REFS
+     ========================================================= */
+  const elPhaseBadge = document.getElementById('phase-badge');
+  const elClockText  = document.getElementById('clock-text');
+  const elInjBadge   = document.getElementById('inj-badge');
+  const elCoins      = document.getElementById('ui-coins');
+  const elShards     = document.getElementById('ui-shards');
+  const elCred       = document.getElementById('ui-cred');
+  const elMuteBtn    = document.getElementById('mute-btn');
+  const elHudMeters  = document.getElementById('hud-meters');
+  const elHpText     = document.getElementById('hp-text');
+  const elHpFill     = document.getElementById('hp-fill');
+  const elDayText    = document.getElementById('day-text');
+  const elClockFill  = document.getElementById('clock-fill');
+  const elStageWrap  = document.getElementById('stage-wrap');
+  const elTextStage  = document.getElementById('text-stage');
+  const elCanvas     = document.getElementById('game-canvas');
+  const elLiveLog    = document.getElementById('live-log');
+  const elToast      = document.getElementById('toast');
+  const elParserRow  = document.getElementById('parser-row');
+  const elCmdInput   = document.getElementById('cmd-input');
+  const elActionRow  = document.getElementById('action-row');
+  const elMoveRow    = document.getElementById('move-row');
+  const elWrapCount  = document.getElementById('wrap-count');
+
+  const btnAct1 = document.getElementById('btn-act-1');
+  const btnAct2 = document.getElementById('btn-act-2');
+  const btnAct3 = document.getElementById('btn-act-3');
+  const btnAct4 = document.getElementById('btn-act-4');
+  const btnLeft = document.getElementById('btn-left');
+  const btnRight = document.getElementById('btn-right');
+  const btnJump = document.getElementById('btn-jump');
+  const btnMain = document.getElementById('btn-main');
+  const btnWrap = document.getElementById('btn-wrap');
+  const btnDash = document.getElementById('btn-dash');
+
+  const elEvolveModal = document.getElementById('evolve-modal');
+  const elEvolveBody  = document.getElementById('evolve-body');
+  const elShopModal   = document.getElementById('shop-modal');
+  const elShopBody    = document.getElementById('shop-body');
+
+  const ctx = elCanvas.getContext ? elCanvas.getContext('2d') : null;
+
+  let toastTimer = null;
+  function showToast(msg, ms) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      elToast.classList.remove('show');
+    }, ms || 2200);
+  }
+
+  function pushText(msg, cls) {
+    state.textLines.push({ msg: msg, cls: cls || '' });
+    if (state.textLines.length > 48) state.textLines.shift();
+    renderTextStage();
+  }
+
+  function pushLog(msg, cls) {
+    state.logLines.push({ msg: msg, cls: cls || '' });
+    if (state.logLines.length > 30) state.logLines.shift();
+    if (!has('liveLog')) {
+      pushText(msg, cls === 'l-gold' ? 'gold' : cls === 'l-warn' ? 'warn' : cls === 'l-good' ? 'good' : 'sys');
+    }
+    renderLiveLog();
+  }
+
+  function renderTextStage() {
+    elTextStage.innerHTML = '';
+    for (let i = 0; i < state.textLines.length; i++) {
+      const line = state.textLines[i];
+      const d = document.createElement('div');
+      if (line.cls) d.className = line.cls;
+      d.textContent = line.msg;
+      elTextStage.appendChild(d);
+    }
+    elTextStage.scrollTop = elTextStage.scrollHeight;
+  }
+
+  function renderLiveLog() {
+    elLiveLog.innerHTML = '';
+    for (let i = 0; i < state.logLines.length; i++) {
+      const line = state.logLines[i];
+      const d = document.createElement('div');
+      if (line.cls) d.className = line.cls;
+      d.textContent = line.msg;
+      elLiveLog.appendChild(d);
+    }
+    elLiveLog.scrollTop = elLiveLog.scrollHeight;
+  }
+
+  /* =========================================================
+     ONE fitStage() (Android WebView safe)
+     ========================================================= */
+  let stageW = 468;
+  let stageH = 260;
+
+  function fitStage() {
+    const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 640;
+    const raw = Math.floor(vh - 42);
+    const overhead = has('sideView') ? 265 : 210;
+    stageH = Math.max(250, Math.min(340, raw - overhead));
+    elStageWrap.style.height = stageH + 'px';
+
+    const rectW = elStageWrap.clientWidth || 468;
+    stageW = Math.max(280, Math.min(478, rectW));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    elCanvas.width = Math.floor(stageW * dpr);
+    elCanvas.height = Math.floor(stageH * dpr);
+    if (ctx && ctx.setTransform) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    // Keep ground consistent
+    world.groundY = stageH - 42;
+    if (player.y > world.groundY - player.h) {
+      player.y = world.groundY - player.h;
+    }
+  }
+
+  window.addEventListener('resize', fitStage);
+  if (window.visualViewport && window.visualViewport.addEventListener) {
+    window.visualViewport.addEventListener('resize', fitStage);
+  }
+
+  /* =========================================================
+     CANVAS WORLD & PHYSICS (T11..T18)
+     vS = 205, G = 325 => apex ~64.6px
+     ========================================================= */
+  const G = 325;
+  const JUMP_V = 205;
+  const MOVE_SPEED = 158;
+  const DASH_SPEED = 390;
+
+  const world = {
+    groundY: 218,
+    widthDay: 880,
+    widthNight: 640,
+    camX: 0,
+    platforms: [],
+    crates: [],
+    enemies: [],
+    particles: [],
+    floats: [],
+    npcs: [],
+    shake: 0,
+    hitstop: 0,
+    npcCooldown: 0,
+    lastPlayerX: 60
+  };
+
+  const player = {
+    x: 72,
+    y: 184,
+    w: 18,
+    h: 34,
+    vx: 0,
+    vy: 0,
+    facing: 1,
+    grounded: true,
+    coyote: 0,
+    jumpBuf: 0,
+    atkTimer: 0,
+    atkCd: 0,
+    comboStep: 0,
+    comboWin: 0,
+    dashTimer: 0,
+    dashCd: 0,
+    invuln: 0,
+    walkT: 0
+  };
+
+  const input = { left: false, right: false };
+
+  function buildWorld() {
+    const gy = world.groundY;
+    world.platforms = [];
+    world.crates = [];
+    world.enemies = [];
+    world.npcs = [];
+    world.camX = 0;
+    player.x = 64;
+    player.y = gy - player.h;
+    player.vx = 0;
+    player.vy = 0;
+    player.grounded = true;
+    world.lastPlayerX = player.x;
+
+    if (has('platforms')) {
+      if (state.phase === 'day') {
+        world.platforms.push(
+          { x: 140, y: gy - 48, w: 96, h: 9 },
+          { x: 280, y: gy - 88, w: 90, h: 9 }
+        );
+        if (has('dayScroll')) {
+          world.platforms.push(
+            { x: 520, y: gy - 50, w: 100, h: 9 },
+            { x: 675, y: gy - 84, w: 96, h: 9 }
+          );
+        }
+      } else {
+        world.platforms.push(
+          { x: 120, y: gy - 48, w: 100, h: 9 },
+          { x: 270, y: gy - 90, w: 96, h: 9 },
+          { x: 420, y: gy - 50, w: 104, h: 9 }
+        );
+      }
+    }
+
+    if (has('crates')) {
+      if (state.phase === 'day') {
+        world.crates.push(
+          { x: 210, y: gy - 22, w: 22, h: 22, hp: 2, maxHp: 2, broken: false },
+          { x: 350, y: gy - 22, w: 22, h: 22, hp: 2, maxHp: 2, broken: false }
+        );
+        if (has('dayScroll')) {
+          world.crates.push(
+            { x: 580, y: gy - 22, w: 22, h: 22, hp: 2, maxHp: 2, broken: false },
+            { x: 760, y: gy - 22, w: 22, h: 22, hp: 2, maxHp: 2, broken: false }
+          );
+        }
+      } else {
+        world.crates.push(
+          { x: 170, y: gy - 22, w: 22, h: 22, hp: 2, maxHp: 2, broken: false },
+          { x: 315, y: gy - 112, w: 22, h: 22, hp: 2, maxHp: 2, broken: false },
+          { x: 495, y: gy - 22, w: 22, h: 22, hp: 2, maxHp: 2, broken: false }
+        );
+      }
+    }
+
+    if (state.phase === 'day' && has('dayScroll')) {
+      world.npcs.push(
+        { x: 255, y: gy - 34, lineIdx: 0, bubble: '', bubbleT: 0 },
+        { x: 640, y: gy - 34, lineIdx: 2, bubble: '', bubbleT: 0 }
+      );
+    }
+
+    if (state.phase === 'night') {
+      spawnNightWave();
+    }
+  }
+
+  function spawnNightWave() {
+    const gy = world.groundY;
+    world.enemies = [];
+    if (has('comboDash') && !state.bossDefeated) {
+      // Escalating boss encounter at max milestone tier
+      world.enemies.push({
+        id: 'boss',
+        name: 'Hollow Warden',
+        isBoss: true,
+        x: 370,
+        y: gy - 58,
+        w: 36,
+        h: 58,
+        hp: 210,
+        maxHp: 210,
+        atk: 16,
+        vx: -38,
+        dir: -1,
+        cd: 1.0,
+        hitFlash: 0,
+        telegraph: 0,
+        phase2: false
+      });
+      pushLog('A towering silhouette blocks the stone lane.', 'l-warn');
+      sfx('boss');
+      return;
+    }
+
+    const baseCount = has('deepNight') ? 3 : 2;
+    for (let i = 0; i < baseCount; i++) {
+      const hp = 32 + state.tier * 5 + i * 8;
+      world.enemies.push({
+        id: 'foe_' + i,
+        name: i % 2 === 0 ? 'Ash Stalker' : 'Stone Shade',
+        isBoss: false,
+        x: 240 + i * 115,
+        y: gy - 32,
+        w: 22,
+        h: 32,
+        hp: hp,
+        maxHp: hp,
+        atk: 6 + Math.floor(state.tier * 0.8),
+        vx: 0,
+        dir: -1,
+        cd: 0.7 + i * 0.25,
+        hitFlash: 0,
+        telegraph: 0
+      });
+    }
+  }
+
+  function spawnParticles(x, y, count, color, speed) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const sp = (speed || 90) * (0.4 + Math.random() * 0.8);
+      world.particles.push({
+        x: x,
+        y: y,
+        vx: Math.cos(ang) * sp,
+        vy: Math.sin(ang) * sp - 40,
+        life: 0.28 + Math.random() * 0.22,
+        maxLife: 0.5,
+        size: 2 + Math.random() * 2.5,
+        color: color
+      });
+    }
+  }
+
+  function addFloat(x, y, text, color) {
+    world.floats.push({ x: x, y: y, text: text, color: color || '#fde68a', life: 0.7 });
+  }
+
+  /* =========================================================
+     CORE GAMEPLAY ACTIONS
+     ========================================================= */
+  function doWork() {
+    if (state.phase !== 'day') {
+      pushLog('Rest or wake up before working.', 'l-warn');
+      return;
+    }
+    if (!has('dayWork')) {
+      pushText('> Nothing to work on yet. Try "look" or "push boulder".', 'sys');
+      return;
+    }
+    const cGain = 8 + Math.floor(state.tier * 2.4);
+    const sGain = Math.random() < (0.35 + state.tier * 0.02) ? 1 : 0;
+    const credGain = 1;
+    state.coins += cGain;
+    state.shards += sGain;
+    state.cred += credGain;
+    state.clock = Math.min(22 * 60, state.clock + 120); // +2h
+    sfx('coin');
+    pushLog('Worked shift: +' + cGain + ' coins' + (sGain ? ', +' + sGain + ' shard' : '') + ', +' + credGain + ' cred.', 'l-good');
+    if (state.clock >= 22 * 60) {
+      pushLog('Dusk settles. Night is ready.', 'l-gold');
+      showToast('Dusk settled — ready for night');
+    }
+    saveState();
+    syncUI();
+  }
+
+  function enterNight() {
+    if (state.phase === 'night') return;
+    if (!has('nightLoop')) {
+      pushText('> The tunnel is still dark and sealed.', 'sys');
+      return;
+    }
+    state.phase = 'night';
+    state.unbankedCoins = 0;
+    state.unbankedShards = 0;
+    state.nightCleared = false;
+    state.nightDepth += 1;
+    state.hp = effectiveMaxHp();
+
+    if (has('canvasMono')) {
+      buildWorld();
+    } else {
+      const hp = 28 + state.tier * 7;
+      state.enemy = {
+        name: has('deepNight') ? 'Deep Stalker' : 'Cave Shade',
+        hp: hp,
+        maxHp: hp,
+        atk: 7 + Math.floor(state.tier * 0.9)
+      };
+      pushText('> A ' + state.enemy.name + ' steps out of the dark! (ATK / WRAP / FLEE)', 'warn');
+    }
+    pushLog('Entered the night corridor.', 'l-info');
+    sfx('hit');
+    saveState();
+    syncUI();
+  }
+
+  function exitNightToDay(mode) {
+    // mode: 'wake' | 'flee' | 'ko'
+    const wasKo = mode === 'ko';
+    const wasFlee = mode === 'flee';
+
+    if (wasKo) {
+      const lostC = state.unbankedCoins;
+      const lostS = state.unbankedShards;
+      state.unbankedCoins = 0;
+      state.unbankedShards = 0;
+      state.injured = true;
+      state.phase = 'day';
+      state.dayNum += 1;
+      state.clock = 14 * 60; // 14:00 KO penalty
+      state.hp = effectiveMaxHp();
+      state.enemy = null;
+      sfx('hurt');
+      pushLog('Knocked out! Lost ' + lostC + ' coins, ' + lostS + ' shards. Woke INJ at 14:00.', 'l-warn');
+      showToast('Woke up INJ at 14:00');
+    } else if (wasFlee) {
+      const keptC = Math.floor(state.unbankedCoins * 0.5);
+      const keptS = Math.floor(state.unbankedShards * 0.5);
+      state.coins += keptC;
+      state.shards += keptS;
+      state.unbankedCoins = 0;
+      state.unbankedShards = 0;
+      state.phase = 'day';
+      state.dayNum += 1;
+      state.clock = 6 * 60;
+      state.hp = effectiveMaxHp();
+      state.enemy = null;
+      sfx('click');
+      pushLog('Fled back to morning. Banked ' + keptC + ' coins, ' + keptS + ' shards.', 'l-info');
+      showToast('Fled — banked ' + keptC + ' coins');
+    } else {
+      state.coins += state.unbankedCoins;
+      state.shards += state.unbankedShards;
+      const bankedC = state.unbankedCoins;
+      const bankedS = state.unbankedShards;
+      state.unbankedCoins = 0;
+      state.unbankedShards = 0;
+      state.injured = false;
+      state.phase = 'day';
+      state.dayNum += 1;
+      state.clock = 6 * 60;
+      state.hp = effectiveMaxHp();
+      state.enemy = null;
+      sfx('coin');
+      pushLog('Morning breaks. Banked ' + bankedC + ' coins, ' + bankedS + ' shards.', 'l-gold');
+      showToast('Morning — banked ' + bankedC + ' coins');
+    }
+
+    if (has('canvasMono')) {
+      buildWorld();
+    }
+    saveState();
+    syncUI();
+  }
+
+  function useWrap() {
+    if (state.wraps <= 0) {
+      showToast('No WRAP left');
+      return;
+    }
+    const max = effectiveMaxHp();
+    if (state.hp >= max && !state.injured) {
+      showToast('HP already full');
+      return;
+    }
+    state.wraps -= 1;
+    state.injured = false;
+    state.hp = Math.min(state.maxHp, state.hp + 45);
+    sfx('wrap');
+    pushLog('Used WRAP (+45 HP).', 'l-good');
+    if (has('canvasMono')) {
+      addFloat(player.x + 9, player.y - 8, '+45', '#86efac');
+      spawnParticles(player.x + 9, player.y + 16, 10, '#86efac', 70);
+    }
+    saveState();
+    syncUI();
+  }
+
+  function doTextAttack() {
+    if (state.phase !== 'night' || !state.enemy) {
+      pushLog('Nothing here to strike.', 'l-info');
+      return;
+    }
+    const dmg = state.atk + Math.floor(Math.random() * 5);
+    state.enemy.hp -= dmg;
+    sfx('hit');
+    if (state.enemy.hp <= 0) {
+      const c = 14 + state.tier * 4;
+      const s = 1 + (has('deepNight') ? 1 : 0);
+      state.unbankedCoins += c;
+      state.unbankedShards += s;
+      state.cred += 1;
+      state.meta.totalClears += 1;
+      state.nightCleared = true;
+      pushLog('Defeated ' + state.enemy.name + '! Found ' + c + ' coins, ' + s + ' shard.', 'l-gold');
+      state.enemy = null;
+      showToast('Cleared — WAKE UP to bank');
+    } else {
+      const edmg = Math.max(2, state.enemy.atk - Math.floor(Math.random() * 3));
+      state.hp -= edmg;
+      pushLog('Struck for ' + dmg + '. Took ' + edmg + ' dmg.', 'l-warn');
+      if (state.hp <= 0) {
+        state.hp = 0;
+        exitNightToDay('ko');
+        return;
+      }
+    }
+    saveState();
+    syncUI();
+  }
+
+  function triggerMainAction() {
+    if (has('canvasMono')) {
+      if (state.phase === 'day') {
+        // INTERACT: check cottages, else work shift
+        if (has('dayScroll')) {
+          if (Math.abs(player.x - 165) < 55) { openShopModal(); return; }
+          if (Math.abs(player.x - 735) < 55) { openEvolveModal(); return; }
+        }
+        // Smash nearby crate on day side-view
+        if (performMeleeSwing(true)) return;
+        doWork();
+      } else {
+        performMeleeSwing(false);
+      }
+      return;
+    }
+    if (state.phase === 'day') doWork();
+    else doTextAttack();
+  }
+
+  function performMeleeSwing(crateOnly) {
+    if (player.atkCd > 0) return false;
+    let mult = 1.0;
+    let reach = 44;
+    if (has('comboDash')) {
+      player.comboStep = player.comboWin > 0 ? (player.comboStep % 3) + 1 : 1;
+      player.comboWin = 0.58;
+      if (player.comboStep === 2) { mult = 1.25; reach = 48; }
+      if (player.comboStep === 3) { mult = 1.65; reach = 56; }
+    } else {
+      player.comboStep = 1;
+    }
+    player.atkTimer = 0.16;
+    player.atkCd = has('comboDash') ? 0.18 : 0.24;
+    sfx('hit');
+
+    const hx = player.facing > 0 ? player.x + player.w : player.x - reach;
+    const hy = player.y - 6;
+    const hw = reach;
+    const hh = player.h + 12;
+
+    let hitAny = false;
+
+    // Smashable Supply Crates (even post-clear!)
+    for (let i = 0; i < world.crates.length; i++) {
+      const c = world.crates[i];
+      if (c.broken) continue;
+      if (hx < c.x + c.w && hx + hw > c.x && hy < c.y + c.h && hy + hh > c.y) {
+        c.hp -= 1;
+        hitAny = true;
+        sfx('crate');
+        spawnParticles(c.x + 11, c.y + 11, 7, '#d6b47c', 85);
+        if (c.hp <= 0) {
+          c.broken = true;
+          const loot = 6 + Math.floor(state.tier * 1.4);
+          if (state.phase === 'night') state.unbankedCoins += loot;
+          else state.coins += loot;
+          addFloat(c.x + 4, c.y - 8, '+' + loot, '#fde68a');
+          pushLog('Smashed crate: +' + loot + ' coins.', 'l-gold');
+          saveState();
+          syncUI();
+        }
+      }
+    }
+
+    if (crateOnly) return hitAny;
+
+    // Enemies
+    for (let i = world.enemies.length - 1; i >= 0; i--) {
+      const e = world.enemies[i];
+      if (hx < e.x + e.w && hx + hw > e.x && hy < e.y + e.h && hy + hh > e.y) {
+        const dmg = Math.round(state.atk * mult);
+        e.hp -= dmg;
+        e.hitFlash = 0.14;
+        e.vx = player.facing * (e.isBoss ? 70 : 140);
+        world.hitstop = 0.035;
+        world.shake = e.isBoss && player.comboStep === 3 ? 6 : 3.5;
+        hitAny = true;
+        spawnParticles(e.x + e.w * 0.5, e.y + e.h * 0.5, 8, e.isBoss ? '#c084fc' : '#f87171', 110);
+        addFloat(e.x + e.w * 0.3, e.y - 6, String(dmg), player.comboStep === 3 ? '#fef08a' : '#ffffff');
+
+        if (e.isBoss && !e.phase2 && e.hp > 0 && e.hp <= e.maxHp * 0.5) {
+          e.phase2 = true;
+          e.atk += 5;
+          pushLog('The Hollow Warden surges with heavier force!', 'l-warn');
+          showToast('Warden intensifies!');
+        }
+
+        if (e.hp <= 0) {
+          const c = e.isBoss ? 120 : 14 + state.tier * 3;
+          const s = e.isBoss ? 10 : (Math.random() < 0.65 ? 1 : 0);
+          state.unbankedCoins += c;
+          state.unbankedShards += s;
+          state.cred += e.isBoss ? 8 : 1;
+          state.meta.totalClears += 1;
+          if (e.isBoss) {
+            state.bossDefeated = true;
+            pushLog('Hollow Warden defeated! +' + c + ' coins, +' + s + ' shards.', 'l-gold');
+            showToast('Cleared! WAKE UP to claim rewards.');
+            sfx('evolve');
+          } else {
+            pushLog('Felled ' + e.name + ': +' + c + ' coins' + (s ? ', +' + s + ' shard' : '') + '.', 'l-gold');
+          }
+          world.enemies.splice(i, 1);
+          if (world.enemies.length === 0) {
+            state.nightCleared = true;
+            pushLog('Corridor clear. WAKE UP when ready.', 'l-good');
+          }
+          saveState();
+          syncUI();
+        }
+      }
+    }
+    return hitAny;
+  }
+
+  function triggerDash() {
+    if (!has('comboDash') || player.dashCd > 0) return;
+    player.dashTimer = 0.18;
+    player.dashCd = 0.85;
+    player.invuln = 0.28;
+    state.meta.totalDash += 1;
+    sfx('dash');
+    spawnParticles(player.x + 9, player.y + 18, 9, '#cbd5e1', 85);
+  }
+
+  /* =========================================================
+     TEXT PARSER (T1+, always functional)
+     ========================================================= */
+  function runCommand(raw) {
+    const cmd = (raw || '').trim().toLowerCase();
+    if (!cmd) return;
+    pushText('> ' + cmd, 'echo');
+
+    if (cmd.indexOf('flask') !== -1 && (cmd.indexOf('get') !== -1 || cmd.indexOf('take') !== -1)) {
+      state.cave.flaskTried = true;
+      pushText('You can\'t get ye flask. The stone laughs softly.', 'warn');
+      saveState();
+      return;
+    }
+
+    if (cmd === 'help' || cmd === '?') {
+      pushText('Commands: look, take torch, push boulder, go, work, sleep, wake, flee, atk, wrap, shop, evolve', 'sys');
+      return;
+    }
+
+    if (cmd === 'look' || cmd === 'l') {
+      state.cave.looked = true;
+      if (state.phase === 'night' && state.enemy) {
+        pushText('A ' + state.enemy.name + ' waits in the corridor. HP ' + state.enemy.hp + '/' + state.enemy.maxHp + '.', 'warn');
+      } else if (state.tier === 1) {
+        pushText(
+          'Cold stone surrounds you. A faint draft slips past a heavy boulder.' +
+          (state.cave.torchTaken ? ' Your small torch lights the floor.' : ' A dull torch rests near the wall.') +
+          (state.cave.boulderPushed ? ' The boulder has shifted aside — type "go" to step out.' : ''),
+          'sys'
+        );
+      } else {
+        pushText('Phase: ' + state.phase.toUpperCase() + ' | Time: ' + fmtClock(state.clock) + ' | coins: ' + fmtCu(state.coins) + ', shards: ' + fmtCu(state.shards) + ', cred: ' + fmtCu(state.cred), 'sys');
+      }
+      saveState();
+      return;
+    }
+
+    if (cmd.indexOf('take') === 0 || cmd.indexOf('get') === 0) {
+      if (!state.cave.torchTaken) {
+        state.cave.torchTaken = true;
+        state.coins += 5;
+        sfx('coin');
+        pushText('You take the dull torch. Beneath it glint 5 coins.', 'good');
+      } else {
+        pushText('Nothing else loose to take here.', 'sys');
+      }
+      saveState();
+      syncUI();
+      return;
+    }
+
+    if (cmd.indexOf('push') === 0 || cmd.indexOf('move') === 0) {
+      if (!state.cave.boulderPushed) {
+        state.cave.boulderPushed = true;
+        state.cred += 1;
+        pushText('You lean in and shove the boulder aside. Pale daylight spills through. Type "go".', 'good');
+      } else {
+        pushText('The boulder is already clear.', 'sys');
+      }
+      saveState();
+      syncUI();
+      return;
+    }
+
+    if (cmd === 'go' || cmd === 'out' || cmd === 'exit') {
+      if (state.tier === 1 && state.cave.boulderPushed) {
+        advanceTier();
+        pushText('You step out into open air. A daylight rhythm begins.', 'gold');
+        return;
+      }
+      if (state.tier === 1) {
+        pushText('A heavy boulder blocks the passage. Try "push boulder".', 'sys');
+        return;
+      }
+      pushText('The path outside is open.', 'sys');
+      return;
+    }
+
+    if (cmd === 'work') { doWork(); return; }
+    if (cmd === 'sleep' || cmd === 'night') { enterNight(); return; }
+    if (cmd === 'wake' || cmd === 'wake up') { exitNightToDay('wake'); return; }
+    if (cmd === 'flee' || cmd === 'run') { exitNightToDay('flee'); return; }
+    if (cmd === 'atk' || cmd === 'attack' || cmd === 'hit') { triggerMainAction(); return; }
+    if (cmd === 'wrap' || cmd === 'heal') { useWrap(); return; }
+    if (cmd === 'shop' && has('shop')) { openShopModal(); return; }
+    if (cmd === 'evolve' && has('evolve')) { openEvolveModal(); return; }
+
+    pushText('Nothing answers "' + cmd + '". Try "help".', 'sys');
+  }
+
+  /* =========================================================
+     TIER PROGRESSION (one shift per tier, seamless)
+     ========================================================= */
+  function advanceTier() {
+    if (state.tier >= MAX_TIER) {
+      showToast('More ahead in the next update.');
+      return;
+    }
+    const prevCanvas = has('canvasMono');
+    const prevSide = has('sideView');
+    state.tier += 1;
+    sfx('evolve');
+
+    // Contextual one-line arrival hint (no tier numbers, no forbidden labels)
+    const msgMap = {
+      2:  'Daylight work opens. Clock runs 06:00 → 22:00.',
+      3:  'Night falls deeper now. WAKE UP or FLEE to return.',
+      4:  'Quick action buttons appear below.',
+      5:  'Vitality and daylight bars settle overhead.',
+      6:  'A dedicated chronicle strip stays open below the stage.',
+      7:  'The EVOLVE panel is now available.',
+      8:  'A daylight SHOP stall opens for gear and WRAP.',
+      9:  'Soft tones awaken. Mute toggle stays top-right.',
+      10: 'Deeper hollows open. Carry WRAP into the dark.',
+      11: 'Ink gathers into a fragile sketch inside the stage.',
+      12: 'The sketch warms gently to soft parchment.',
+      13: 'Side-view movement and JUMP unlock.',
+      14: 'Walkable ledges rise across day and night.',
+      15: 'Timber supply crates can be smashed for coins.',
+      16: 'The daylight street extends to cottages and townsfolk.',
+      17: 'Warmer resonance deepens every jump and strike.',
+      18: '3-hit combo, DASH, and a towering foe await.'
+    };
+    const m = msgMap[state.tier];
+    if (m) pushLog(m, 'l-gold');
+
+    if (has('canvasMono') && (!prevCanvas || !prevSide || state.tier === 14 || state.tier === 15 || state.tier === 16 || state.tier === 18)) {
+      buildWorld();
+    }
+    saveState();
+    fitStage();
+    syncUI();
+  }
+
+  /* =========================================================
+     EVOLVE & SHOP MODALS
+     ========================================================= */
+  function openEvolveModal() {
+    if (!has('evolve')) return;
+    renderEvolveModal();
+    elEvolveModal.classList.add('open');
+  }
+
+  function renderEvolveModal() {
+    const step = EVOLVE_STEPS[state.tier];
+    if (!step) {
+      elEvolveBody.innerHTML =
+        '<div class="evolve-desc">You have awakened everything currently reachable in this stretch.</div>' +
+        '<div class="evolve-desc" style="color:#94a3b8;">More ahead in the next update.</div>';
+      return;
+    }
+    const okC = state.coins >= step.coins;
+    const okS = state.shards >= step.shards;
+    const okCr = state.cred >= step.cred;
+    const canBuy = okC && okS && okCr;
+
+    elEvolveBody.innerHTML =
+      '<div class="evolve-desc"><b style="color:#fde68a;font-size:13px;">' + step.name + '</b><br>' + step.hint + '</div>' +
+      '<div class="cost-grid">' +
+        '<div class="cost-box ' + (okC ? 'ok' : 'no') + '"><span class="lbl">coins</span>' + fmtCu(state.coins) + ' / ' + step.coins + '</div>' +
+        '<div class="cost-box ' + (okS ? 'ok' : 'no') + '"><span class="lbl">shards</span>' + fmtCu(state.shards) + ' / ' + step.shards + '</div>' +
+        '<div class="cost-box ' + (okCr ? 'ok' : 'no') + '"><span class="lbl">cred</span>' + fmtCu(state.cred) + ' / ' + step.cred + '</div>' +
+      '</div>' +
+      '<button id="btn-do-evolve" class="k-btn gold" style="width:100%;" type="button" ' + (canBuy ? '' : 'disabled') + '>EVOLVE</button>';
+
+    const doBtn = document.getElementById('btn-do-evolve');
+    if (doBtn) {
+      doBtn.onclick = function () {
+        if (!canBuy) return;
+        state.coins -= step.coins;
+        state.shards -= step.shards;
+        state.cred -= step.cred;
+        advanceTier();
+        elEvolveModal.classList.remove('open');
+      };
+    }
+  }
+
+  function openShopModal() {
+    if (!has('shop')) return;
+    if (state.phase !== 'day') {
+      showToast('SHOP is open during Day');
+      return;
+    }
+    renderShopModal();
+    elShopModal.classList.add('open');
+  }
+
+  function renderShopModal() {
+    let html = '';
+    for (let i = 0; i < SHOP_ITEMS.length; i++) {
+      const it = SHOP_ITEMS[i];
+      const owned = it.kind !== 'wrap' && !!state.owned[it.id];
+      const canBuy = !owned && state.coins >= it.cost;
+      html +=
+        '<div class="shop-item">' +
+          '<div class="shop-info"><b>' + it.name + (it.kind === 'wrap' ? ' (' + state.wraps + ')' : '') + '</b><span>' + it.desc + '</span></div>' +
+          '<button class="shop-buy" data-item="' + it.id + '" type="button" ' + (canBuy ? '' : 'disabled') + '>' +
+          (owned ? 'OWNED' : it.cost + ' coins') + '</button>' +
+        '</div>';
+    }
+    elShopBody.innerHTML = html;
+    const btns = elShopBody.querySelectorAll('.shop-buy');
+    for (let i = 0; i < btns.length; i++) {
+      btns[i].onclick = function () {
+        const id = this.getAttribute('data-item');
+        const item = SHOP_ITEMS.find(function (x) { return x.id === id; });
+        if (!item || state.coins < item.cost) return;
+        if (item.kind !== 'wrap' && state.owned[item.id]) return;
+        state.coins -= item.cost;
+        if (item.kind === 'wrap') {
+          state.wraps += 1;
+        } else {
+          state.owned[item.id] = true;
+          if (item.atk) state.atk = 12 + item.atk;
+          if (item.hp) {
+            state.maxHp = 100 + item.hp;
+            state.hp = effectiveMaxHp();
+          }
+        }
+        sfx('coin');
+        pushLog('Bought ' + item.name + '.', 'l-good');
+        saveState();
+        syncUI();
+        renderShopModal();
+      };
+    }
+  }
+
+  /* =========================================================
+     UI SYNC (additive, never deletes/teleports existing slots)
+     ========================================================= */
+  function syncUI() {
+    elPhaseBadge.textContent = state.tier === 1 ? 'CAVE' : (state.phase === 'day' ? 'DAY ' + state.dayNum : 'NIGHT');
+    elPhaseBadge.className = state.phase === 'night' ? 'night' : '';
+    elClockText.textContent = fmtClock(state.clock);
+    elInjBadge.style.display = state.injured ? 'inline-block' : 'none';
+
+    elCoins.textContent = fmtCu(state.coins + (state.phase === 'night' ? state.unbankedCoins : 0));
+    elShards.textContent = fmtCu(state.shards + (state.phase === 'night' ? state.unbankedShards : 0));
+    elCred.textContent = fmtCu(state.cred);
+
+    // Mute button stays visible forever once unlocked
+    elMuteBtn.style.display = has('audioSine') ? 'inline-block' : 'none';
+    elMuteBtn.textContent = state.muted ? '🔇' : '🔊';
+
+    // Meters
+    elHudMeters.style.display = has('meters') ? 'flex' : 'none';
+    const maxHp = effectiveMaxHp();
+    const hpPct = Math.max(0, Math.min(100, (state.hp / Math.max(1, maxHp)) * 100));
+    elHpText.textContent = Math.max(0, Math.round(state.hp)) + '/' + maxHp;
+    elHpFill.style.width = hpPct + '%';
+
+    const dayPct = Math.max(0, Math.min(100, ((state.clock - 360) / (960)) * 100));
+    elDayText.textContent = state.phase === 'day' ? '06:00 → 22:00' : 'NIGHT';
+    elClockFill.style.width = (state.phase === 'day' ? dayPct : 100) + '%';
+    elClockFill.style.background = state.phase === 'day' ? '#eab308' : '#7c3aed';
+
+    // Live Log
+    elLiveLog.style.display = has('liveLog') ? 'block' : 'none';
+
+    // Stage polarity: text fades cleanly into canvas INSIDE same dark shell
+    const showCanvas = has('canvasMono');
+    elCanvas.style.opacity = showCanvas ? '1' : '0';
+    elCanvas.style.pointerEvents = showCanvas ? 'auto' : 'none';
+    elTextStage.style.opacity = showCanvas ? '0' : '1';
+    elTextStage.style.pointerEvents = showCanvas ? 'none' : 'auto';
+
+    // Action row (T4+)
+    elActionRow.style.display = has('actionBtns') ? 'grid' : 'none';
+    if (state.phase === 'day') {
+      btnAct1.innerHTML = '<span class="k-btn-col"><span>WORK</span><span class="sub">+coins</span></span>';
+      btnAct1.className = 'k-btn primary';
+      btnAct2.innerHTML = '<span class="k-btn-col"><span>EVOLVE</span><span class="sub">' + (has('evolve') ? 'open' : 'locked') + '</span></span>';
+      btnAct2.className = has('evolve') ? 'k-btn gold' : 'k-btn muted-slot';
+      btnAct3.innerHTML = '<span class="k-btn-col"><span>SHOP</span><span class="sub">' + (has('shop') ? 'open' : 'locked') + '</span></span>';
+      btnAct3.className = has('shop') ? 'k-btn' : 'k-btn muted-slot';
+      btnAct4.innerHTML = '<span class="k-btn-col"><span>NIGHT</span><span class="sub">descend</span></span>';
+      btnAct4.className = 'k-btn danger';
+    } else {
+      btnAct1.innerHTML = '<span class="k-btn-col"><span>ATK</span><span class="sub">strike</span></span>';
+      btnAct1.className = 'k-btn danger';
+      btnAct2.innerHTML = '<span class="k-btn-col"><span>WRAP</span><span class="sub">' + state.wraps + '</span></span>';
+      btnAct2.className = has('deepNight') ? 'k-btn heal' : 'k-btn muted-slot';
+      btnAct3.innerHTML = '<span class="k-btn-col"><span>FLEE</span><span class="sub">half loot</span></span>';
+      btnAct3.className = 'k-btn';
+      btnAct4.innerHTML = '<span class="k-btn-col"><span>WAKE UP</span><span class="sub">day</span></span>';
+      btnAct4.className = 'k-btn primary';
+    }
+
+    // Move row (T13+)
+    elMoveRow.style.display = has('sideView') ? 'grid' : 'none';
+    btnMain.textContent = state.phase === 'day' ? 'INTERACT' : 'ATK';
+    btnMain.className = state.phase === 'day' ? 'k-btn primary' : 'k-btn danger';
+    elWrapCount.textContent = String(state.wraps);
+    btnWrap.className = has('deepNight') ? 'k-btn heal' : 'k-btn heal muted-slot';
+    btnDash.className = has('comboDash') ? 'k-btn gold' : 'k-btn gold muted-slot';
+
+    // Compact parser once action buttons arrive, still usable
+    elParserRow.style.opacity = has('actionBtns') ? '0.88' : '1';
+  }
+
+  /* =========================================================
+     UPDATE & RENDER LOOP
+     ========================================================= */
+  let lastT = 0;
+
+  function stepPhysics(dt) {
+    if (!has('canvasMono')) return;
+    if (world.hitstop > 0) {
+      world.hitstop = Math.max(0, world.hitstop - dt);
+      return;
+    }
+
+    const gy = world.groundY;
+    const maxWorldW = state.phase === 'day'
+      ? (has('dayScroll') ? world.widthDay : stageW)
+      : world.widthNight;
+
+    // Cooldowns
+    if (player.atkTimer > 0) player.atkTimer -= dt;
+    if (player.atkCd > 0) player.atkCd -= dt;
+    if (player.comboWin > 0) player.comboWin -= dt;
+    if (player.dashCd > 0) player.dashCd -= dt;
+    if (player.invuln > 0) player.invuln -= dt;
+    if (world.shake > 0) world.shake = Math.max(0, world.shake - dt * 22);
+    if (world.npcCooldown > 0) world.npcCooldown -= dt;
+
+    if (has('sideView')) {
+      const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+      if (moveDir !== 0 && player.dashTimer <= 0) {
+        player.facing = moveDir;
+      }
+
+      if (player.dashTimer > 0) {
+        player.dashTimer -= dt;
+        player.vx = player.facing * DASH_SPEED;
+        player.vy = 0;
+        if (Math.random() < 0.7) {
+          spawnParticles(player.x + 9, player.y + 17, 1, '#94a3b8', 25);
+        }
+      } else {
+        player.vx = moveDir * MOVE_SPEED;
+        if (player.grounded) {
+          player.coyote = 0.09;
+        } else {
+          player.coyote = Math.max(0, player.coyote - dt);
+        }
+        if (player.jumpBuf > 0) {
+          player.jumpBuf = Math.max(0, player.jumpBuf - dt);
+          if (player.coyote > 0) {
+            player.vy = -JUMP_V;
+            player.grounded = false;
+            player.coyote = 0;
+            player.jumpBuf = 0;
+            sfx('jump');
+          }
+        }
+        player.vy += G * dt;
+      }
+
+      const prevBottom = player.y + player.h;
+      player.x += player.vx * dt;
+      player.y += player.vy * dt;
+      if (moveDir !== 0 && player.grounded) player.walkT += dt * 9;
+
+      // Clamp world edges
+      if (player.x < 8) player.x = 8;
+      if (player.x > maxWorldW - player.w - 8) player.x = maxWorldW - player.w - 8;
+
+      // One-way platform landing
+      player.grounded = false;
+      if (player.vy >= 0) {
+        for (let i = 0; i < world.platforms.length; i++) {
+          const p = world.platforms[i];
+          if (player.x + player.w > p.x + 2 && player.x < p.x + p.w - 2) {
+            if (prevBottom <= p.y + 6 && player.y + player.h >= p.y) {
+              player.y = p.y - player.h;
+              player.vy = 0;
+              player.grounded = true;
+            }
+          }
+        }
+      }
+
+      // Ground
+      if (player.y + player.h >= gy) {
+        player.y = gy - player.h;
+        player.vy = 0;
+        player.grounded = true;
+      }
+    }
+
+    // Smooth camera follow
+    const targetCam = Math.max(0, Math.min(maxWorldW - stageW, player.x - stageW * 0.36));
+    world.camX += (targetCam - world.camX) * Math.min(1, dt * 8);
+
+    // NPC walk-by speech bubbles (30s cd + movement gate)
+    if (state.phase === 'day' && has('dayScroll')) {
+      const moved = Math.abs(player.x - world.lastPlayerX) > 2;
+      if (moved) world.lastPlayerX = player.x;
+      for (let i = 0; i < world.npcs.length; i++) {
+        const n = world.npcs[i];
+        if (n.bubbleT > 0) n.bubbleT -= dt;
+        if (moved && world.npcCooldown <= 0 && Math.abs(player.x - n.x) < 62) {
+          n.bubble = NPC_LINES[n.lineIdx % NPC_LINES.length];
+          n.lineIdx += 1;
+          n.bubbleT = 3.2;
+          world.npcCooldown = 30;
+        }
+      }
+    }
+
+    // Enemy AI
+    if (state.phase === 'night') {
+      for (let i = 0; i < world.enemies.length; i++) {
+        const e = world.enemies[i];
+        if (e.hitFlash > 0) e.hitFlash -= dt;
+        if (e.cd > 0) e.cd -= dt;
+
+        const dx = player.x - e.x;
+        const dist = Math.abs(dx);
+        e.dir = dx >= 0 ? 1 : -1;
+
+        if (e.isBoss) {
+          if (e.telegraph > 0) {
+            e.telegraph -= dt;
+            if (e.telegraph <= 0) {
+              e.vx = e.dir * (e.phase2 ? 240 : 190);
+              e.cd = e.phase2 ? 1.05 : 1.45;
+              sfx('boss');
+            }
+          } else if (dist < 140 && e.cd <= 0) {
+            e.telegraph = 0.45;
+            e.vx = 0;
+          } else {
+            e.vx += (e.dir * (e.phase2 ? 68 : 46) - e.vx) * Math.min(1, dt * 4);
+          }
+        } else {
+          const chase = e.dir * (48 + state.tier * 1.4);
+          e.vx += (chase - e.vx) * Math.min(1, dt * 5);
+        }
+
+        e.x += e.vx * dt;
+        e.x = Math.max(12, Math.min(world.widthNight - e.w - 12, e.x));
+        e.y = gy - e.h;
+
+        // Contact damage
+        if (player.invuln <= 0 &&
+            player.x < e.x + e.w && player.x + player.w > e.x &&
+            player.y < e.y + e.h && player.y + player.h > e.y) {
+          state.hp -= e.atk;
+          player.invuln = 0.65;
+          world.shake = 5;
+          sfx('hurt');
+          addFloat(player.x + 6, player.y - 8, '-' + e.atk, '#fca5a5');
+          spawnParticles(player.x + 9, player.y + 16, 8, '#ef4444', 95);
+          if (state.hp <= 0) {
+            state.hp = 0;
+            exitNightToDay('ko');
+            return;
+          }
+          syncUI();
+        }
+      }
+    }
+
+    // Particles & floating texts
+    for (let i = world.particles.length - 1; i >= 0; i--) {
+      const p = world.particles[i];
+      p.life -= dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 190 * dt;
+      if (p.life <= 0) world.particles.splice(i, 1);
+    }
+    for (let i = world.floats.length - 1; i >= 0; i--) {
+      const f = world.floats[i];
+      f.life -= dt;
+      f.y -= 28 * dt;
+      if (f.life <= 0) world.floats.splice(i, 1);
+    }
+  }
+
+  function renderCanvas() {
+    if (!ctx || !has('canvasMono')) return;
+
+    const isPaper = has('canvasPaper');
+    const isNight = state.phase === 'night';
+    const gy = world.groundY;
+
+    // Palette: monochrome sketch on #12161d -> gently warm tinted parchment inside same dark shell
+    let bg = '#12161d';
+    let ink = '#dce4f0';
+    let mutedInk = '#64748b';
+    let groundFill = '#1b222e';
+    let crateFill = '#8b6f47';
+    if (isPaper) {
+      if (isNight) {
+        bg = '#1c212c';
+        ink = '#e2e0d8';
+        mutedInk = '#7a8396';
+        groundFill = '#272d3b';
+      } else {
+        bg = '#d9d0be';
+        ink = '#2b241d';
+        mutedInk = '#756857';
+        groundFill = '#c5ba9f';
+      }
+    }
+
+    ctx.save();
+    // Background
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, stageW, stageH);
+
+    // Subtle shake
+    if (world.shake > 0.2) {
+      const sx = (Math.random() - 0.5) * world.shake;
+      const sy = (Math.random() - 0.5) * world.shake;
+      ctx.translate(sx, sy);
+    }
+
+    // Parallax soft lines
+    ctx.strokeStyle = isPaper ? (isNight ? 'rgba(255,255,255,0.06)' : 'rgba(43,36,29,0.09)') : 'rgba(220,228,240,0.07)';
+    ctx.lineWidth = 1;
+    const off = -(world.camX * 0.25) % 80;
+    for (let x = off; x < stageW; x += 80) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, gy);
+      ctx.stroke();
+    }
+
+    ctx.translate(-world.camX, 0);
+
+    // Day cottages (T16+)
+    if (!isNight && has('dayScroll')) {
+      drawCottage(120, gy, 'SHOP', isPaper, ink);
+      drawCottage(690, gy, 'EVOLVE', isPaper, ink);
+    }
+
+    // Ground
+    const drawW = isNight ? world.widthNight : (has('dayScroll') ? world.widthDay : stageW);
+    ctx.fillStyle = groundFill;
+    ctx.fillRect(0, gy, drawW + 40, stageH - gy);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, gy);
+    ctx.lineTo(drawW + 40, gy);
+    ctx.stroke();
+
+    // Platforms (T14+)
+    for (let i = 0; i < world.platforms.length; i++) {
+      const p = world.platforms[i];
+      ctx.fillStyle = isPaper && !isNight ? '#a6987d' : '#334155';
+      ctx.fillRect(p.x, p.y, p.w, p.h);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(p.x, p.y, p.w, p.h);
+    }
+
+    // Supply Crates (T15+)
+    for (let i = 0; i < world.crates.length; i++) {
+      const c = world.crates[i];
+      if (c.broken) continue;
+      ctx.fillStyle = crateFill;
+      ctx.fillRect(c.x, c.y, c.w, c.h);
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(c.x, c.y, c.w, c.h);
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y);
+      ctx.lineTo(c.x + c.w, c.y + c.h);
+      ctx.stroke();
+    }
+
+    // NPCs (T16+)
+    for (let i = 0; i < world.npcs.length; i++) {
+      const n = world.npcs[i];
+      drawStickFigure(n.x + 9, n.y, mutedInk, 0, 1, false);
+      if (n.bubbleT > 0 && n.bubble) {
+        ctx.save();
+        ctx.font = '10px ui-monospace, monospace';
+        const tw = Math.min(180, ctx.measureText(n.bubble).width + 14);
+        const bx = n.x + 9 - tw * 0.5;
+        const by = n.y - 26;
+        ctx.fillStyle = isNight ? '#11161f' : '#f7f2e6';
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 1;
+        ctx.fillRect(bx, by, tw, 18);
+        ctx.strokeRect(bx, by, tw, 18);
+        ctx.fillStyle = ink;
+        ctx.fillText(n.bubble, bx + 7, by + 12);
+        ctx.restore();
+      }
+    }
+
+    // Enemies
+    for (let i = 0; i < world.enemies.length; i++) {
+      const e = world.enemies[i];
+      ctx.save();
+      if (e.hitFlash > 0) {
+        ctx.fillStyle = '#ffffff';
+      } else if (e.isBoss) {
+        ctx.fillStyle = e.telegraph > 0 ? '#f43f5e' : '#4c1d95';
+      } else {
+        ctx.fillStyle = '#7f1d1d';
+      }
+      ctx.fillRect(e.x, e.y, e.w, e.h);
+      ctx.strokeStyle = e.isBoss ? '#e9d5ff' : '#fca5a5';
+      ctx.lineWidth = e.isBoss ? 2 : 1.5;
+      ctx.strokeRect(e.x, e.y, e.w, e.h);
+      // Eyes
+      ctx.fillStyle = '#fef08a';
+      const ex = e.dir > 0 ? e.x + e.w - 8 : e.x + 4;
+      ctx.fillRect(ex, e.y + 8, 4, 4);
+      // HP bar
+      const pct = Math.max(0, e.hp / e.maxHp);
+      ctx.fillStyle = '#1f2937';
+      ctx.fillRect(e.x, e.y - 8, e.w, 4);
+      ctx.fillStyle = e.isBoss ? '#c084fc' : '#ef4444';
+      ctx.fillRect(e.x, e.y - 8, e.w * pct, 4);
+      ctx.restore();
+    }
+
+    // Player stick hero
+    const flicker = player.invuln > 0 && Math.floor(player.invuln * 20) % 2 === 0;
+    if (!flicker) {
+      drawStickFigure(player.x + player.w * 0.5, player.y, ink, player.walkT, player.facing, player.dashTimer > 0);
+    }
+
+    // Melee slash arc
+    if (player.atkTimer > 0) {
+      ctx.save();
+      ctx.strokeStyle = player.comboStep === 3 ? '#fef08a' : (isPaper && !isNight ? '#3b2f2f' : '#e2e8f0');
+      ctx.lineWidth = player.comboStep === 3 ? 4 : 2.5;
+      const cx = player.x + player.w * 0.5 + player.facing * 12;
+      const cy = player.y + 15;
+      ctx.beginPath();
+      if (player.facing > 0) {
+        ctx.arc(cx, cy, 24 + player.comboStep * 4, -0.9, 0.9);
+      } else {
+        ctx.arc(cx, cy, 24 + player.comboStep * 4, Math.PI - 0.9, Math.PI + 0.9);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Particles
+    for (let i = 0; i < world.particles.length; i++) {
+      const p = world.particles[i];
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillRect(p.x, p.y, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+
+    // Floating combat text
+    ctx.font = 'bold 11px ui-monospace, monospace';
+    for (let i = 0; i < world.floats.length; i++) {
+      const f = world.floats[i];
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+    }
+
+    ctx.restore();
+  }
+
+  function drawStickFigure(cx, topY, color, walkT, facing, dashing) {
+    ctx.save();
+    ctx.strokeStyle = dashing ? '#fde68a' : color;
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    // Head
+    ctx.beginPath();
+    ctx.arc(cx, topY + 6, 5.5, 0, Math.PI * 2);
+    ctx.stroke();
+    // Torso
+    ctx.beginPath();
+    ctx.moveTo(cx, topY + 12);
+    ctx.lineTo(cx, topY + 23);
+    ctx.stroke();
+    // Legs
+    const swing = Math.sin(walkT) * 5;
+    ctx.beginPath();
+    ctx.moveTo(cx, topY + 23);
+    ctx.lineTo(cx - 4 + swing, topY + 33);
+    ctx.moveTo(cx, topY + 23);
+    ctx.lineTo(cx + 4 - swing, topY + 33);
+    ctx.stroke();
+    // Arm
+    ctx.beginPath();
+    ctx.moveTo(cx, topY + 15);
+    ctx.lineTo(cx + facing * 8, topY + 18);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCottage(x, gy, label, isPaper, ink) {
+    ctx.save();
+    ctx.fillStyle = isPaper ? '#b8a98e' : '#253042';
+    ctx.fillRect(x, gy - 54, 88, 54);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(x, gy - 54, 88, 54);
+    // Roof
+    ctx.beginPath();
+    ctx.moveTo(x - 8, gy - 54);
+    ctx.lineTo(x + 44, gy - 82);
+    ctx.lineTo(x + 96, gy - 54);
+    ctx.closePath();
+    ctx.fillStyle = isPaper ? '#8c7258' : '#1b2433';
+    ctx.fill();
+    ctx.stroke();
+    // Door
+    ctx.fillStyle = isPaper ? '#4b3b2c' : '#f3c969';
+    ctx.fillRect(x + 34, gy - 28, 20, 28);
+    ctx.fillStyle = ink;
+    ctx.font = 'bold 10px ui-monospace, monospace';
+    ctx.fillText(label, x + (label === 'SHOP' ? 30 : 24), gy - 36);
+    ctx.restore();
+  }
+
+  function loop(ts) {
+    if (!lastT) lastT = ts;
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastT) / 1000));
+    lastT = ts;
+    stepPhysics(dt);
+    renderCanvas();
+    window.requestAnimationFrame(loop);
+  }
+
+  /* =========================================================
+     INPUT BINDINGS
+     ========================================================= */
+  elParserRow.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const val = elCmdInput.value;
+    elCmdInput.value = '';
+    ensureAudio();
+    runCommand(val);
+  });
+
+  elMuteBtn.addEventListener('click', function () {
+    state.muted = !state.muted;
+    saveState();
+    syncUI();
+  });
+
+  btnAct1.addEventListener('click', function () { ensureAudio(); if (state.phase === 'day') doWork(); else triggerMainAction(); });
+  btnAct2.addEventListener('click', function () { ensureAudio(); if (state.phase === 'day') openEvolveModal(); else useWrap(); });
+  btnAct3.addEventListener('click', function () { ensureAudio(); if (state.phase === 'day') openShopModal(); else exitNightToDay('flee'); });
+  btnAct4.addEventListener('click', function () { ensureAudio(); if (state.phase === 'day') enterNight(); else exitNightToDay('wake'); });
+
+  function bindHold(btn, key) {
+    const on = function (e) { e.preventDefault(); ensureAudio(); input[key] = true; btn.classList.add('pressed'); };
+    const off = function (e) { e.preventDefault(); input[key] = false; btn.classList.remove('pressed'); };
+    btn.addEventListener('pointerdown', on);
+    btn.addEventListener('pointerup', off);
+    btn.addEventListener('pointercancel', off);
+    btn.addEventListener('pointerleave', off);
+  }
+  bindHold(btnLeft, 'left');
+  bindHold(btnRight, 'right');
+
+  btnJump.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    ensureAudio();
+    player.jumpBuf = 0.12;
+  });
+  btnMain.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    ensureAudio();
+    triggerMainAction();
+  });
+  btnWrap.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    ensureAudio();
+    useWrap();
+  });
+  btnDash.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    ensureAudio();
+    triggerDash();
+  });
+
+  window.addEventListener('keydown', function (e) {
+    if (document.activeElement === elCmdInput) return;
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') input.left = true;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') input.right = true;
+    if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+      if (has('sideView')) { e.preventDefault(); player.jumpBuf = 0.12; }
+    }
+    if (e.key === 'j' || e.key === 'J' || e.key === 'Enter') triggerMainAction();
+    if (e.key === 'k' || e.key === 'K' || e.key === 'Shift') triggerDash();
+  });
+  window.addEventListener('keyup', function (e) {
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') input.left = false;
+    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') input.right = false;
+  });
+
+  // Modal close buttons
+  const closeBtns = document.querySelectorAll('[data-close]');
+  for (let i = 0; i < closeBtns.length; i++) {
+    closeBtns[i].addEventListener('click', function () {
+      const id = this.getAttribute('data-close');
+      const m = document.getElementById(id);
+      if (m) m.classList.remove('open');
+    });
+  }
+
+  /* =========================================================
+     DEV TOOLS
+     ========================================================= */
+  document.getElementById('dev-plus').addEventListener('click', function () {
+    state.coins += 999;
+    state.shards += 999;
+    state.cred += 999;
+    sfx('coin');
+    saveState();
+    syncUI();
+    showToast('+999 coins, shards, cred');
+  });
+
+  document.getElementById('dev-skip').addEventListener('click', function () {
+    advanceTier();
+  });
+
+  document.getElementById('dev-reset').addEventListener('click', function () {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+    state = createDefaultState();
+    seedIntro();
+    buildWorld();
+    elEvolveModal.classList.remove('open');
+    elShopModal.classList.remove('open');
+    fitStage();
+    syncUI();
+    showToast('Reset complete');
+  });
+
+  function seedIntro() {
+    if (state.textLines.length === 0) {
+      pushText('You wake against cold stone. A faint draft breathes past a boulder.', 'sys');
+      pushText('Type "help" to see commands.', 'echo');
+    }
+  }
+
+  // Expose minimal debug hook for automated verification
+  window.__AE_UNIFIED__ = {
+    getState: function () { return state; },
+    fitStage: fitStage,
+    advanceTier: advanceTier,
+    runCommand: runCommand,
+    saveKey: SAVE_KEY,
+    version: VERSION
+  };
+
+  /* =========================================================
+     BOOT
+     ========================================================= */
+  seedIntro();
+  renderTextStage();
+  renderLiveLog();
+  fitStage();
+  if (has('canvasMono')) buildWorld();
+  syncUI();
+  window.requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
