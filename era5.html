@@ -160,7 +160,7 @@
 
     <!-- Playtest Admin Strip -->
     <div id="dev-bar" class="px-2 py-1 border-t-2 border-[#141218] bg-[#19151b] text-[9px] flex items-center justify-between gap-1">
-      <span class="font-extrabold text-[#e8c67a] tracking-wide">DEV TOOLS: <span class="text-[#9fa6b8] font-bold">v0.5.3</span></span>
+      <span class="font-extrabold text-[#e8c67a] tracking-wide">DEV TOOLS: <span class="text-[#9fa6b8] font-bold">v0.5.4</span></span>
       <div class="flex items-center gap-1">
         <button id="btn-test" type="button" class="k-btn px-1.5 py-0.5 bg-[#6e4d23] text-[#ffefc8]">+999</button>
         <button id="btn-next-tier" type="button" class="k-btn px-1.5 py-0.5 bg-[#295c6b] text-[#d9f8ff]">Skip Tier</button>
@@ -699,8 +699,8 @@
     { id: 'f_tenement', x: 34,   y: 112, w: 52,  h: 180, roof: '#5d5350', trim: '#827772', kind: 'rowhouse' },
     { id: 'f_news',     x: 454,  y: 274, w: 52,  h: 40,  roof: '#3d5863', trim: '#d9a44a', kind: 'kiosk' },
     { id: 'f_tailor',   x: 34,   y: 530, w: 54,  h: 98,  roof: '#54615e', trim: '#788884', kind: 'awning' },
-    { id: 'f_coal',     x: 1138, y: 66,  w: 72,  h: 102, roof: '#4b474f', trim: '#6f6973', kind: 'shed' },
-    { id: 'f_depot',    x: 1128, y: 192, w: 82,  h: 118, roof: '#5e4640', trim: '#8c695e', kind: 'depot' },
+    { id: 'f_coal',     x: 1148, y: 66,  w: 62,  h: 102, roof: '#4b474f', trim: '#6f6973', kind: 'shed' },
+    { id: 'f_depot',    x: 1148, y: 192, w: 62,  h: 118, roof: '#5e4640', trim: '#8c695e', kind: 'depot' },
     { id: 'f_bakery',   x: 1140, y: 508, w: 72,  h: 126, roof: '#705246', trim: '#c98e5b', kind: 'bakery' },
     { id: 'f_row_sw',   x: 298,  y: 706, w: 224, h: 104, roof: '#6e4c45', trim: '#967166', kind: 'rowhouse' },
     { id: 'f_wh_se',    x: 748,  y: 706, w: 204, h: 104, roof: '#4f5561', trim: '#757d8c', kind: 'warehouse' },
@@ -2610,12 +2610,14 @@
         // Light damage to player if standing on it (respects invuln/parry)
         if (Math.hypot(pl.x - v.x, pl.y - v.y) <= v.r + pl.r) {
           hurtPlayer(Math.round(7 + state.tier), v.x, v.y);
+          if (state.phase !== 'night' || !state.run) return;
         }
       } else if (v.state === 'burst' && v.timer <= 0) {
         v.state = 'idle';
         v.timer = 3.2 + Math.random() * 1.1;
       }
     });
+    if (state.phase !== 'night' || !state.run) return;
 
     // Check unlocked doors when room cleared
     if (state.run.cleared && doors.length > 0) {
@@ -2629,12 +2631,13 @@
       }
     }
 
+    if (state.phase !== 'night' || !state.run) return;
     const bountyDmgMul = state.run.bounty ? 1.2 : 1.0;
 
     // Update enemies
     let alive = 0;
     enemies.forEach((e, idx) => {
-      if (e.hp <= 0) return;
+      if (state.phase !== 'night' || !state.run || e.hp <= 0) return;
       alive++;
       e.hitFlash = Math.max(0, e.hitFlash - dt);
       e.slowT = Math.max(0, e.slowT - dt);
@@ -2726,7 +2729,7 @@
         e.windup -= dt;
         if (e.windup <= 0) {
           if (e.atkKind === 'shot') {
-            projectiles.push({ x: e.x + e.ax * 18, y: e.y + e.ay * 18, vx: e.ax * 136, vy: e.ay * 136, r: 6, fromPlayer: false, dmg: Math.round((12 + state.tier * 2) * bountyDmgMul), life: 3.1, color: '#ff7b57' });
+            projectiles.push({ x: e.x + e.ax * 18, y: e.y + e.ay * 18, vx: e.ax * 136, vy: e.ay * 136, r: 6, fromPlayer: false, dmg: Math.round((8 + state.tier * 2) * bountyDmgMul), life: 3.1, color: '#ff7b57' });
             e.state = 'recover'; e.timer = 2.5;
           } else if (e.atkKind === 'slam') {
             shockwaves.push({ x: e.x, y: e.y, r: 16, maxR: e.slamR, color: '#ff8e52', t: 0, dur: 0.3 });
@@ -2738,7 +2741,8 @@
                 e.stunT = 1.5; ctrl.empNext = true; sfx.parry();
                 addPop(pl.x, pl.y - 26, 'PARRY!', '#7ef6ec', true);
               } else {
-                hurtPlayer(Math.round((15 + state.tier * 2) * bountyDmgMul), e.x, e.y);
+                hurtPlayer(Math.round((10 + state.tier * 2) * bountyDmgMul), e.x, e.y);
+                if (state.phase !== 'night' || !state.run) return;
               }
             }
             e.state = 'recover'; e.timer = 2.3;
@@ -2760,7 +2764,8 @@
                 addPop(pl.x, pl.y - 26, 'PARRY!', '#7ef6ec', true);
                 burst(pl.x, pl.y, '#7ef6ec', 10, 125);
               } else {
-                hurtPlayer(Math.round((10 + state.tier * 2) * bountyDmgMul), e.x, e.y);
+                hurtPlayer(Math.round((6 + state.tier * 2) * bountyDmgMul), e.x, e.y);
+                if (state.phase !== 'night' || !state.run) return;
               }
             }
             e.state = 'recover'; e.timer = 1.45;
@@ -2793,7 +2798,8 @@
             addPop(pl.x, pl.y - 26, 'PARRY!', '#7ef6ec', true);
             burst(pl.x, pl.y, '#7ef6ec', 10, 125);
           } else {
-            hurtPlayer(Math.round((e.type === 'warden' ? 18 + state.tier * 2 : 10 + state.tier * 2) * bountyDmgMul), e.x, e.y);
+            hurtPlayer(Math.round((e.type === 'warden' ? 18 + state.tier * 2 : 6 + state.tier * 2) * bountyDmgMul), e.x, e.y);
+            if (state.phase !== 'night' || !state.run) return;
             e.state = 'recover'; e.timer = 1.9;
           }
         }
@@ -2811,6 +2817,7 @@
       pillars.forEach(p => circleRectResolve(e, p.x, p.y, p.w, p.h));
       crates.forEach(c => { if (!c.smashed) circleRectResolve(e, c.x, c.y, c.w, c.h); });
     });
+    if (state.phase !== 'night' || !state.run) return;
 
     // Pairwise enemy-vs-enemy separation so foes never stack or march single-file
     for (let i = 0; i < enemies.length; i++) {
@@ -2837,6 +2844,7 @@
 
     // Update projectiles
     projectiles.forEach(pr => {
+      if (state.phase !== 'night' || !state.run) return;
       pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
       if (pr.x < WALL_T || pr.x > ROOM_W - WALL_T || pr.y < WALL_T || pr.y > ROOM_H - WALL_T) pr.life = 0;
       pillars.forEach(p => { if (pointInRect(pr.x, pr.y, p.x, p.y, p.w, p.h)) pr.life = 0; });
@@ -2878,14 +2886,17 @@
           } else {
             hurtPlayer(pr.dmg, pr.x, pr.y);
             pr.life = 0;
+            if (state.phase !== 'night' || !state.run) return;
           }
         }
       }
     });
+    if (state.phase !== 'night' || !state.run) return;
     projectiles = projectiles.filter(pr => pr.life > 0);
     enemies = enemies.filter(e => e.hp > 0);
 
     // Re-check after burn DoT kills so room doors unlock immediately on the same frame
+    if (state.phase !== 'night' || !state.run) return;
     if (enemies.length === 0 && !state.run.cleared) unlockRoomDoors();
 
     // Night button cooldown dimming
@@ -3503,16 +3514,20 @@
     const drawSignpost = (sx, sy, txt) => {
       ctx.save();
       ctx.font = '900 8.5px sans-serif';
-      const tw = ctx.measureText(txt).width + 10;
-      const th = 14;
+      const lines = txt.split('\n');
+      const tw = Math.max(...lines.map(l => ctx.measureText(l).width)) + 10;
+      const lineH = 10;
+      const th = lines.length * lineH + 4;
       drawOutlinedRect(sx - tw / 2, sy - th / 2, tw, th, 'rgba(32,26,28,0.88)', 4, 1.8);
       ctx.fillStyle = '#f5d88e'; ctx.textAlign = 'center';
-      ctx.fillText(txt, sx, sy + 3);
+      lines.forEach((l, i) => {
+        ctx.fillText(l, sx, sy - th / 2 + 10.5 + i * lineH);
+      });
       ctx.restore();
     };
     drawSignpost(R.cx, R.cy - R.outerR - 20, '↑ FOUNDRY');
-    drawSignpost(R.cx - R.outerR - 50, R.cy, '← HOME · LIBRARY');
-    drawSignpost(R.cx + R.outerR + 54, R.cy, '→ MARKET · ARMOR');
+    drawSignpost(R.cx - R.outerR - 32, R.cy, '← HOME\nLIBRARY');
+    drawSignpost(R.cx + R.outerR + 32, R.cy, '→ MARKET\nARMOR');
     drawSignpost(R.cx, R.cy + R.outerR + 22, '↓ CLOCKTOWER');
 
     // Bold Flash overhead park trees tucked neatly into turf wedges & plaza corners (stepped pixel blocks at T1-T3)
@@ -4592,8 +4607,7 @@
     if (!lastTs) lastTs = ts;
     const dt = Math.min(0.05, (ts - lastTs) / 1000);
     lastTs = ts; gTime += dt;
-    step(dt); draw();
-    requestAnimationFrame(loop);
+    try { step(dt); draw(); } catch (err) { console.error(err); } finally { requestAnimationFrame(loop); }
   }
 
   // --- Android-safe Dynamic Viewport Sizing ---
