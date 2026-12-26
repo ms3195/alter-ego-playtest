@@ -2,4 +2,4 @@
 
 Latest build: **v0.9.9**
 
-- Play: https://ms3195.github.io/alter-ego-playtest/v0.9.9.html
+- Play: https://ms3195.github.io/alter-ego-playtest/
