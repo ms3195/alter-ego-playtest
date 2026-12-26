@@ -83,13 +83,14 @@
 <body class="px-1 pb-1 pt-2">
   <div id="shell" class="game-shell">
     <!-- Top HUD -->
-    <div id="hud-top" class="px-2 py-1.5 border-b-2 border-[#141218] text-[10.5px] flex items-center justify-between gap-1 bg-[#2f262d]">
-      <div class="flex items-center gap-1.5 min-w-0">
+    <div id="hud-top" class="px-2 py-1.5 border-b-2 border-[#141218] text-[9.5px] flex flex-wrap items-center justify-between gap-x-1.5 gap-y-0.5 bg-[#2f262d]">
+      <div class="flex items-center gap-1 min-w-0">
         <span class="font-black whitespace-nowrap text-[#f2cb79] tracking-wide">ALTER EGO</span>
         <span id="hud-clock" class="whitespace-nowrap text-[#ede2cc] font-bold">D1 · 06:00</span>
+        <span id="hud-inj" class="hidden px-1 py-0 rounded bg-[#7f1d28] border border-[#ff8e8e]/80 text-[#ffe0e0] text-[8.5px] font-black leading-tight tracking-wide">INJ</span>
       </div>
       <div class="flex items-center gap-1.5 whitespace-nowrap font-bold">
-        <span id="hud-cu" class="text-[#f5d27b]">40 pence</span>
+        <span id="hud-cu" class="text-[#f5d27b]">40p</span>
         <span id="hud-sh" class="text-[#6ce5d8]">◆0</span>
         <span id="hud-int" class="text-[#a8c7ff]">INT 1</span>
         <span id="hud-hp" class="text-[#f8a08a]">HP 90</span>
@@ -130,7 +131,7 @@
     </div>
 
     <!-- Always-Visible Scrolling Commentary Log -->
-    <div id="live-log" class="h-[52px] overflow-y-auto px-2 py-1 text-[10px] leading-snug bg-[#1b171d] border-b-2 border-[#141218] space-y-0.5"></div>
+    <div id="live-log" class="h-[54px] overflow-y-auto px-2 pt-1 pb-2 text-[10px] leading-snug bg-[#1b171d] border-b-2 border-[#141218] space-y-0.5"></div>
 
     <!-- Mobile Touch Controls: 108x108 Virtual Joystick + Lean Buttons -->
     <div id="ctrl-bar" class="px-3 py-2.5 flex items-center justify-between gap-2.5 bg-[#2a2329] touch-none">
@@ -141,11 +142,11 @@
         <span class="joy-tick" style="right:6px;top:50%;transform:translateY(-50%);">►</span>
         <div id="joy-knob"></div>
       </div>
-      <div class="flex items-center gap-2 flex-wrap justify-end">
-        <button id="c-heal" type="button" class="hidden k-btn px-2.5 h-12 text-[9.5px] bg-[#2f8c68] text-[#e8fff4]">WRAP</button>
-        <button id="c-blk" type="button" class="hidden k-btn px-2.5 h-12 text-[9.5px] bg-[#2c7a8c] text-[#e6fbff]">PARRY</button>
-        <button id="c-dash" type="button" class="hidden k-btn px-3 h-12 text-[10px] bg-[#c87d2c] text-[#fff6e5]">DASH</button>
-        <button id="c-atk" type="button" class="k-btn px-4 h-12 text-[11px] bg-[#bd3b43] text-white">USE</button>
+      <div class="grid grid-cols-2 gap-1.5 shrink-0" style="width:172px;">
+        <button id="c-heal" type="button" class="k-btn px-1.5 h-11 text-[9px] bg-[#2f8c68] text-[#e8fff4] whitespace-nowrap invisible pointer-events-none">WRAP</button>
+        <button id="c-blk" type="button" class="k-btn px-1.5 h-11 text-[9px] bg-[#2c7a8c] text-[#e6fbff] whitespace-nowrap invisible pointer-events-none">PARRY</button>
+        <button id="c-dash" type="button" class="k-btn px-2 h-11 text-[10px] bg-[#c87d2c] text-[#fff6e5] whitespace-nowrap invisible pointer-events-none">DASH</button>
+        <button id="c-atk" type="button" class="k-btn px-2 h-11 text-[11px] bg-[#bd3b43] text-white whitespace-nowrap">USE</button>
       </div>
     </div>
 
@@ -469,8 +470,8 @@
       scavenges: [],
       run: null,
       log: [
-        'Evening chill lifts off the asphalt. Lamps flicker down the block.',
-        'Walk to the Foundry to earn pence, or visit the Armory, Bastion, Tavern & Library.',
+        'Morning chill lifts off the asphalt. Lamps flicker down the block.',
+        'Walk to the Foundry to earn pence, or visit the Armory, Bastion, Market, Tavern, Library & Clocktower.',
       ],
     };
   }
@@ -561,6 +562,7 @@
   const ctx = canvas.getContext('2d');
   const hudTopEl = document.getElementById('hud-top');
   const hudClock = document.getElementById('hud-clock');
+  const hudInj = document.getElementById('hud-inj');
   const hudCu = document.getElementById('hud-cu');
   const hudSh = document.getElementById('hud-sh');
   const hudInt = document.getElementById('hud-int');
@@ -725,9 +727,12 @@
   let activeBuilding = null;
 
   // --- UI Helpers ---
+  let lastTavernRumor = '';
+
   function updateHUD() {
-    hudClock.textContent = `D${state.day} · ${fmtClock(state.hour)}${state.injured ? ' INJ' : ''}`;
-    hudCu.textContent = fmtCu(state.cu);
+    hudClock.textContent = `D${state.day} · ${fmtClock(state.hour)}`;
+    if (hudInj) hudInj.classList.toggle('hidden', !state.injured);
+    hudCu.textContent = `${state.cu}p`;
     hudSh.textContent = `◆${state.shards}`;
     if (hudInt) hudInt.textContent = `INT ${effINT()}`;
     const curHp = state.phase === 'night' && state.run ? Math.ceil(state.run.hp) : maxHP();
@@ -746,10 +751,16 @@
       dayBountyEl.classList.toggle('hidden', !(state.tier >= 7 && state.bountyOn));
     }
     nightHud.classList.toggle('hidden', !isNight);
-    btnDash.classList.toggle('hidden', !isNight);
-    btnBlk.classList.toggle('hidden', !isNight || state.tier < 4);
+    const hideDash = !isNight;
+    btnDash.classList.toggle('invisible', hideDash);
+    btnDash.classList.toggle('pointer-events-none', hideDash);
+    const hideBlk = !isNight || state.tier < 4;
+    btnBlk.classList.toggle('invisible', hideBlk);
+    btnBlk.classList.toggle('pointer-events-none', hideBlk);
     const hasHeal = ((state.bag.c_wrap || 0) + (state.bag.c_tonic || 0)) > 0;
-    btnHeal.classList.toggle('hidden', !isNight || !hasHeal);
+    const hideHeal = !isNight || !hasHeal;
+    btnHeal.classList.toggle('invisible', hideHeal);
+    btnHeal.classList.toggle('pointer-events-none', hideHeal);
     if (isNight && hasHeal) {
       const cnt = (state.bag.c_wrap || 0) + (state.bag.c_tonic || 0);
       btnHeal.textContent = `WRAP ×${cnt}`;
@@ -758,12 +769,18 @@
     if (!isNight) {
       btnExtract.classList.add('hidden');
       btnFlee.classList.add('hidden');
+      btnAtk.style.opacity = (activeBuilding || activeRing || activeNpc) ? '1' : '0.45';
+      btnDash.style.opacity = '1';
+      btnBlk.style.opacity = '1';
     } else if (state.run) {
       nightRoom.textContent = `ROOM ${state.run.room}/${state.run.totalRooms}${state.run.bounty ? ' ★' : ''}`;
       nightLoot.textContent = `${fmtCu(state.run.cu)} · ◆${state.run.shards}`;
       const finalCleared = state.run.cleared && state.run.room >= state.run.totalRooms;
       btnExtract.classList.toggle('hidden', !finalCleared);
       btnFlee.classList.toggle('hidden', !!state.run.cleared);
+      btnAtk.style.opacity = ctrl.atkCd > 0 ? '0.5' : '1';
+      btnDash.style.opacity = ctrl.dashCd > 0 ? '0.5' : '1';
+      btnBlk.style.opacity = ctrl.blkCd > 0 ? '0.5' : '1';
     }
   }
 
@@ -1121,10 +1138,17 @@
         info.textContent = `${fmtCu(state.cu)} · INT ${effINT()} · Buffs: ${activeBuffsSummary()}`;
         body.appendChild(info);
 
+        if (lastTavernRumor) {
+          const quote = document.createElement('div');
+          quote.className = 'px-2.5 py-1.5 rounded bg-[#362821] border-2 border-[#c9954c]/70 text-[#fae3b4] text-[9.5px] italic leading-snug';
+          quote.textContent = lastTavernRumor;
+          body.appendChild(quote);
+        }
+
         body.appendChild(makeBtnRow(
           'Hot Stew / Pint',
           state.buffHp ? 'Hearty morale active (+12 Max HP tonight)' : 'Heals & grants +12 Max HP bonus tonight',
-          state.buffHp ? 'ACTIVE' : '22 pence',
+          state.buffHp ? 'ACTIVE' : fmtCu(22),
           !state.buffHp && state.cu >= 22,
           () => {
             state.cu -= 22; state.buffHp = true;
@@ -1137,7 +1161,7 @@
         body.appendChild(makeBtnRow(
           'Black Coffee',
           state.buffInt ? 'Sharp focus active (+2 INT today)' : 'Grants +2 INT for the current day/night',
-          state.buffInt ? 'ACTIVE' : '28 pence',
+          state.buffInt ? 'ACTIVE' : fmtCu(28),
           !state.buffInt && state.cu >= 28,
           () => {
             state.cu -= 28; state.buffInt = true;
@@ -1150,8 +1174,8 @@
         const winPct = Math.min(68, 46 + Math.max(0, effINT() - 1) * 3);
         body.appendChild(makeBtnRow(
           'Dice Wager',
-          `Roll vs house (${winPct}% odds · win +40 / lose -20)`,
-          '20 pence',
+          `Roll vs house (${winPct}% odds · win 40 (net +20) / lose -20)`,
+          fmtCu(20),
           state.cu >= 20,
           () => {
             const win = Math.random() * 100 < winPct;
@@ -1176,7 +1200,9 @@
           true,
           () => {
             sfx.click();
-            logMsg(pick(TAVERN_RUMORS));
+            lastTavernRumor = pick(TAVERN_RUMORS);
+            logMsg(lastTavernRumor);
+            openBuilding(b);
           },
           '#d9cbb5'
         ));
@@ -1621,8 +1647,16 @@
       }
     }
     camX = clampNum(pl.x - W / 2, 0, Math.max(0, ROOM_W - W));
-    camY = clampNum(pl.y - H / 2, 0, Math.max(0, ROOM_H - H));
+    camY = nightCamY(pl.y);
     updateHUD();
+  }
+
+  function nightCamY(py) {
+    const hudPad = 42;
+    if (H >= ROOM_H + hudPad) {
+      return -Math.round((H - ROOM_H + hudPad) / 2);
+    }
+    return clampNum(py - H / 2, -hudPad, Math.max(-hudPad, ROOM_H - H));
   }
 
   function unlockRoomDoors() {
@@ -1680,15 +1714,36 @@
         logMsg(`Errand complete! ${er.label} (+${fmtCu(pay)}, +★${er.cred}).`);
       }
       sfx.coin();
+      save();
+      setupDay();
     } else {
+      const lostCu = state.run.cu || 0;
+      const lostSh = state.run.shards || 0;
       state.injured = true;
       state.hour = 14;
       state.day++;
-      logMsg(pick(NPC_CHAT.wakeKo));
+      const koLine = pick(NPC_CHAT.wakeKo);
+      logMsg(koLine);
       sfx.hurt();
+      save();
+      setupDay();
+      openDrawer('WOKE LATE — KNOCKED OUT', body => {
+        const msg = document.createElement('div');
+        msg.className = 'text-[#e9dfd0] text-[10px] leading-snug pb-1';
+        msg.textContent = koLine;
+        body.appendChild(msg);
+
+        const box = document.createElement('div');
+        box.className = 'p-2 rounded bg-[#2a191d] border-2 border-[#7f1d28] text-[9.5px] space-y-1 mb-1.5';
+        box.innerHTML =
+          `<div class="font-extrabold text-[#ff9ea4]">Unbanked haul lost: ${fmtCu(lostCu)} · ◆${lostSh}</div>` +
+          `<div class="text-[#f0dfd4]">Woke at <span class="font-bold text-[#f2cb79]">14:00</span> (8 hours lost).</div>` +
+          `<div class="text-[#f0dfd4]"><span class="px-1 rounded bg-[#7f1d28] text-[#ffe0e0] font-black text-[8.5px]">INJ</span> Bruised from the fall — rest at <span class="font-bold">HOME</span> to clear it by morning.</div>`;
+        body.appendChild(box);
+
+        body.appendChild(makeBtnRow('OK', 'Back to the street', 'CONTINUE', true, () => closeDrawer(), '#f2cb79'));
+      });
     }
-    save();
-    setupDay();
   }
 
   // --- Collision Helpers ---
@@ -2234,7 +2289,7 @@
       activeBuilding = null;
       blds.forEach(b => {
         circleRectResolve(pl, b.x, b.y, b.w, b.h);
-        if (Math.hypot(pl.x - b.doorX, pl.y - b.doorY) < 46) activeBuilding = b;
+        if (Math.hypot(pl.x - b.doorX, pl.y - b.doorY) < 58) activeBuilding = b;
       });
       FILLER_BLDGS.forEach(f => {
         circleRectResolve(pl, f.x, f.y, f.w, f.h);
@@ -2251,7 +2306,7 @@
       }
 
       // Sparring Ring interaction (T5+)
-      activeRing = (state.tier >= RING_PAD.reqTier && Math.hypot(pl.x - RING_PAD.doorX, pl.y - RING_PAD.doorY) < 48);
+      activeRing = (state.tier >= RING_PAD.reqTier && Math.hypot(pl.x - RING_PAD.doorX, pl.y - RING_PAD.doorY) < 52);
 
       // Daily street scavenge auto-collect on walk-over (T2+)
       if (state.tier >= 2 && Array.isArray(state.scavenges)) {
@@ -2287,6 +2342,9 @@
       });
       npcBubbles.forEach(b => b.t += dt);
       npcBubbles = npcBubbles.filter(b => b.t < b.dur);
+
+      // Dim USE button when nothing is in range
+      btnAtk.style.opacity = (activeBuilding || activeRing || activeNpc) ? '1' : '0.45';
 
       // Smooth X+Y camera follow
       const tcx = clampNum(pl.x - W / 2, 0, Math.max(0, TOWN_W - W));
@@ -2611,10 +2669,16 @@
     projectiles = projectiles.filter(pr => pr.life > 0);
     enemies = enemies.filter(e => e.hp > 0);
 
-    if (alive === 0 && !state.run.cleared) unlockRoomDoors();
+    // Re-check after burn DoT kills so room doors unlock immediately on the same frame
+    if (enemies.length === 0 && !state.run.cleared) unlockRoomDoors();
+
+    // Night button cooldown dimming
+    btnAtk.style.opacity = ctrl.atkCd > 0 ? '0.5' : '1';
+    btnDash.style.opacity = ctrl.dashCd > 0 ? '0.5' : '1';
+    btnBlk.style.opacity = ctrl.blkCd > 0 ? '0.5' : '1';
 
     const tcx = clampNum(pl.x - W / 2, 0, Math.max(0, ROOM_W - W));
-    const tcy = clampNum(pl.y - H / 2, 0, Math.max(0, ROOM_H - H));
+    const tcy = nightCamY(pl.y);
     camX += (tcx - camX) * Math.min(1, dt * 8);
     camY += (tcy - camY) * Math.min(1, dt * 8);
   }
@@ -3082,6 +3146,22 @@
     ctx.beginPath(); ctx.arc(R.cx, R.cy, R.islandR - 14, 0, Math.PI * 2);
     ctx.strokeStyle = 'rgba(20,18,24,0.22)'; ctx.lineWidth = 1.6; ctx.stroke();
 
+    // Crisp directional street signpost markers around the central roundabout
+    const drawSignpost = (sx, sy, txt) => {
+      ctx.save();
+      ctx.font = '900 8.5px sans-serif';
+      const tw = ctx.measureText(txt).width + 10;
+      const th = 14;
+      drawOutlinedRect(sx - tw / 2, sy - th / 2, tw, th, 'rgba(32,26,28,0.88)', 4, 1.8);
+      ctx.fillStyle = '#f5d88e'; ctx.textAlign = 'center';
+      ctx.fillText(txt, sx, sy + 3);
+      ctx.restore();
+    };
+    drawSignpost(R.cx, R.cy - R.outerR - 20, '↑ FOUNDRY');
+    drawSignpost(R.cx - R.outerR - 50, R.cy, '← HOME · LIBRARY');
+    drawSignpost(R.cx + R.outerR + 54, R.cy, '→ MARKET · BASTION');
+    drawSignpost(R.cx, R.cy + R.outerR + 22, '↓ CLOCKTOWER');
+
     // Bold Flash overhead park trees tucked neatly into turf wedges & plaza corners
     const drawTree = (tx, ty, r) => {
       if (state.tier >= 2) {
@@ -3477,17 +3557,37 @@
       });
     }
 
-    // NPC speech bubbles
+    // NPC speech bubbles (wrapped 2-3 lines, clamped inside viewport)
     npcBubbles.forEach(b => {
       ctx.save();
       ctx.globalAlpha = b.t > b.dur - 0.6 ? Math.max(0, (b.dur - b.t) / 0.6) : 1;
-      ctx.font = 'bold 10px sans-serif';
-      const w = Math.min(180, ctx.measureText(b.txt).width + 16);
-      const bx = clampNum(b.n.x - w / 2, 10, TOWN_W - w - 10);
-      const by = b.n.y - 62;
-      drawOutlinedRect(bx, by, w, 24, '#fbf5e8', 6, 2.2);
+      ctx.font = 'bold 9.5px sans-serif';
+      const maxTextW = 156;
+      const words = String(b.txt || '').split(/\s+/);
+      const lines = [];
+      let cur = '';
+      words.forEach(wd => {
+        const test = cur ? `${cur} ${wd}` : wd;
+        if (cur && ctx.measureText(test).width > maxTextW) {
+          lines.push(cur);
+          cur = wd;
+        } else {
+          cur = test;
+        }
+      });
+      if (cur) lines.push(cur);
+      const showLines = lines.slice(0, 3);
+      const maxLineW = showLines.reduce((m, ln) => Math.max(m, ctx.measureText(ln).width), 40);
+      const bw = Math.min(176, Math.ceil(maxLineW) + 16);
+      const lineH = 12;
+      const bh = showLines.length * lineH + 10;
+      const bx = clampNum(b.n.x - bw / 2, camX + 6, Math.max(camX + 6, camX + W - bw - 6));
+      const by = clampNum(b.n.y - 44 - bh, camY + 6, camY + H - bh - 6);
+      drawOutlinedRect(bx, by, bw, bh, '#fbf5e8', 6, 2.2);
       ctx.fillStyle = OUTLINE; ctx.textAlign = 'center';
-      ctx.fillText(b.txt, bx + w / 2, by + 15);
+      showLines.forEach((ln, idx) => {
+        ctx.fillText(ln, bx + bw / 2, by + 13 + idx * lineH);
+      });
       ctx.restore();
     });
   }
@@ -3933,8 +4033,9 @@
     if (state.tier < 7) return;
     ctx.save();
     if (state.phase === 'day') {
-      const mw = 92, mh = 64, mx = W - mw - 8, my = 8;
-      drawOutlinedRect(mx, my, mw, mh, '#3d4c3e', 5, 2);
+      ctx.globalAlpha = 0.86;
+      const mw = 84, mh = 58, mx = W - mw - 6, my = 6;
+      drawOutlinedRect(mx, my, mw, mh, '#3d4c3e', 5, 1.8);
       const sx = mw / TOWN_W, sy = mh / TOWN_H;
       // Quadrant plaza pads
       ctx.fillStyle = '#8b867b';
@@ -4044,6 +4145,10 @@
     ctx.save();
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
+    if (state.phase === 'night') {
+      ctx.fillStyle = '#181a24';
+      ctx.fillRect(0, 0, W, H);
+    }
     const activeShake = state.tier >= 5 ? shake : 0;
     const sx = activeShake > 0 ? (Math.random() - 0.5) * activeShake : 0;
     const sy = activeShake > 0 ? (Math.random() - 0.5) * activeShake : 0;
@@ -4258,8 +4363,9 @@
     try { localStorage.removeItem(SAVE_KEY); } catch {}
     drawer.classList.add('hidden'); drawerOpen = false;
     btnExtract.classList.add('hidden');
+    ctrl.left = false; ctrl.right = false; ctrl.up = false; ctrl.down = false;
     resetJoy();
-    npcBarkCd = {}; npcBubbles = []; npcWasNear = {};
+    npcBarkCd = {}; npcBubbles = []; npcWasNear = {}; lastTavernRumor = '';
     hitstop = 0; shake = 0;
     state = freshState();
     save(); renderLog(); setupDay();
