@@ -125,9 +125,23 @@
     box-shadow: inset 0 0 48px rgba(79, 70, 229, 0.28);
   }
   #stage.tinted {
-    border-color: #465470;
-    box-shadow: inset 0 0 0 1px rgba(130, 160, 210, 0.12);
+    background: #131823;
+    border-color: #607399;
+    box-shadow: inset 0 0 28px rgba(130, 165, 220, 0.14);
   }
+  #stage.tinted.night-glow {
+    background: #110e24;
+    border-color: #6a58b8;
+    box-shadow: inset 0 0 38px rgba(106, 88, 184, 0.28);
+  }
+  #horizonStrip {
+    display: none;
+    width: 100%;
+    height: 36px;
+    border-bottom: 1px solid rgba(140, 165, 205, 0.22);
+    background: rgba(10, 14, 22, 0.45);
+  }
+  #horizonStrip.visible { display: block; }
   #canvasWrap {
     display: none;
     position: relative;
@@ -490,6 +504,11 @@
   </div>
 
   <div id="stage" class="mono">
+    <svg id="horizonStrip" viewBox="0 0 384 36" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 28 Q 74 22 146 27 T 292 25 T 384 28" fill="none" stroke="rgba(165,190,230,0.38)" stroke-width="1.2" stroke-dasharray="4 2"/>
+      <line x1="0" y1="29" x2="384" y2="29" stroke="rgba(130,155,195,0.28)" stroke-width="1"/>
+      <circle id="horizonOrb" cx="318" cy="13" r="5" fill="#e8c35a" opacity="0.65"/>
+    </svg>
     <div id="canvasWrap">
       <canvas id="gameCanvas" width="384" height="216"></canvas>
     </div>
@@ -526,7 +545,7 @@
   </div>
 
   <div id="devStrip">
-    <span id="devLabel">DEV TOOLS: v0.9.15</span>
+    <span id="devLabel">DEV TOOLS: v0.9.16</span>
     <div class="dev-btns">
       <button id="devPrev" class="dev-btn" title="Previous tier">◀</button>
       <button id="devSkip" class="dev-btn" title="Next tier">▶</button>
@@ -560,7 +579,7 @@
     const CURRENCY_LABEL = 'coins';
     const SAVE_KEY = 'alter_ego_fresh_v090';
     const SCHEMA_VERSION = 1;
-    const MAX_TIER = 8;
+    const MAX_TIER = 9;
     const VS = 205; // Locked proportional jump/physics scale (~65px jump height)
     const DAY_START = 360;   // 06:00
     const DAY_END = 1320;    // 22:00
@@ -610,7 +629,11 @@
         'At least they sell linen now. Beats bleeding on the gravel.',
         'Finally, a job that pays better. Just need to stop being a twig.'
       ],
-      9:  'Fresh paint around the edges. The dark part got meaner, though.',
+      9: [
+        'Is that a horizon line? Guess I’m outdoors now.',
+        'Fresh paint around the edges. Something bigger showed up in the dark, too.',
+        'New blade in the shop, and I have a feeling I’m going to need it.'
+      ],
       10: 'Feels like I wandered onto someone’s chalkboard.',
       11: 'A horizon line and some doorways. Barely, but still.',
       12: 'Ruled paper underfoot. Don’t smudge the margin.',
@@ -685,14 +708,14 @@
     const SHOP = {
       weapons: [
         { id: 'w_stick',  name: 'Oak Cudgel',    cost: 22,  atk: 2,  minTier: 7,  slot: 'weapon', desc: 'ATK 2. Technically a weapon.' },
-        { id: 'w_flint',  name: 'Knapped Shiv',  cost: 55,  atk: 4,  minTier: 10, slot: 'weapon', desc: 'ATK 4. Sharp enough to offend.' },
+        { id: 'w_flint',  name: 'Knapped Shiv',  cost: 55,  atk: 4,  minTier: 9,  slot: 'weapon', desc: 'ATK 4. Sharp enough to offend.' },
         { id: 'w_bronze', name: 'Bronze Shorts', cost: 110, atk: 7,  minTier: 13, slot: 'weapon', desc: 'ATK 7. Rings like a cheap bell.' },
         { id: 'w_iron',   name: 'Iron Blade',    cost: 210, atk: 11, minTier: 19, slot: 'weapon', desc: 'ATK 11. Proper heft at last.' },
         { id: 'w_steel',  name: 'Guard Saber',   cost: 360, atk: 16, minTier: 25, slot: 'weapon', desc: 'ATK 16. Breaks posture fast.' }
       ],
       armor: [
         { id: 'a_rag',    name: 'Tunic Patch',   cost: 20,  def: 1,  minTier: 7,  slot: 'armor', desc: 'DEF 1. Better than optimism.' },
-        { id: 'a_hide',   name: 'Hide Vest',     cost: 52,  def: 2,  minTier: 10, slot: 'armor', desc: 'DEF 2. Smells like stubborn goat.' },
+        { id: 'a_hide',   name: 'Hide Vest',     cost: 52,  def: 2,  minTier: 9,  slot: 'armor', desc: 'DEF 2. Smells like stubborn goat.' },
         { id: 'a_bronze', name: 'Riveted Mail',  cost: 105, def: 4,  minTier: 13, slot: 'armor', desc: 'DEF 4. Clanks on every ledge.' },
         { id: 'a_plate',  name: 'Half-Plate',    cost: 220, def: 7,  minTier: 19, slot: 'armor', desc: 'DEF 7. Stops bad decisions.' },
         { id: 'a_crest',  name: 'Keeper Mail',   cost: 380, def: 10, minTier: 25, slot: 'armor', desc: 'DEF 10. Polished past reason.' }
@@ -1115,6 +1138,17 @@
 
     function spawnTextEnemy() {
       const scale = 1 + (state.tier - 1) * 0.14;
+      if (state.nightWave >= 4) {
+        const maxHp = Math.round(24 * scale + state.nightWave * 3);
+        state.textEnemy = {
+          name: 'Ash Warden',
+          hp: maxHp,
+          maxHp,
+          atk: Math.max(5, Math.round(4 + state.tier * 0.45 + state.nightWave * 0.7)),
+          elite: true
+        };
+        return;
+      }
       const names = ['Pale Hound', 'Ash Stalker', 'Rusted Husk', 'Lantern Bat', 'Stone Imp'];
       const name = names[(state.day + state.nightWave + state.tier) % names.length];
       const maxHp = Math.round(14 * scale + state.nightWave * 3);
@@ -1479,9 +1513,11 @@
       pushLog((crit ? 'CRIT! ' : '') + 'Hit ' + e.name + ' for ' + dmg + '.', crit ? 'good' : '');
 
       if (e.hp <= 0) {
+        const td = DATA.getTier(state.tier);
+        const maxWaves = td.hasTint ? 4 : 3;
         const waveBonus = Math.max(0, state.nightWave - 1);
-        const c = 8 + Math.floor(state.tier * 1.5) + waveBonus * 5;
-        const s = 1 + (state.nightWave >= 2 ? 1 : 0) + (Math.random() < 0.35 ? 1 : 0);
+        const c = 8 + Math.floor(state.tier * 1.5) + waveBonus * 5 + (e.elite ? 10 : 0);
+        const s = 1 + (state.nightWave >= 2 ? 1 : 0) + (e.elite ? 2 : 0) + (Math.random() < 0.35 ? 1 : 0);
         state.nightCoinsBank += c;
         state.nightShardsBank += s;
         state.nightKills += 1;
@@ -1490,8 +1526,7 @@
         state.nightCleared = true;
         state.textEnemy = null;
         AUDIO.sfx('win', state.tier);
-        const td = DATA.getTier(state.tier);
-        const more = (td.hasDeeperWaves && state.nightWave < 3) ? ' Push DEEPER or WAKE UP.' : '';
+        const more = (td.hasDeeperWaves && state.nightWave < maxWaves) ? ' Push DEEPER or WAKE UP.' : '';
         pushLog(e.name + ' down. Banked ' + c + ' ' + DATA.CURRENCY_LABEL + ' & ' + s + ' ◆.' + more, 'good');
         return;
       }
@@ -1537,9 +1572,11 @@
         AUDIO.sfx('hit', state.tier);
         pushLog('PERFECT DODGE! Countered ' + e.name + ' for ' + ctr + '!', 'good');
         if (e.hp <= 0) {
+          const td = DATA.getTier(state.tier);
+          const maxWaves = td.hasTint ? 4 : 3;
           const waveBonus = Math.max(0, state.nightWave - 1);
-          const c = 8 + Math.floor(state.tier * 1.5) + waveBonus * 5;
-          const s = 1 + (state.nightWave >= 2 ? 1 : 0) + (Math.random() < 0.35 ? 1 : 0);
+          const c = 8 + Math.floor(state.tier * 1.5) + waveBonus * 5 + (e.elite ? 10 : 0);
+          const s = 1 + (state.nightWave >= 2 ? 1 : 0) + (e.elite ? 2 : 0) + (Math.random() < 0.35 ? 1 : 0);
           state.nightCoinsBank += c;
           state.nightShardsBank += s;
           state.nightKills += 1;
@@ -1548,8 +1585,7 @@
           state.nightCleared = true;
           state.textEnemy = null;
           AUDIO.sfx('win', state.tier);
-          const td = DATA.getTier(state.tier);
-          const more = (td.hasDeeperWaves && state.nightWave < 3) ? ' Push DEEPER or WAKE UP.' : '';
+          const more = (td.hasDeeperWaves && state.nightWave < maxWaves) ? ' Push DEEPER or WAKE UP.' : '';
           pushLog(e.name + ' down. Banked ' + c + ' ' + DATA.CURRENCY_LABEL + ' & ' + s + ' ◆.' + more, 'good');
         }
         return;
@@ -1559,7 +1595,8 @@
 
     function goDeeper() {
       const td = DATA.getTier(state.tier);
-      if (state.phase !== 'night' || !state.nightCleared || !td.hasDeeperWaves || state.nightWave >= 3) return;
+      const maxWaves = td.hasTint ? 4 : 3;
+      if (state.phase !== 'night' || !state.nightCleared || !td.hasDeeperWaves || state.nightWave >= maxWaves) return;
       state.nightWave += 1;
       state.nightCleared = false;
       state.textDodgeCd = 0;
@@ -2605,6 +2642,8 @@
     hpText: document.getElementById('hpText'),
     hpFill: document.getElementById('hpFill'),
     stage: document.getElementById('stage'),
+    horizonStrip: document.getElementById('horizonStrip'),
+    horizonOrb: document.getElementById('horizonOrb'),
     canvasWrap: document.getElementById('canvasWrap'),
     canvas: document.getElementById('gameCanvas'),
     textView: document.getElementById('textView'),
@@ -3267,7 +3306,8 @@
           if (td.hasMeters) addBtn('DODGE', 'primary', () => SIM.textDodge());
         }
       }
-      if (!td.hasSideMove && s.nightCleared && td.hasDeeperWaves && s.nightWave < 3) {
+      const maxWaves = td.hasTint ? 4 : 3;
+      if (!td.hasSideMove && s.nightCleared && td.hasDeeperWaves && s.nightWave < maxWaves) {
         addBtn('DEEPER', 'primary', () => SIM.goDeeper());
       }
       // Single WAKE UP rule: on T24+ Night the East Exit Gate IS the single WAKE UP doorway!
@@ -3289,8 +3329,12 @@
     const isTerm = s.tier <= 3;
     el.hud.classList.toggle('mono', isTerm);
     el.stage.classList.toggle('mono', isTerm);
-    el.stage.classList.toggle('night-glow', isTerm && s.phase === 'night');
+    el.stage.classList.toggle('night-glow', (isTerm || td.hasTint) && s.phase === 'night');
     el.stage.classList.toggle('tinted', td.hasTint);
+    if (el.horizonStrip) {
+      el.horizonStrip.classList.toggle('visible', td.hasTint && !td.hasCanvas);
+      if (el.horizonOrb) el.horizonOrb.setAttribute('fill', s.phase === 'night' ? '#c7a6ff' : '#e8c35a');
+    }
 
     // Clock, coins, shards visibility rules (hidden until earned!)
     el.hudClock.style.display = td.hasClock ? '' : 'none';
@@ -3387,7 +3431,7 @@
     el.btnAct.classList.toggle('night', s.phase === 'night');
 
     buildButtons();
-    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.15 (' + s.tier + '/' + DATA.MAX_TIER + ')';
+    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.16 (' + s.tier + '/' + DATA.MAX_TIER + ')';
     if (el.devPrev) el.devPrev.disabled = s.tier <= 1;
     fitStage();
   }
