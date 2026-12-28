@@ -526,7 +526,7 @@
   </div>
 
   <div id="devStrip">
-    <span id="devLabel">DEV TOOLS: v0.9.13</span>
+    <span id="devLabel">DEV TOOLS: v0.9.14</span>
     <div class="dev-btns">
       <button id="devPrev" class="dev-btn" title="Previous tier">◀</button>
       <button id="devSkip" class="dev-btn" title="Next tier">▶</button>
@@ -681,14 +681,14 @@
     const SHOP = {
       weapons: [
         { id: 'w_stick',  name: 'Oak Cudgel',    cost: 22,  atk: 2,  minTier: 7,  slot: 'weapon', desc: 'ATK 2. Technically a weapon.' },
-        { id: 'w_flint',  name: 'Knapped Shiv',  cost: 55,  atk: 4,  minTier: 7,  slot: 'weapon', desc: 'ATK 4. Sharp enough to offend.' },
+        { id: 'w_flint',  name: 'Knapped Shiv',  cost: 55,  atk: 4,  minTier: 10, slot: 'weapon', desc: 'ATK 4. Sharp enough to offend.' },
         { id: 'w_bronze', name: 'Bronze Shorts', cost: 110, atk: 7,  minTier: 13, slot: 'weapon', desc: 'ATK 7. Rings like a cheap bell.' },
         { id: 'w_iron',   name: 'Iron Blade',    cost: 210, atk: 11, minTier: 19, slot: 'weapon', desc: 'ATK 11. Proper heft at last.' },
         { id: 'w_steel',  name: 'Guard Saber',   cost: 360, atk: 16, minTier: 25, slot: 'weapon', desc: 'ATK 16. Breaks posture fast.' }
       ],
       armor: [
         { id: 'a_rag',    name: 'Tunic Patch',   cost: 20,  def: 1,  minTier: 7,  slot: 'armor', desc: 'DEF 1. Better than optimism.' },
-        { id: 'a_hide',   name: 'Hide Vest',     cost: 52,  def: 2,  minTier: 7,  slot: 'armor', desc: 'DEF 2. Smells like stubborn goat.' },
+        { id: 'a_hide',   name: 'Hide Vest',     cost: 52,  def: 2,  minTier: 10, slot: 'armor', desc: 'DEF 2. Smells like stubborn goat.' },
         { id: 'a_bronze', name: 'Riveted Mail',  cost: 105, def: 4,  minTier: 13, slot: 'armor', desc: 'DEF 4. Clanks on every ledge.' },
         { id: 'a_plate',  name: 'Half-Plate',    cost: 220, def: 7,  minTier: 19, slot: 'armor', desc: 'DEF 7. Stops bad decisions.' },
         { id: 'a_crest',  name: 'Keeper Mail',   cost: 380, def: 10, minTier: 25, slot: 'armor', desc: 'DEF 10. Polished past reason.' }
@@ -2766,6 +2766,33 @@
     });
   }
 
+  function openCombinedShop() {
+    const s = SIM.getState();
+    const td = DATA.getTier(s.tier);
+    const cats = ['weapons', 'armor'];
+    if (td.hasMarket) cats.push('market');
+    openModal('SHOP', (body) => {
+      cats.forEach(cat => {
+        DATA.SHOP[cat].forEach(item => {
+          if (s.tier < (item.minTier || 1)) return;
+          const owned = s.ownedGear.includes(item.id);
+          const equipped = s.weaponId === item.id || s.armorId === item.id;
+          const r = document.createElement('div');
+          r.className = 'row-item';
+          const sub = item.desc + ' — ' + item.cost + ' ' + DATA.CURRENCY_LABEL;
+          r.innerHTML = '<div><div>' + item.name + '</div><div class="row-sub">' + sub + '</div></div>';
+          const b = document.createElement('button');
+          b.className = 'mini-btn' + (owned ? ' alt' : '');
+          b.textContent = equipped ? 'EQUIPPED' : (owned ? 'EQUIP' : 'BUY');
+          b.disabled = equipped || (!owned && s.coins < item.cost);
+          b.onclick = () => { SIM.buyItem(cat, item.id); openCombinedShop(); syncUI(); };
+          r.appendChild(b);
+          body.appendChild(r);
+        });
+      });
+    });
+  }
+
   function openJobs() {
     const s = SIM.getState();
     const td = DATA.getTier(s.tier);
@@ -2936,7 +2963,8 @@
     if (action === 'sleep') SIM.enterNight();
     else if (action === 'jobs') openJobs();
     else if (action === 'evolve') openEvolveModal();
-    else if (action === 'shop' || action === 'market') openShopCategory('market', 'MARKET');
+    else if (action === 'shop') openCombinedShop();
+    else if (action === 'market') openShopCategory('market', 'MARKET');
     else if (action === 'weapons') openShopCategory('weapons', 'WEAPONS');
     else if (action === 'armor') openShopCategory('armor', 'ARMOR');
     else if (action === 'tavern') openTavern();
@@ -3213,10 +3241,12 @@
       addBtn('SLEEP', 'night', () => SIM.enterNight());
       if (td.hasShop) {
         if (!td.hasShopSplit) {
+          addBtn('SHOP', 'gold', () => openCombinedShop());
+        } else {
           addBtn('WEAPONS', '', () => openShopCategory('weapons', 'WEAPONS'));
           addBtn('ARMOR', '', () => openShopCategory('armor', 'ARMOR'));
+          if (td.hasMarket) addBtn('MARKET', 'gold', () => openShopCategory('market', 'MARKET'));
         }
-        if (td.hasMarket) addBtn('MARKET', 'gold', () => openShopCategory('market', 'MARKET'));
       }
       if (s.wraps > 0) addBtn('WRAP (' + s.wraps + ')', '', () => SIM.useConsumable('wrap'));
     } else {
@@ -3346,7 +3376,7 @@
     el.btnAct.classList.toggle('night', s.phase === 'night');
 
     buildButtons();
-    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.13 (' + s.tier + '/' + DATA.MAX_TIER + ')';
+    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.14 (' + s.tier + '/' + DATA.MAX_TIER + ')';
     if (el.devPrev) el.devPrev.disabled = s.tier <= 1;
     fitStage();
   }
