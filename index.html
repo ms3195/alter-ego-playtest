@@ -526,7 +526,7 @@
   </div>
 
   <div id="devStrip">
-    <span id="devLabel">DEV TOOLS: v0.9.12</span>
+    <span id="devLabel">DEV TOOLS: v0.9.13</span>
     <div class="dev-btns">
       <button id="devPrev" class="dev-btn" title="Previous tier">◀</button>
       <button id="devSkip" class="dev-btn" title="Next tier">▶</button>
@@ -560,7 +560,7 @@
     const CURRENCY_LABEL = 'coins';
     const SAVE_KEY = 'alter_ego_fresh_v090';
     const SCHEMA_VERSION = 1;
-    const MAX_TIER = 6;
+    const MAX_TIER = 7;
     const VS = 205; // Locked proportional jump/physics scale (~65px jump height)
     const DAY_START = 360;   // 06:00
     const DAY_END = 1320;    // 22:00
@@ -569,14 +569,43 @@
     const LOGICAL_H = 216;
 
     const QUIPS = {
-      1:  'You’re awake. Sorry about that.',
-      2:  'Oh, we’re doing shifts now?',
-      3:  'Oh great, insomnia with teeth.',
-      4:  'Thank God, I was sick of typing.',
-      5:  'Don’t let the red thing empty.',
-      6:  'Even the gravel pits want qualifications now.',
-      7:  'Actual gear for sale and a bag to stuff it in.',
-      8:  'Wait, was that a sound? Also, who opened a market down here?',
+      1: [
+        'You’re awake. Sorry about that.',
+        'Still damp. Still gray. Still here.',
+        'Nice cave. Terrible reception.'
+      ],
+      2: [
+        'Oh, we’re doing shifts now?',
+        'Someone hung a clock. Guess I owe it hours.',
+        'Congratulations, you invented chores.'
+      ],
+      3: [
+        'Oh great, insomnia with teeth.',
+        'Bold of you to assume closing your eyes counts as a break.',
+        'Try not to die in your sleep.'
+      ],
+      4: [
+        'Thank God, I was sick of typing.',
+        'Buttons now. Sure, save the wrists.',
+        'Look at that, actual clickable things.'
+      ],
+      5: [
+        'Don’t let the red thing empty.',
+        'A health bar, and a way to get out of the way.',
+        'Ducking works better than bleeding.'
+      ],
+      6: [
+        'Wait—did that rock just make a noise?',
+        'Oh, we have sound now. And more down there.',
+        'Hear that? Yeah, I didn’t like it either.'
+      ],
+      7: [
+        'Oh, now they want money for a stick.',
+        'A bag! Just what a guy with nothing needed.',
+        'Someone finally opened a shop, and of course I’m broke.',
+        'At least I can stop fighting in my underwear now.'
+      ],
+      8:  'Someone opened a market down here. Everything’s overpriced.',
       9:  'Fresh paint around the edges. The dark part got meaner, though.',
       10: 'Feels like I wandered onto someone’s chalkboard.',
       11: 'A horizon line and some doorways. Barely, but still.',
@@ -637,30 +666,32 @@
     ];
 
     const JOBS = [
-      { id: 'job_sort',   name: 'Sort pebbles',     hours: 4, basePay: 14, req: null,               gain: { sta: 0 }, desc: 'Ungated. Pays barely enough.' },
-      { id: 'job_haul',   name: 'Haul wet stones',  hours: 6, basePay: 26, req: null,               gain: { str: 0 }, desc: 'Honest misery. Always open.' },
-      { id: 'job_press',  name: 'Lift beam press',  hours: 4, basePay: 30, req: { str: 2 },         gain: { str: 1 }, desc: 'Requires STR 2.' },
-      { id: 'job_wire',   name: 'String trip-line', hours: 4, basePay: 34, req: { dex: 2 },         gain: { dex: 1 }, desc: 'Requires DEX 2.' },
-      { id: 'job_watch',  name: 'Long wall watch',  hours: 6, basePay: 42, req: { sta: 2 },         gain: { sta: 1 }, desc: 'Requires STA 2.' },
-      { id: 'job_tally',  name: 'Audit toll book',  hours: 4, basePay: 38, req: { int: 2 },         gain: { int: 1 }, desc: 'Requires INT 2.' },
-      { id: 'job_anvil',  name: 'Hammer iron bar',  hours: 6, basePay: 56, req: { str: 4 },         gain: { str: 1 }, desc: 'Requires STR 4.' },
-      { id: 'job_ledger', name: 'Draft aqueduct',   hours: 6, basePay: 60, req: { int: 4 },         gain: { int: 1 }, desc: 'Requires INT 4.' }
+      { id: 'job_sort',    name: 'Sort pebbles',       hours: 4, basePay: 14, req: null,         gain: { sta: 0 }, minTier: 2,  maxTier: 9,  desc: 'Ungated. Pays barely enough.' },
+      { id: 'job_haul',    name: 'Haul wet stones',    hours: 6, basePay: 26, req: null,         gain: { str: 0 }, minTier: 4,  maxTier: 13, desc: 'Honest misery. Always open.' },
+      { id: 'job_sweep',   name: 'Sweep cobbled lane', hours: 4, basePay: 20, req: null,         gain: { sta: 0 }, minTier: 10, maxTier: 21, desc: 'Ungated. Dust never ends.' },
+      { id: 'job_courier', name: 'Run gate parcels',   hours: 4, basePay: 28, req: null,         gain: { dex: 0 }, minTier: 22, maxTier: 99, desc: 'Ungated. Keeps the gate fed.' },
+      { id: 'job_press',   name: 'Lift beam press',    hours: 4, basePay: 30, req: { str: 2 },   gain: { str: 1 }, minTier: 8,  maxTier: 19, desc: 'Requires STR 2.' },
+      { id: 'job_wire',    name: 'String trip-line',   hours: 4, basePay: 34, req: { dex: 2 },   gain: { dex: 1 }, minTier: 10, maxTier: 23, desc: 'Requires DEX 2.' },
+      { id: 'job_watch',   name: 'Long wall watch',    hours: 6, basePay: 42, req: { sta: 2 },   gain: { sta: 1 }, minTier: 12, maxTier: 27, desc: 'Requires STA 2.' },
+      { id: 'job_tally',   name: 'Audit toll book',    hours: 4, basePay: 38, req: { int: 2 },   gain: { int: 1 }, minTier: 14, maxTier: 99, desc: 'Requires INT 2.' },
+      { id: 'job_anvil',   name: 'Hammer iron bar',    hours: 6, basePay: 56, req: { str: 4 },   gain: { str: 1 }, minTier: 18, maxTier: 99, desc: 'Requires STR 4.' },
+      { id: 'job_ledger',  name: 'Draft aqueduct',     hours: 6, basePay: 60, req: { int: 4 },   gain: { int: 1 }, minTier: 22, maxTier: 99, desc: 'Requires INT 4.' }
     ];
 
     const SHOP = {
       weapons: [
-        { id: 'w_stick',  name: 'Oak Cudgel',    cost: 22,  atk: 2, slot: 'weapon', desc: 'Technically a weapon.' },
-        { id: 'w_flint',  name: 'Knapped Shiv',  cost: 55,  atk: 4, slot: 'weapon', desc: 'Sharp enough to offend.' },
-        { id: 'w_bronze', name: 'Bronze Shorts', cost: 110, atk: 7, slot: 'weapon', desc: 'Rings like a cheap bell.' },
-        { id: 'w_iron',   name: 'Iron Blade',    cost: 210, atk: 11, slot: 'weapon', desc: 'Proper heft at last.' },
-        { id: 'w_steel',  name: 'Guard Saber',   cost: 360, atk: 16, slot: 'weapon', desc: 'Breaks posture fast.' }
+        { id: 'w_stick',  name: 'Oak Cudgel',    cost: 22,  atk: 2,  minTier: 7,  slot: 'weapon', desc: 'ATK 2. Technically a weapon.' },
+        { id: 'w_flint',  name: 'Knapped Shiv',  cost: 55,  atk: 4,  minTier: 7,  slot: 'weapon', desc: 'ATK 4. Sharp enough to offend.' },
+        { id: 'w_bronze', name: 'Bronze Shorts', cost: 110, atk: 7,  minTier: 13, slot: 'weapon', desc: 'ATK 7. Rings like a cheap bell.' },
+        { id: 'w_iron',   name: 'Iron Blade',    cost: 210, atk: 11, minTier: 19, slot: 'weapon', desc: 'ATK 11. Proper heft at last.' },
+        { id: 'w_steel',  name: 'Guard Saber',   cost: 360, atk: 16, minTier: 25, slot: 'weapon', desc: 'ATK 16. Breaks posture fast.' }
       ],
       armor: [
-        { id: 'a_rag',    name: 'Tunic Patch',   cost: 20,  def: 1, slot: 'armor', desc: 'Better than optimism.' },
-        { id: 'a_hide',   name: 'Hide Vest',     cost: 52,  def: 2, slot: 'armor', desc: 'Smells like stubborn goat.' },
-        { id: 'a_bronze', name: 'Riveted Mail',  cost: 105, def: 4, slot: 'armor', desc: 'Clanks on every ledge.' },
-        { id: 'a_plate',  name: 'Half-Plate',    cost: 220, def: 7, slot: 'armor', desc: 'Stops bad decisions.' },
-        { id: 'a_crest',  name: 'Keeper Mail',   cost: 380, def: 10, slot: 'armor', desc: 'Polished past reason.' }
+        { id: 'a_rag',    name: 'Tunic Patch',   cost: 20,  def: 1,  minTier: 7,  slot: 'armor', desc: 'DEF 1. Better than optimism.' },
+        { id: 'a_hide',   name: 'Hide Vest',     cost: 52,  def: 2,  minTier: 7,  slot: 'armor', desc: 'DEF 2. Smells like stubborn goat.' },
+        { id: 'a_bronze', name: 'Riveted Mail',  cost: 105, def: 4,  minTier: 13, slot: 'armor', desc: 'DEF 4. Clanks on every ledge.' },
+        { id: 'a_plate',  name: 'Half-Plate',    cost: 220, def: 7,  minTier: 19, slot: 'armor', desc: 'DEF 7. Stops bad decisions.' },
+        { id: 'a_crest',  name: 'Keeper Mail',   cost: 380, def: 10, minTier: 25, slot: 'armor', desc: 'DEF 10. Polished past reason.' }
       ],
       market: [
         { id: 'm_wrap',   name: 'WRAP',          cost: 16,  kind: 'heal',  heal: 18, desc: 'Tight linen. Patch HP (+18).' },
@@ -688,7 +719,7 @@
       else if (t >= 10) artMode = 'sketch';
 
       const pixelScale = (t >= 27) ? 1 : (t >= 19 ? 2 : 0);
-      const audioTier = (t >= 29) ? 4 : (t >= 24 ? 3 : (t >= 17 ? 2 : (t >= 8 ? 1 : 0)));
+      const audioTier = (t >= 29) ? 4 : (t >= 24 ? 3 : (t >= 17 ? 2 : (t >= 6 ? 1 : 0)));
       const costShards = t < 3 ? 0 : Math.min(24, Math.floor(2 + (t - 2) * 0.75));
       const costCoins = t < 2 ? 0 : Math.round(10 + (t - 1) * 10 + Math.pow(t - 1, 1.55) * 1.4);
 
@@ -707,13 +738,13 @@
         hasMeters: t >= 5,
         hasBag: t >= 7,
         hasLogStrip: t >= 13,
-        hasNoHitBonus: t >= 6,
+        hasNoHitBonus: t >= 5,
         hasEvolve: t >= 2,
         hasShop: t >= 7,
-        hasAudio: t >= 8,
+        hasAudio: t >= 6,
         hasMarket: t >= 8,
         hasTint: t >= 9,
-        hasDeeperWaves: t >= 9,
+        hasDeeperWaves: t >= 6,
         hasCanvas: t >= 10,
         hasHorizon: t >= 11,
         hasPaper: t >= 12,
@@ -911,6 +942,7 @@
         arenaDoneDay: 0,
         libraryDoneDay: 0,
         rumorIdx: 0,
+        seenQuips: {},
         log: [
           'Oh brilliant, another barefoot caveman with a forehead full of confidence and zero graphics budget.',
           'You wake up inside a damp cave. Daylight glints to the EAST. Try "look", "outside", "sleep", or "help".'
@@ -1269,6 +1301,16 @@
       save();
     }
 
+    function pickQuip(tier) {
+      const pool = DATA.QUIPS[tier];
+      if (!pool) return '';
+      if (!state.seenQuips) state.seenQuips = {};
+      if (state.seenQuips[tier]) return state.seenQuips[tier];
+      const chosen = Array.isArray(pool) ? pool[Math.floor(Math.random() * pool.length)] : pool;
+      state.seenQuips[tier] = chosen;
+      return chosen;
+    }
+
     function applySkipTier(targetTier) {
       if (state.tier >= DATA.MAX_TIER && !targetTier) {
         toast('More ahead in the next update.');
@@ -1282,9 +1324,10 @@
       state.hp = state.maxHp;
       setupWorldForPhase();
       AUDIO.sfx('evolve', state.tier);
-      if (DATA.QUIPS[state.tier]) {
-        pushLog(DATA.QUIPS[state.tier], 'quip');
-        if (DATA.getTier(state.tier).hasSideMove) toast(DATA.QUIPS[state.tier]);
+      const quip = pickQuip(state.tier);
+      if (quip) {
+        pushLog(quip, 'quip');
+        if (DATA.getTier(state.tier).hasSideMove) toast(quip);
       }
       if (state.tier === 15) {
         pushLog('Supply crates on the street can be smashed for ' + DATA.CURRENCY_LABEL + '.', 'good');
@@ -1427,8 +1470,9 @@
       pushLog((crit ? 'CRIT! ' : '') + 'Hit ' + e.name + ' for ' + dmg + '.', crit ? 'good' : '');
 
       if (e.hp <= 0) {
-        const c = 8 + Math.floor(state.tier * 1.5);
-        const s = 1 + (Math.random() < 0.35 ? 1 : 0);
+        const waveBonus = Math.max(0, state.nightWave - 1);
+        const c = 8 + Math.floor(state.tier * 1.5) + waveBonus * 5;
+        const s = 1 + (state.nightWave >= 2 ? 1 : 0) + (Math.random() < 0.35 ? 1 : 0);
         state.nightCoinsBank += c;
         state.nightShardsBank += s;
         state.nightKills += 1;
@@ -1437,7 +1481,9 @@
         state.nightCleared = true;
         state.textEnemy = null;
         AUDIO.sfx('win', state.tier);
-        pushLog(e.name + ' down. Banked ' + c + ' ' + DATA.CURRENCY_LABEL + ' & ' + s + ' ◆.', 'good');
+        const td = DATA.getTier(state.tier);
+        const more = (td.hasDeeperWaves && state.nightWave < 3) ? ' Push DEEPER or WAKE UP.' : '';
+        pushLog(e.name + ' down. Banked ' + c + ' ' + DATA.CURRENCY_LABEL + ' & ' + s + ' ◆.' + more, 'good');
         return;
       }
 
@@ -1482,8 +1528,9 @@
         AUDIO.sfx('hit', state.tier);
         pushLog('PERFECT DODGE! Countered ' + e.name + ' for ' + ctr + '!', 'good');
         if (e.hp <= 0) {
-          const c = 8 + Math.floor(state.tier * 1.5);
-          const s = 1 + (Math.random() < 0.35 ? 1 : 0);
+          const waveBonus = Math.max(0, state.nightWave - 1);
+          const c = 8 + Math.floor(state.tier * 1.5) + waveBonus * 5;
+          const s = 1 + (state.nightWave >= 2 ? 1 : 0) + (Math.random() < 0.35 ? 1 : 0);
           state.nightCoinsBank += c;
           state.nightShardsBank += s;
           state.nightKills += 1;
@@ -1492,11 +1539,25 @@
           state.nightCleared = true;
           state.textEnemy = null;
           AUDIO.sfx('win', state.tier);
-          pushLog(e.name + ' down. Banked ' + c + ' ' + DATA.CURRENCY_LABEL + ' & ' + s + ' ◆.', 'good');
+          const td = DATA.getTier(state.tier);
+          const more = (td.hasDeeperWaves && state.nightWave < 3) ? ' Push DEEPER or WAKE UP.' : '';
+          pushLog(e.name + ' down. Banked ' + c + ' ' + DATA.CURRENCY_LABEL + ' & ' + s + ' ◆.' + more, 'good');
         }
         return;
       }
       pushLog('You slip aside from ' + e.name + '’s swing. (Dodge cooling down—strike!)', 'good');
+    }
+
+    function goDeeper() {
+      const td = DATA.getTier(state.tier);
+      if (state.phase !== 'night' || !state.nightCleared || !td.hasDeeperWaves || state.nightWave >= 3) return;
+      state.nightWave += 1;
+      state.nightCleared = false;
+      state.textDodgeCd = 0;
+      spawnTextEnemy();
+      AUDIO.sfx('ui', state.tier);
+      pushLog('Deeper into the dark. ' + state.textEnemy.name + ' steps out.', 'warn');
+      save();
     }
 
     function spawnParticles(x, y, color, count) {
@@ -1934,6 +1995,7 @@
           arenaDoneDay: state.arenaDoneDay,
           libraryDoneDay: state.libraryDoneDay,
           rumorIdx: state.rumorIdx,
+          seenQuips: state.seenQuips,
           log: state.log.slice(-20)
         };
         localStorage.setItem(DATA.SAVE_KEY, JSON.stringify(snap));
@@ -1964,7 +2026,7 @@
       getWeaponAtk, getArmorDef, recalcMaxHp, pushLog, toast,
       addCoins, addShards, formatClock, canWorkJob,
       doWorkJob, enterNight, queueTransition, processTransitions,
-      evolve, buyItem, useConsumable, textAttack, textDodge,
+      evolve, buyItem, useConsumable, textAttack, textDodge, goDeeper,
       getNearestBuilding, setupWorldForPhase, step,
       assertInvariants, save, load
     };
@@ -2622,10 +2684,10 @@
     openModal('BAG', (body) => {
       // Progressive stat reveal: hide each stat until an upgrade path exists or stat > 1
       const unlocked = [];
-      if (s.stats.str > 1 || td.hasStrJob || td.hasMarket || td.hasArena) unlocked.push('str');
-      if (s.stats.dex > 1 || s.tier >= 6 || td.hasMarket || td.hasArena) unlocked.push('dex');
-      if (s.stats.sta > 1 || s.tier >= 6 || td.hasMarket) unlocked.push('sta');
-      if (s.stats.int > 1 || s.tier >= 6 || td.hasMarket || td.hasLibrary) unlocked.push('int');
+      if (s.stats.str > 1 || td.hasMarket || td.hasArena) unlocked.push('str');
+      if (s.stats.dex > 1 || td.hasMarket || td.hasArena) unlocked.push('dex');
+      if (s.stats.sta > 1 || td.hasMarket) unlocked.push('sta');
+      if (s.stats.int > 1 || td.hasMarket || td.hasLibrary) unlocked.push('int');
       if (unlocked.length > 0) {
         const grid = document.createElement('div');
         grid.className = 'stat-grid';
@@ -2649,7 +2711,7 @@
         if (s.wraps > 0) {
           const r = document.createElement('div');
           r.className = 'row-item';
-          r.innerHTML = '<div><div>WRAP (x' + s.wraps + ')</div><div class="row-sub">+' + (18 + s.stats.int * 2) + ' HP</div></div>';
+          r.innerHTML = '<div><div>WRAP (x' + s.wraps + ')</div><div class="row-sub">Restores ' + (18 + s.stats.int * 2) + ' HP</div></div>';
           const b = document.createElement('button');
           b.className = 'mini-btn'; b.textContent = 'USE';
           b.onclick = () => { SIM.useConsumable('wrap'); openBag(); syncUI(); };
@@ -2658,7 +2720,7 @@
         if (s.tonics > 0) {
           const r = document.createElement('div');
           r.className = 'row-item';
-          r.innerHTML = '<div><div>Herb Tonic (x' + s.tonics + ')</div><div class="row-sub">+' + (40 + s.stats.int * 3) + ' HP</div></div>';
+          r.innerHTML = '<div><div>Herb Tonic (x' + s.tonics + ')</div><div class="row-sub">Restores ' + (40 + s.stats.int * 3) + ' HP</div></div>';
           const b = document.createElement('button');
           b.className = 'mini-btn'; b.textContent = 'USE';
           b.onclick = () => { SIM.useConsumable('tonic'); openBag(); syncUI(); };
@@ -2666,17 +2728,19 @@
         }
       }
 
-      const hist = document.createElement('div');
-      hist.className = 'row-sub';
-      hist.style.marginTop = '4px';
-      hist.textContent = 'Recent notes:';
-      body.appendChild(hist);
-      s.log.slice(-6).reverse().forEach(line => {
-        const d = document.createElement('div');
-        d.className = 'row-sub';
-        d.textContent = '• ' + line;
-        body.appendChild(d);
-      });
+      if (td.hasSideMove) {
+        const hist = document.createElement('div');
+        hist.className = 'row-sub';
+        hist.style.marginTop = '4px';
+        hist.textContent = 'Recent notes:';
+        body.appendChild(hist);
+        s.log.slice(-6).reverse().forEach(line => {
+          const d = document.createElement('div');
+          d.className = 'row-sub';
+          d.textContent = '• ' + line;
+          body.appendChild(d);
+        });
+      }
     });
   }
 
@@ -2684,6 +2748,7 @@
     const s = SIM.getState();
     openModal(title, (body) => {
       DATA.SHOP[cat].forEach(item => {
+        if (s.tier < (item.minTier || 1)) return;
         const owned = s.ownedGear.includes(item.id);
         const equipped = s.weaponId === item.id || s.armorId === item.id;
         const r = document.createElement('div');
@@ -2706,9 +2771,7 @@
     const td = DATA.getTier(s.tier);
     openModal('WORK SHIFTS', (body) => {
       DATA.JOBS.forEach(job => {
-        if (job.req && job.req.str === 2 && !td.hasStrJob) return;
-        if (job.req && (job.req.str === 4 || job.req.int === 4) && s.tier < 10) return;
-        if (job.req && !job.req.str && s.tier < 6) return;
+        if (s.tier < (job.minTier || 1) || s.tier > (job.maxTier || 99)) return;
         const ok = SIM.canWorkJob(job);
         const fits = s.clock + job.hours * 60 <= DATA.DAY_END;
         const r = document.createElement('div');
@@ -3163,6 +3226,9 @@
           if (td.hasMeters) addBtn('DODGE', 'primary', () => SIM.textDodge());
         }
       }
+      if (!td.hasSideMove && s.nightCleared && td.hasDeeperWaves && s.nightWave < 3) {
+        addBtn('DEEPER', 'primary', () => SIM.goDeeper());
+      }
       // Single WAKE UP rule: on T24+ Night the East Exit Gate IS the single WAKE UP doorway!
       if (!td.hasNightScroll) {
         addBtn('WAKE UP', 'night', () => SIM.queueTransition('finishNight', { mode: 'wake' }), !s.nightCleared);
@@ -3280,7 +3346,7 @@
     el.btnAct.classList.toggle('night', s.phase === 'night');
 
     buildButtons();
-    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.12 (' + s.tier + '/' + DATA.MAX_TIER + ')';
+    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.13 (' + s.tier + '/' + DATA.MAX_TIER + ')';
     if (el.devPrev) el.devPrev.disabled = s.tier <= 1;
     fitStage();
   }
