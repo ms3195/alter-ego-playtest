@@ -526,7 +526,7 @@
   </div>
 
   <div id="devStrip">
-    <span id="devLabel">DEV TOOLS: v0.9.14</span>
+    <span id="devLabel">DEV TOOLS: v0.9.15</span>
     <div class="dev-btns">
       <button id="devPrev" class="dev-btn" title="Previous tier">◀</button>
       <button id="devSkip" class="dev-btn" title="Next tier">▶</button>
@@ -560,7 +560,7 @@
     const CURRENCY_LABEL = 'coins';
     const SAVE_KEY = 'alter_ego_fresh_v090';
     const SCHEMA_VERSION = 1;
-    const MAX_TIER = 7;
+    const MAX_TIER = 8;
     const VS = 205; // Locked proportional jump/physics scale (~65px jump height)
     const DAY_START = 360;   // 06:00
     const DAY_END = 1320;    // 22:00
@@ -605,7 +605,11 @@
         'Someone finally opened a shop, and of course I’m broke.',
         'At least I can stop fighting in my underwear now.'
       ],
-      8:  'Someone opened a market down here. Everything’s overpriced.',
+      8: [
+        'Shop got new stock—bandages and a heavier belt. Subtle.',
+        'At least they sell linen now. Beats bleeding on the gravel.',
+        'Finally, a job that pays better. Just need to stop being a twig.'
+      ],
       9:  'Fresh paint around the edges. The dark part got meaner, though.',
       10: 'Feels like I wandered onto someone’s chalkboard.',
       11: 'A horizon line and some doorways. Barely, but still.',
@@ -670,7 +674,7 @@
       { id: 'job_haul',    name: 'Haul wet stones',    hours: 6, basePay: 26, req: null,         gain: { str: 0 }, minTier: 4,  maxTier: 13, desc: 'Honest misery. Always open.' },
       { id: 'job_sweep',   name: 'Sweep cobbled lane', hours: 4, basePay: 20, req: null,         gain: { sta: 0 }, minTier: 10, maxTier: 21, desc: 'Ungated. Dust never ends.' },
       { id: 'job_courier', name: 'Run gate parcels',   hours: 4, basePay: 28, req: null,         gain: { dex: 0 }, minTier: 22, maxTier: 99, desc: 'Ungated. Keeps the gate fed.' },
-      { id: 'job_press',   name: 'Lift beam press',    hours: 4, basePay: 30, req: { str: 2 },   gain: { str: 1 }, minTier: 8,  maxTier: 19, desc: 'Requires STR 2.' },
+      { id: 'job_press',   name: 'Lift logs',          hours: 4, basePay: 30, req: { str: 2 },   gain: { str: 1 }, minTier: 8,  maxTier: 19, desc: 'Requires STR 2.' },
       { id: 'job_wire',    name: 'String trip-line',   hours: 4, basePay: 34, req: { dex: 2 },   gain: { dex: 1 }, minTier: 10, maxTier: 23, desc: 'Requires DEX 2.' },
       { id: 'job_watch',   name: 'Long wall watch',    hours: 6, basePay: 42, req: { sta: 2 },   gain: { sta: 1 }, minTier: 12, maxTier: 27, desc: 'Requires STA 2.' },
       { id: 'job_tally',   name: 'Audit toll book',    hours: 4, basePay: 38, req: { int: 2 },   gain: { int: 1 }, minTier: 14, maxTier: 99, desc: 'Requires INT 2.' },
@@ -694,12 +698,12 @@
         { id: 'a_crest',  name: 'Keeper Mail',   cost: 380, def: 10, minTier: 25, slot: 'armor', desc: 'DEF 10. Polished past reason.' }
       ],
       market: [
-        { id: 'm_wrap',   name: 'WRAP',          cost: 16,  kind: 'heal',  heal: 18, desc: 'Tight linen. Patch HP (+18).' },
-        { id: 'm_tonic',  name: 'Herb Tonic',    cost: 34,  kind: 'heal',  heal: 40, desc: 'Bitter relief (+40 HP).' },
-        { id: 'm_charm',  name: 'Bone Charm',    cost: 65,  kind: 'trinket', stat: 'dex', amt: 1, desc: '+1 DEX permanent.' },
-        { id: 'm_iron',   name: 'Belt Buckle',   cost: 65,  kind: 'trinket', stat: 'str', amt: 1, desc: '+1 STR permanent.' },
-        { id: 'm_salt',   name: 'Sea Salt Ring', cost: 65,  kind: 'trinket', stat: 'sta', amt: 1, desc: '+1 STA permanent.' },
-        { id: 'm_lens',   name: 'Glass Lens',    cost: 65,  kind: 'trinket', stat: 'int', amt: 1, desc: '+1 INT permanent.' }
+        { id: 'm_wrap',   name: 'WRAP',          cost: 16,  minTier: 8,  kind: 'heal',    heal: 18, desc: 'Tight linen. Restores 18 HP.' },
+        { id: 'm_iron',   name: 'Belt Buckle',   cost: 65,  minTier: 8,  kind: 'trinket', stat: 'str', amt: 1, desc: 'Raises STR permanently.' },
+        { id: 'm_charm',  name: 'Bone Charm',    cost: 65,  minTier: 10, kind: 'trinket', stat: 'dex', amt: 1, desc: 'Raises DEX permanently.' },
+        { id: 'm_tonic',  name: 'Herb Tonic',    cost: 34,  minTier: 12, kind: 'heal',    heal: 40, desc: 'Bitter relief. Restores 40 HP.' },
+        { id: 'm_salt',   name: 'Sea Salt Ring', cost: 65,  minTier: 12, kind: 'trinket', stat: 'sta', amt: 1, desc: 'Raises STA permanently.' },
+        { id: 'm_lens',   name: 'Glass Lens',    cost: 65,  minTier: 14, kind: 'trinket', stat: 'int', amt: 1, desc: 'Raises INT permanently.' }
       ]
     };
 
@@ -1423,10 +1427,15 @@
         AUDIO.sfx('coin', state.tier);
         pushLog('Bought & equipped ' + item.name + '.', 'good');
       } else {
+        if (item.kind === 'trinket' && state.ownedGear.includes(id)) {
+          pushLog('Already own ' + item.name + '.', '');
+          return false;
+        }
         state.coins -= item.cost;
         if (item.id === 'm_wrap') state.wraps += 1;
         else if (item.id === 'm_tonic') state.tonics += 1;
         else if (item.kind === 'trinket') {
+          state.ownedGear.push(id);
           state.stats[item.stat] = Math.min(20, state.stats[item.stat] + item.amt);
           recalcMaxHp(true);
         }
@@ -2684,10 +2693,10 @@
     openModal('BAG', (body) => {
       // Progressive stat reveal: hide each stat until an upgrade path exists or stat > 1
       const unlocked = [];
-      if (s.stats.str > 1 || td.hasMarket || td.hasArena) unlocked.push('str');
-      if (s.stats.dex > 1 || td.hasMarket || td.hasArena) unlocked.push('dex');
-      if (s.stats.sta > 1 || td.hasMarket) unlocked.push('sta');
-      if (s.stats.int > 1 || td.hasMarket || td.hasLibrary) unlocked.push('int');
+      if (s.stats.str > 1 || s.tier >= 8 || td.hasArena) unlocked.push('str');
+      if (s.stats.dex > 1 || s.tier >= 10 || td.hasArena) unlocked.push('dex');
+      if (s.stats.sta > 1 || s.tier >= 12) unlocked.push('sta');
+      if (s.stats.int > 1 || s.tier >= 14 || td.hasLibrary) unlocked.push('int');
       if (unlocked.length > 0) {
         const grid = document.createElement('div');
         grid.className = 'stat-grid';
@@ -2751,14 +2760,15 @@
         if (s.tier < (item.minTier || 1)) return;
         const owned = s.ownedGear.includes(item.id);
         const equipped = s.weaponId === item.id || s.armorId === item.id;
+        const isOwnedTrinket = item.kind === 'trinket' && owned;
         const r = document.createElement('div');
         r.className = 'row-item';
         const sub = item.desc + ' — ' + item.cost + ' ' + DATA.CURRENCY_LABEL;
         r.innerHTML = '<div><div>' + item.name + '</div><div class="row-sub">' + sub + '</div></div>';
         const b = document.createElement('button');
         b.className = 'mini-btn' + (owned ? ' alt' : '');
-        b.textContent = equipped ? 'EQUIPPED' : (owned ? 'EQUIP' : 'BUY');
-        b.disabled = equipped || (!owned && s.coins < item.cost);
+        b.textContent = isOwnedTrinket ? 'OWNED' : (equipped ? 'EQUIPPED' : (owned ? 'EQUIP' : 'BUY'));
+        b.disabled = isOwnedTrinket || equipped || (!owned && s.coins < item.cost);
         b.onclick = () => { SIM.buyItem(cat, item.id); openShopCategory(cat, title); syncUI(); };
         r.appendChild(b);
         body.appendChild(r);
@@ -2777,14 +2787,15 @@
           if (s.tier < (item.minTier || 1)) return;
           const owned = s.ownedGear.includes(item.id);
           const equipped = s.weaponId === item.id || s.armorId === item.id;
+          const isOwnedTrinket = item.kind === 'trinket' && owned;
           const r = document.createElement('div');
           r.className = 'row-item';
           const sub = item.desc + ' — ' + item.cost + ' ' + DATA.CURRENCY_LABEL;
           r.innerHTML = '<div><div>' + item.name + '</div><div class="row-sub">' + sub + '</div></div>';
           const b = document.createElement('button');
           b.className = 'mini-btn' + (owned ? ' alt' : '');
-          b.textContent = equipped ? 'EQUIPPED' : (owned ? 'EQUIP' : 'BUY');
-          b.disabled = equipped || (!owned && s.coins < item.cost);
+          b.textContent = isOwnedTrinket ? 'OWNED' : (equipped ? 'EQUIPPED' : (owned ? 'EQUIP' : 'BUY'));
+          b.disabled = isOwnedTrinket || equipped || (!owned && s.coins < item.cost);
           b.onclick = () => { SIM.buyItem(cat, item.id); openCombinedShop(); syncUI(); };
           r.appendChild(b);
           body.appendChild(r);
@@ -3376,7 +3387,7 @@
     el.btnAct.classList.toggle('night', s.phase === 'night');
 
     buildButtons();
-    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.14 (' + s.tier + '/' + DATA.MAX_TIER + ')';
+    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.15 (' + s.tier + '/' + DATA.MAX_TIER + ')';
     if (el.devPrev) el.devPrev.disabled = s.tier <= 1;
     fitStage();
   }
