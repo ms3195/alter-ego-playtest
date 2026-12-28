@@ -526,7 +526,7 @@
   </div>
 
   <div id="devStrip">
-    <span id="devLabel">DEV TOOLS: v0.9.10</span>
+    <span id="devLabel">DEV TOOLS: v0.9.11</span>
     <div class="dev-btns">
       <button id="devPrev" class="dev-btn" title="Previous tier">◀</button>
       <button id="devSkip" class="dev-btn" title="Next tier">▶</button>
@@ -560,7 +560,7 @@
     const CURRENCY_LABEL = 'coins';
     const SAVE_KEY = 'alter_ego_fresh_v090';
     const SCHEMA_VERSION = 1;
-    const MAX_TIER = 30;
+    const MAX_TIER = 6;
     const VS = 205; // Locked proportional jump/physics scale (~65px jump height)
     const DAY_START = 360;   // 06:00
     const DAY_END = 1320;    // 22:00
@@ -569,51 +569,64 @@
     const LOGICAL_H = 216;
 
     const QUIPS = {
-      1:  'A damp cave. Bold artistic direction.',
-      2:  'Time exists now. Terrible news.',
-      3:  'Even unconscious, there is paperwork.',
-      4:  'Buttons. Society has peaked.',
-      5:  'A health bar and a dodge. Things just got personal.',
-      6:  'Pickier employers. Also, try not to get hit.',
-      7:  'A bag and a storefront. Retail therapy, but grimier.',
-      8:  'Did that rock just make a noise?',
-      9:  'Borders got a tint. Rent probably doubled.',
-      10: 'A slate rectangle. Very avant-garde.',
-      11: 'Outlines. We are basically a sketchbook.',
-      12: 'Someone spilled paper under my feet.',
+      1:  'Damp rock, bad echo, nobody home.',
+      2:  'Someone hung a clock. Guess I owe it hours.',
+      3:  'Passed out and somehow got scheduled for two in the afternoon.',
+      4:  'Buttons now. Sure, save the wrists.',
+      5:  'A red bar to worry about, and a dodge so I have a fighting chance.',
+      6:  'The foreman wants numbers now, and staying upright pays extra.',
+      7:  'Actual gear for sale and a bag to stuff it in.',
+      8:  'Wait, was that a sound? Also, who opened a market down here?',
+      9:  'Fresh paint around the edges. The dark part got meaner, though.',
+      10: 'Feels like I wandered onto someone’s chalkboard.',
+      11: 'A horizon line and some doorways. Barely, but still.',
+      12: 'Ruled paper underfoot. Don’t smudge the margin.',
       13: 'Wow, I gained some weight.',
-      14: 'Since when were there ledges up there?',
-      15: 'Crates. Smash them before they unionize.',
-      16: 'The street got longer. My knees noticed.',
-      17: 'Three swings and a dash. Fancy.',
-      18: 'Graph paper. Someone brought a ruler.',
-      19: 'Everything feels suspiciously rectangular.',
-      20: 'Finger bolts. Reading paid off.',
-      21: 'Loose scrap everywhere. Tidy town.',
-      22: 'Hills in the distance. Still not leaving.',
-      23: 'Clouds drift. I carry salt pouches.',
-      24: 'Finally, a sky that tried.',
-      25: 'Flying things now. Great.',
-      26: 'Torches, trees, and shadows. Cozy.',
-      27: 'Same street. Twice the pixels. No complaints.',
-      28: 'A tavern. And dice that know what time it is.',
-      29: 'Weather. Just what the hair needed.',
-      30: 'Look at those beams. Practically civilized.'
+      14: 'Were those ledges always up there?',
+      15: 'Unattended crates everywhere. Nobody’s going to miss a few.',
+      16: 'The street stretched out, the shops split up, and now the neighbors have opinions.',
+      17: 'Three swings in a row plus a dash. Almost convincing.',
+      18: 'Why is there a rainbow over graph paper, and why is that big one staring at me?',
+      19: 'Hold on, did my chin just turn into a square?',
+      20: 'Turns out reading makes sparks come off my fingers.',
+      21: 'Loose scrap all over the cobbles. Free if you bend down.',
+      22: 'Hills back there now. Look expensive.',
+      23: 'Running errands under moving clouds. Real glamorous.',
+      24: 'Blue sky and an east gate. Might as well see what opens it.',
+      25: 'Oh wonderful, things with wings and aim.',
+      26: 'Torches, cypresses, and shadows that actually match the light.',
+      27: 'Everything’s a bit sharper. My knees still complain.',
+      28: 'A tavern where the dice bill you by the hour.',
+      29: 'Weather picked a great minute to turn on.',
+      30: 'Half-timber beams. Almost buys the illusion.'
     };
 
     const NPC_BUBBLES = [
-      'Rent went up again. Shocking.',
-      'Try not to fall into the ledger.',
-      'East gate works. Mostly.',
-      'Do you ever blink, or just swing?',
-      'Nice cape. Wait, do you have a cape?'
+      'Saw you swinging at a crate earlier. Did it win?',
+      'Rent climbed again. Nobody asked.',
+      'You’re bleeding on the cobbles, pal.',
+      'Try not to scuff the margin.',
+      'East gate’s unlocked if you’re done loitering.',
+      'Do you ever blink?',
+      'Busy night or did you just trip?',
+      'Shopkeep raised prices the minute you woke up.',
+      'Keep your elbows in, this street isn’t that wide.',
+      'Thought I heard someone swearing down the alley.',
+      'Nice stride. Bit square around the shoulders, though.',
+      'Rain’s good for the cypresses, terrible for boots.'
     ];
 
     const TAVERN_RUMORS = [
-      'Shield guards hate getting flanked. Shocking news.',
-      'No-hit nights pay extra shards. Just dodge better.',
-      'Stew makes the next scrape hurt less.',
-      'The dice lean kinder if you actually read.'
+      'Guys with shields hate it when you slip behind them.',
+      'Come back without a scratch and you’ll pocket extra shards.',
+      'Hot stew dulls the first few bad decisions of the night.',
+      'Sharp minds read the dice better, and their sparks sting harder.',
+      'Kick every crate you pass. Nobody locks up the good scrap.',
+      'Stamina’s boring until you’re still standing in wave four.',
+      'Quick feet buy you more than armor ever did.',
+      'Funny thing about evolving—the whole town seems to wake up with you.',
+      'Make it to the east gate and you get to keep every coin.',
+      'Bad weather doesn’t pay extra, just makes the street look moody.'
     ];
 
     const ERRANDS = [
@@ -1271,7 +1284,7 @@
       AUDIO.sfx('evolve', state.tier);
       if (DATA.QUIPS[state.tier]) {
         pushLog(DATA.QUIPS[state.tier], 'quip');
-        toast(DATA.QUIPS[state.tier]);
+        if (DATA.getTier(state.tier).hasSideMove) toast(DATA.QUIPS[state.tier]);
       }
       if (state.tier === 15) {
         pushLog('Supply crates on the street can be smashed for ' + DATA.CURRENCY_LABEL + '.', 'good');
@@ -1934,6 +1947,7 @@
         const snap = JSON.parse(raw);
         if (!snap || snap.schemaVersion !== DATA.SCHEMA_VERSION) return false;
         Object.assign(state, makeInitialState(), snap);
+        state.tier = Math.max(1, Math.min(DATA.MAX_TIER, state.tier || 1));
         AUDIO.setMuted(!!snap.muted);
         recalcMaxHp(false);
         setupWorldForPhase();
@@ -3266,7 +3280,7 @@
     el.btnAct.classList.toggle('night', s.phase === 'night');
 
     buildButtons();
-    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.10 (' + s.tier + '/' + DATA.MAX_TIER + ')';
+    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.11 (' + s.tier + '/' + DATA.MAX_TIER + ')';
     if (el.devPrev) el.devPrev.disabled = s.tier <= 1;
     fitStage();
   }
