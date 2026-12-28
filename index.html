@@ -526,7 +526,7 @@
   </div>
 
   <div id="devStrip">
-    <span id="devLabel">DEV TOOLS: v0.9.11</span>
+    <span id="devLabel">DEV TOOLS: v0.9.12</span>
     <div class="dev-btns">
       <button id="devPrev" class="dev-btn" title="Previous tier">◀</button>
       <button id="devSkip" class="dev-btn" title="Next tier">▶</button>
@@ -569,12 +569,12 @@
     const LOGICAL_H = 216;
 
     const QUIPS = {
-      1:  'Damp rock, bad echo, nobody home.',
-      2:  'Someone hung a clock. Guess I owe it hours.',
-      3:  'Passed out and somehow got scheduled for two in the afternoon.',
-      4:  'Buttons now. Sure, save the wrists.',
-      5:  'A red bar to worry about, and a dodge so I have a fighting chance.',
-      6:  'The foreman wants numbers now, and staying upright pays extra.',
+      1:  'You’re awake. Sorry about that.',
+      2:  'Oh, we’re doing shifts now?',
+      3:  'Oh great, insomnia with teeth.',
+      4:  'Thank God, I was sick of typing.',
+      5:  'Don’t let the red thing empty.',
+      6:  'Even the gravel pits want qualifications now.',
       7:  'Actual gear for sale and a bag to stuff it in.',
       8:  'Wait, was that a sound? Also, who opened a market down here?',
       9:  'Fresh paint around the edges. The dark part got meaner, though.',
@@ -3280,7 +3280,7 @@
     el.btnAct.classList.toggle('night', s.phase === 'night');
 
     buildButtons();
-    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.11 (' + s.tier + '/' + DATA.MAX_TIER + ')';
+    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.12 (' + s.tier + '/' + DATA.MAX_TIER + ')';
     if (el.devPrev) el.devPrev.disabled = s.tier <= 1;
     fitStage();
   }
