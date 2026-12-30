@@ -561,7 +561,7 @@
   </div>
 
   <div id="devStrip">
-    <span id="devLabel">DEV TOOLS: v0.9.18</span>
+    <span id="devLabel">DEV TOOLS: v0.9.19</span>
     <div class="dev-btns">
       <button id="devPrev" class="dev-btn" title="Previous tier">◀</button>
       <button id="devSkip" class="dev-btn" title="Next tier">▶</button>
@@ -2838,6 +2838,8 @@
       el.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         AUDIO.ensure();
+        const ov = document.getElementById('modalOverlay');
+        if (ov && ov.classList.contains('visible')) return;
         intent[flag] = true;
         el.classList.add('active');
       });
@@ -2961,17 +2963,35 @@
     el.logStrip.scrollTop = el.logStrip.scrollHeight;
   }
 
+  let uiLockUntil = 0;
+  let lastUiPhase = null;
+  let fleeArmUntil = 0;
+
+  document.addEventListener('click', (e) => {
+    if (performance.now() < uiLockUntil) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+
+  function armUiLock(ms) {
+    uiLockUntil = Math.max(uiLockUntil, performance.now() + (ms || 420));
+  }
+
   function closeModal() {
     el.modalOverlay.classList.remove('visible');
     INPUT.clearAll();
+    armUiLock(280);
   }
 
   function openModal(title, builder) {
+    const wasOpen = el.modalOverlay.classList.contains('visible');
     INPUT.clearAll();
     el.modalTitle.textContent = title;
     el.modalBody.innerHTML = '';
     builder(el.modalBody);
     el.modalOverlay.classList.add('visible');
+    armUiLock(wasOpen ? 180 : 420);
   }
 
   function openBag() {
@@ -3505,10 +3525,6 @@
     syncUI();
   }
 
-  let uiLockUntil = 0;
-  let lastUiPhase = null;
-  let fleeArmUntil = 0;
-
   function buildButtons() {
     const s = SIM.getState();
     const td = DATA.getTier(s.tier);
@@ -3516,7 +3532,7 @@
     const now = performance.now();
 
     if (lastUiPhase !== null && lastUiPhase !== s.phase) {
-      uiLockUntil = now + 450;
+      armUiLock(450);
       fleeArmUntil = 0;
     }
     lastUiPhase = s.phase;
@@ -3715,7 +3731,7 @@
     el.btnAct.classList.toggle('night', s.phase === 'night');
 
     buildButtons();
-    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.18 (' + s.tier + '/' + DATA.MAX_TIER + ')';
+    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.19 (' + s.tier + '/' + DATA.MAX_TIER + ')';
     if (el.devPrev) el.devPrev.disabled = s.tier <= 1;
     fitStage();
   }
