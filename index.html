@@ -177,6 +177,9 @@
     gap: 0;
     min-height: 332px;
   }
+  #textView.term-mode.canvas-log {
+    min-height: 0;
+  }
   #textView.compact {
     min-height: 0;
     padding: 7px 10px;
@@ -196,6 +199,9 @@
     font-size: 12px;
     line-height: 1.55;
     color: #d7dee6;
+  }
+  #sceneText.term-log.canvas-log {
+    height: 124px;
   }
   #sceneText.term-log::-webkit-scrollbar { width: 4px; }
   #sceneText.term-log::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 99px; }
@@ -395,7 +401,7 @@
   }
   .stat-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
     gap: 5px;
   }
   .stat-box {
@@ -545,7 +551,7 @@
   </div>
 
   <div id="devStrip">
-    <span id="devLabel">DEV TOOLS: v0.9.16</span>
+    <span id="devLabel">DEV TOOLS: v0.9.17</span>
     <div class="dev-btns">
       <button id="devPrev" class="dev-btn" title="Previous tier">◀</button>
       <button id="devSkip" class="dev-btn" title="Next tier">▶</button>
@@ -579,7 +585,7 @@
     const CURRENCY_LABEL = 'coins';
     const SAVE_KEY = 'alter_ego_fresh_v090';
     const SCHEMA_VERSION = 1;
-    const MAX_TIER = 9;
+    const MAX_TIER = 15;
     const VS = 205; // Locked proportional jump/physics scale (~65px jump height)
     const DAY_START = 360;   // 06:00
     const DAY_END = 1320;    // 22:00
@@ -634,12 +640,36 @@
         'Fresh paint around the edges. Something bigger showed up in the dark, too.',
         'New blade in the shop, and I have a feeling I’m going to need it.'
       ],
-      10: 'Feels like I wandered onto someone’s chalkboard.',
-      11: 'A horizon line and some doorways. Barely, but still.',
-      12: 'Ruled paper underfoot. Don’t smudge the margin.',
-      13: 'Wow, I gained some weight.',
-      14: 'Were those ledges always up there?',
-      15: 'Unattended crates everywhere. Nobody’s going to miss a few.',
+      10: [
+        'Feels like I wandered onto someone’s chalkboard.',
+        'Oh good, I’m a stick figure now. At least my posture’s better.',
+        'No more sorting pebbles. Somebody handed me a broom instead.'
+      ],
+      11: [
+        'A horizon line and some doorways. Barely, but still.',
+        'At least they started selling something stronger than damp linen.',
+        'Nice, I can actually see when the shadow’s about to swing now.'
+      ],
+      12: [
+        'Ruled paper underfoot. Don’t smudge the margin.',
+        'Well, at least my stamina has a number now.',
+        'Six hours standing on a wall? Beats the gravel pit, barely.'
+      ],
+      13: [
+        'Oh good, legs work now. Guess I have to walk to the shop.',
+        'Where’d all the buttons go? Oh, right—they’re doors now.',
+        'Bronze gear in stock. Still smells like wet notebook.'
+      ],
+      14: [
+        'Were those ledges always up there?',
+        'No more hauling wet stones. Apparently I audit toll books now.',
+        'Turns out reading makes bandages work better. Don’t ask.'
+      ],
+      15: [
+        'Unattended crates everywhere. Nobody’s going to miss a few.',
+        'Break the boxes, take the coins. Classic civic duty.',
+        'Even the ledges have crates on them now. Who puts these up here?'
+      ],
       16: 'The street stretched out, the shops split up, and now the neighbors have opinions.',
       17: 'Three swings in a row plus a dash. Almost convincing.',
       18: 'Why is there a rainbow over graph paper, and why is that big one staring at me?',
@@ -695,7 +725,7 @@
     const JOBS = [
       { id: 'job_sort',    name: 'Sort pebbles',       hours: 4, basePay: 14, req: null,         gain: { sta: 0 }, minTier: 2,  maxTier: 9,  desc: 'Ungated. Pays barely enough.' },
       { id: 'job_haul',    name: 'Haul wet stones',    hours: 6, basePay: 26, req: null,         gain: { str: 0 }, minTier: 4,  maxTier: 13, desc: 'Honest misery. Always open.' },
-      { id: 'job_sweep',   name: 'Sweep cobbled lane', hours: 4, basePay: 20, req: null,         gain: { sta: 0 }, minTier: 10, maxTier: 21, desc: 'Ungated. Dust never ends.' },
+      { id: 'job_sweep',   name: 'Sweep cobbled lane', hours: 4, basePay: 17, req: null,         gain: { sta: 0 }, minTier: 10, maxTier: 21, desc: 'Ungated. Dust never ends.' },
       { id: 'job_courier', name: 'Run gate parcels',   hours: 4, basePay: 28, req: null,         gain: { dex: 0 }, minTier: 22, maxTier: 99, desc: 'Ungated. Keeps the gate fed.' },
       { id: 'job_press',   name: 'Lift logs',          hours: 4, basePay: 30, req: { str: 2 },   gain: { str: 1 }, minTier: 8,  maxTier: 19, desc: 'Requires STR 2.' },
       { id: 'job_wire',    name: 'String trip-line',   hours: 4, basePay: 34, req: { dex: 2 },   gain: { dex: 1 }, minTier: 10, maxTier: 23, desc: 'Requires DEX 2.' },
@@ -724,7 +754,7 @@
         { id: 'm_wrap',   name: 'WRAP',          cost: 16,  minTier: 8,  kind: 'heal',    heal: 18, desc: 'Tight linen. Restores 18 HP.' },
         { id: 'm_iron',   name: 'Belt Buckle',   cost: 65,  minTier: 8,  kind: 'trinket', stat: 'str', amt: 1, desc: 'Raises STR permanently.' },
         { id: 'm_charm',  name: 'Bone Charm',    cost: 65,  minTier: 10, kind: 'trinket', stat: 'dex', amt: 1, desc: 'Raises DEX permanently.' },
-        { id: 'm_tonic',  name: 'Herb Tonic',    cost: 34,  minTier: 12, kind: 'heal',    heal: 40, desc: 'Bitter relief. Restores 40 HP.' },
+        { id: 'm_tonic',  name: 'Herb Tonic',    cost: 34,  minTier: 11, kind: 'heal',    heal: 40, desc: 'Bitter relief. Restores 40 HP.' },
         { id: 'm_salt',   name: 'Sea Salt Ring', cost: 65,  minTier: 12, kind: 'trinket', stat: 'sta', amt: 1, desc: 'Raises STA permanently.' },
         { id: 'm_lens',   name: 'Glass Lens',    cost: 65,  minTier: 14, kind: 'trinket', stat: 'int', amt: 1, desc: 'Raises INT permanently.' }
       ]
@@ -1065,7 +1095,7 @@
         { id: 'evolve', x: 300, w: 56, h: 66, label: 'EVOLVE', action: 'evolve', roof: '#4d6f94' }
       ];
       if (!td.hasShopSplit) {
-        b.push({ id: 'shop', x: 218, w: 58, h: 52, label: 'MARKET', action: 'shop', roof: '#946d40' });
+        b.push({ id: 'shop', x: 218, w: 58, h: 52, label: 'SHOP', action: 'shop', roof: '#946d40' });
       } else {
         b.push({ id: 'weapons', x: 212, w: 60, h: 54, label: 'WEAPONS', action: 'weapons', roof: '#7d443c' });
         b.push({ id: 'armor',   x: 400, w: 60, h: 54, label: 'ARMOR',   action: 'armor',   roof: '#4b5a73' });
@@ -1088,12 +1118,16 @@
       if (!td.hasPlatforms) return [];
       if (state.phase === 'day') {
         const list = [
-          { x: 108, y: 126, w: 68 },
-          { x: 238, y: 118, w: 72 }
+          // Alley bridge + JOB balcony (HOME x:100 -> JOB x:194, well clear of roofs y:114-118 & doors y:152)
+          { x: 100, y: 134, w: 94, kind: 'bridge', posts: [106, 126] },
+          // SHOP / WEAPONS upper awning-balcony (4px overhang each side, crisp 20px hop from bridge)
+          { x: 214, y: 128, w: 66, kind: 'awning' }
         ];
         if (td.hasDayScroll) {
-          list.push({ x: 430, y: 124, w: 74 });
-          list.push({ x: 590, y: 118, w: 72 });
+          // Page 2: ARMOR balcony + MARKET bridge + LIBRARY balcony
+          list.push({ x: 396, y: 134, w: 72, kind: 'awning' });
+          list.push({ x: 468, y: 130, w: 80, kind: 'bridge', posts: [474] });
+          list.push({ x: 562, y: 126, w: 66, kind: 'awning' });
         }
         return list;
       } else {
@@ -1113,8 +1147,8 @@
       const td = DATA.getTier(state.tier);
       if (!td.hasCrates) return [];
       const list = [
-        { x: 116, y: GROUND_Y - 16, w: 16, h: 16, hp: 1, broken: false },
-        { x: 266, y: 118 - 16,      w: 16, h: 16, hp: 1, broken: false }
+        { x: 108, y: GROUND_Y - 16, w: 16, h: 16, hp: 1, broken: false },
+        { x: 239, y: (state.phase === 'day' ? 128 : 116) - 16, w: 16, h: 16, hp: 1, broken: false }
       ];
       if (state.phase === 'day' && td.hasDayScroll) {
         list.push({ x: 550, y: GROUND_Y - 16, w: 16, h: 16, hp: 1, broken: false });
@@ -1130,9 +1164,9 @@
       const td = DATA.getTier(state.tier);
       if (!td.hasScavenge || state.phase !== 'day' || state.scavengeDoneDay === state.day) return [];
       return [
-        { x: 140, y: 126 - 10, taken: false },
-        { x: 462, y: 124 - 10, taken: false },
-        { x: 620, y: 118 - 10, taken: false }
+        { x: 146, y: 134 - 10, taken: false },
+        { x: 432, y: 134 - 10, taken: false },
+        { x: 590, y: 126 - 10, taken: false }
       ];
     }
 
@@ -1365,7 +1399,6 @@
       const quip = pickQuip(state.tier);
       if (quip) {
         pushLog(quip, 'quip');
-        if (DATA.getTier(state.tier).hasSideMove) toast(quip);
       }
       if (state.tier === 15) {
         pushLog('Supply crates on the street can be smashed for ' + DATA.CURRENCY_LABEL + '.', 'good');
@@ -1387,9 +1420,9 @@
       if (state.phase === 'day') {
         state.phase = 'night';
         state.nightCleared = false;
-        state.nightHitCount = 0;
-        state.nightLootCoins = 0;
-        state.nightLootShards = 0;
+        state.nightHitsTaken = 0;
+        state.nightCoinsBank = 0;
+        state.nightShardsBank = 0;
         state.nightKills = 0;
         state.hp = state.maxHp;
       } else {
@@ -1795,9 +1828,15 @@
         if (state.phase === 'night') {
           trySideAttack();
         } else {
+          const hitX1 = p.facing > 0 ? p.x + p.w - 4 : p.x - 28;
+          const hitX2 = p.facing > 0 ? p.x + p.w + 28 : p.x + 4;
+          const hasCrateInReach = td.hasCrates && state.crates.some(c =>
+            !c.broken && c.x + c.w >= hitX1 && c.x <= hitX2 && Math.abs((c.y + c.h) - p.y) < 34
+          );
           const b = getNearestBuilding();
-          if (b && window.__aeOpenBuilding) window.__aeOpenBuilding(b.action);
-          else trySideAttack(); // Allows smashing crates in Day!
+          if (hasCrateInReach) trySideAttack();
+          else if (b && window.__aeOpenBuilding) window.__aeOpenBuilding(b.action);
+          else if (td.hasCrates) trySideAttack(); // Allows smashing crates in Day (T15+)!
         }
       }
 
@@ -2121,8 +2160,13 @@
       // Background / Sky
       withCtx(octx, (ctx) => {
         if (td.artMode === 'sketch') {
-          ctx.fillStyle = '#181e29';
+          ctx.fillStyle = isNight ? '#110e24' : '#181e29';
           ctx.fillRect(0, 0, W, H);
+          // Carry over T9 chalk sun/moon orb for smooth morph into T11 horizon
+          ctx.fillStyle = isNight ? 'rgba(199,166,255,0.68)' : 'rgba(232,195,90,0.68)';
+          ctx.beginPath();
+          ctx.arc(318, 34, 8, 0, Math.PI * 2);
+          ctx.fill();
         } else if (td.artMode === 'paper') {
           ctx.fillStyle = isNight ? '#242230' : '#efe7d2';
           ctx.fillRect(0, 0, W, H);
@@ -2132,6 +2176,14 @@
           for (let y = 18; y < H; y += 18) {
             ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke();
           }
+          // Faint vertical margin line
+          ctx.strokeStyle = isNight ? 'rgba(165,130,210,0.22)' : 'rgba(198,108,108,0.28)';
+          ctx.beginPath(); ctx.moveTo(34.5, 0); ctx.lineTo(34.5, H); ctx.stroke();
+          // Carried-over sun/moon orb from T9-T11
+          ctx.fillStyle = isNight ? 'rgba(199,166,255,0.62)' : 'rgba(222,175,68,0.62)';
+          ctx.beginPath();
+          ctx.arc(318, 34, 8, 0, Math.PI * 2);
+          ctx.fill();
           // Graph grid on T18+
           if (s.tier >= 18) {
             ctx.strokeStyle = isNight ? 'rgba(130,120,160,0.08)' : 'rgba(92,132,181,0.11)';
@@ -2219,43 +2271,26 @@
         });
       }
 
-      // Horizon doodles for sketch/paper (T11-T18)
-      if (td.hasHorizon && (td.artMode === 'sketch' || td.artMode === 'paper')) {
-        withCtx(octx, (ctx) => {
-          const ink = td.artMode === 'sketch' ? '#c5cede' : '#2f2923';
-          const wob = s.tier >= 18 ? 0.7 : 1.0;
-          ctx.strokeStyle = ink;
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(0, GY + 0.5);
-          for (let x = 0; x <= W; x += 24) {
-            ctx.lineTo(x, GY + Math.sin(x * 0.08 + 1) * 1.2 * wob);
-          }
-          ctx.stroke();
-
-          if (!td.hasSideMove) {
-            // Simple boulder & doorway doodles
-            ctx.beginPath();
-            ctx.arc(76, GY - 8, 12, Math.PI, 0);
-            ctx.stroke();
-            ctx.strokeRect(274, GY - 42, 34, 42);
-            ctx.strokeRect(284, GY - 30, 14, 30);
-          }
-        });
-      }
-
-      // Ground strip
+      // Ground strip (drawn before horizon doodles so waves are not clipped)
       withCtx(octx, (ctx) => {
         if (td.artMode === 'sketch') {
-          ctx.fillStyle = '#141923';
+          ctx.fillStyle = isNight ? '#0c0a1a' : '#141923';
           ctx.fillRect(0, GY, W, H - GY);
-          ctx.strokeStyle = '#6f7c94';
-          ctx.beginPath(); ctx.moveTo(0, GY); ctx.lineTo(W, GY); ctx.stroke();
+          if (!td.hasHorizon) {
+            ctx.strokeStyle = isNight ? '#6a58b8' : '#6f7c94';
+            ctx.beginPath(); ctx.moveTo(0, GY); ctx.lineTo(W, GY); ctx.stroke();
+          }
+          ctx.strokeStyle = isNight ? 'rgba(130,115,210,0.28)' : 'rgba(140,165,205,0.24)';
+          for (let gx = 12; gx < W; gx += 28) {
+            ctx.beginPath(); ctx.moveTo(gx, GY + 10); ctx.lineTo(gx + 10, GY + 10); ctx.stroke();
+          }
         } else if (td.artMode === 'paper') {
           ctx.fillStyle = isNight ? '#1b1a24' : '#e0d5ba';
           ctx.fillRect(0, GY, W, H - GY);
-          ctx.strokeStyle = isNight ? '#877da3' : '#3a3228';
-          ctx.beginPath(); ctx.moveTo(0, GY); ctx.lineTo(W, GY); ctx.stroke();
+          if (!td.hasHorizon) {
+            ctx.strokeStyle = isNight ? '#877da3' : '#3a3228';
+            ctx.beginPath(); ctx.moveTo(0, GY); ctx.lineTo(W, GY); ctx.stroke();
+          }
         } else if (td.artMode === 'inkpixel') {
           drawPxRect(ctx, 0, GY, W, H - GY, isNight ? '#1a1824' : '#c9bda0', ps);
           drawPxRect(ctx, 0, GY, W, 2, '#3a3228', ps);
@@ -2264,6 +2299,35 @@
           drawPxRect(ctx, 0, GY + 6, W, H - GY - 6, isNight ? '#1a1d2b' : '#8c7250', ps);
         }
       });
+
+      // Horizon doodles for sketch/paper (T11-T18)
+      if (td.hasHorizon && (td.artMode === 'sketch' || td.artMode === 'paper')) {
+        withCtx(octx, (ctx) => {
+          const ink = td.artMode === 'sketch'
+            ? (isNight ? '#8b7cc8' : '#c5cede')
+            : (isNight ? '#9d92bd' : '#2f2923');
+          const wob = s.tier >= 18 ? 0.7 : 1.0;
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(0, GY + 0.5);
+          for (let x = 0; x <= W; x += 24) {
+            ctx.lineTo(x, GY + Math.sin(x * 0.08 + 1) * 1.4 * wob);
+          }
+          ctx.stroke();
+
+          if (!td.hasSideMove) {
+            // Grounded boulder & two doorway doodles clear of Night enemy at x:270
+            ctx.beginPath();
+            ctx.arc(76, GY, 12, Math.PI, 0);
+            ctx.stroke();
+            ctx.strokeRect(168, GY - 34, 28, 34);
+            ctx.strokeRect(176, GY - 22, 12, 22);
+            ctx.strokeRect(322, GY - 42, 34, 42);
+            ctx.strokeRect(332, GY - 30, 14, 30);
+          }
+        });
+      }
 
       // Buildings (Day, T13+)
       if (td.hasSideMove && !isNight) {
@@ -2379,13 +2443,62 @@
         const px = pl.x - camX;
         if (px + pl.w < -10 || px > W + 10) continue;
         withCtx(octx, (ctx) => {
+          // Day town support posts reaching the ground (alley footbridges)
+          if (!isNight && pl.posts) {
+            for (const postX of pl.posts) {
+              const sx = postX - camX;
+              if (td.artMode === 'paper') {
+                ctx.fillStyle = '#9c8360';
+                ctx.fillRect(sx - 1, pl.y + 5, 3, GY - (pl.y + 5));
+                ctx.strokeStyle = '#2f2923';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(sx - 1.5, pl.y + 5, 4, GY - (pl.y + 5));
+              } else {
+                drawPxRect(ctx, sx - 1, pl.y + 5, 3, GY - (pl.y + 5), '#5e442f', ps);
+              }
+            }
+          }
+          // Subtle back railing on Day timber bridges
+          if (!isNight && pl.kind === 'bridge') {
+            ctx.strokeStyle = td.artMode === 'paper' ? '#6a563f' : '#6c4d35';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(px + 2, pl.y - 6);
+            ctx.lineTo(px + pl.w - 2, pl.y - 6);
+            for (let rx = px + 6; rx < px + pl.w - 4; rx += 14) {
+              ctx.moveTo(rx, pl.y - 6);
+              ctx.lineTo(rx, pl.y);
+            }
+            ctx.stroke();
+          }
           if (td.artMode === 'paper') {
+            ctx.fillStyle = isNight ? '#4e4663' : (pl.kind === 'awning' ? '#d49d6a' : '#c4b08e');
+            ctx.fillRect(px, pl.y, pl.w, 5);
             ctx.strokeStyle = isNight ? '#c8bce0' : '#2f2923';
-            ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(px, pl.y); ctx.lineTo(px + pl.w, pl.y); ctx.stroke();
+            ctx.lineWidth = 1;
+            ctx.strokeRect(px + 0.5, pl.y + 0.5, pl.w - 1, 4);
+            // Striped awning trim on shopfront/balcony awnings
+            if (!isNight && pl.kind === 'awning') {
+              ctx.fillStyle = '#8e513e';
+              for (let ax = px + 2; ax < px + pl.w - 4; ax += 10) {
+                ctx.fillRect(ax, pl.y + 1, 4, 3);
+              }
+            }
+            // Bracket ticks anchored to facade / bridge undersides
+            ctx.beginPath();
+            ctx.moveTo(px + 8, pl.y + 5); ctx.lineTo(px + 4, pl.y + 10);
+            ctx.moveTo(px + pl.w - 8, pl.y + 5); ctx.lineTo(px + pl.w - 4, pl.y + 10);
+            ctx.stroke();
           } else {
-            drawPxRect(ctx, px, pl.y, pl.w, 6, isNight ? '#4f546e' : '#8a6c4c', ps);
-            drawPxRect(ctx, px, pl.y, pl.w, 2, isNight ? '#777fa1' : '#b8946c', ps);
+            const bodyCol = isNight ? '#4f546e' : (pl.kind === 'awning' ? '#a45742' : '#8a6c4c');
+            const topCol  = isNight ? '#777fa1' : (pl.kind === 'awning' ? '#d8b48a' : '#b8946c');
+            drawPxRect(ctx, px, pl.y, pl.w, 6, bodyCol, ps);
+            drawPxRect(ctx, px, pl.y, pl.w, 2, topCol, ps);
+            if (!isNight && pl.kind === 'awning') {
+              for (let ax = px + 2; ax < px + pl.w - 4; ax += 10) {
+                drawPxRect(ctx, ax, pl.y + 2, 4, 4, '#e3ceb0', ps);
+              }
+            }
           }
         });
       }
@@ -2395,9 +2508,14 @@
         if (c.broken) continue;
         const cx = c.x - camX;
         withCtx(octx, (ctx) => {
-          drawPxRect(ctx, cx, c.y, c.w, c.h, '#9e703e', ps);
-          ctx.strokeStyle = '#4f3319';
+          drawPxRect(ctx, cx, c.y, c.w, c.h, isNight ? '#875c32' : '#9e703e', ps);
+          ctx.strokeStyle = isNight ? '#d9bc8c' : '#4f3319';
+          ctx.lineWidth = 1;
           ctx.strokeRect(cx + 0.5, c.y + 0.5, c.w - 1, c.h - 1);
+          ctx.beginPath();
+          ctx.moveTo(cx + 2, c.y + 2); ctx.lineTo(cx + c.w - 2, c.y + c.h - 2);
+          ctx.moveTo(cx + c.w - 2, c.y + 2); ctx.lineTo(cx + 2, c.y + c.h - 2);
+          ctx.stroke();
         });
       }
 
@@ -2415,11 +2533,38 @@
         if (!td.hasSideMove && s.textEnemy) {
           // Silhouette in sketch/paper button stage (T10-T12)
           withCtx(octx, (ctx) => {
-            ctx.fillStyle = td.artMode === 'paper' ? '#3a2c2e' : '#d6b6d9';
+            const isElite = !!s.textEnemy.elite;
+            const isTele = td.hasHorizon && !!s.textEnemy.tele;
+            const lean = isTele ? -4 : 0;
+            const r = isElite ? 14 : 11;
+            const bw = isElite ? 22 : 16;
+            const bh = isElite ? 18 : 12;
+            const hy = GY - bh - r + 2;
+            const pulse = isTele && (Math.floor(timeSec * 8) % 2 === 0);
+            ctx.fillStyle = pulse ? '#ff8e8e'
+              : (td.artMode === 'paper'
+                ? (isNight ? (isElite ? '#f0a8b8' : '#d6c8e8') : (isElite ? '#7a2c3a' : '#3a2c2e'))
+                : (isElite ? '#f0a8b8' : '#d6b6d9'));
             ctx.beginPath();
-            ctx.arc(270, GY - 22, 11, 0, Math.PI * 2);
+            ctx.arc(270 + lean, hy, r, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillRect(262, GY - 12, 16, 12);
+            ctx.fillRect(270 + lean - bw * 0.5, GY - bh, bw, bh);
+            if (isElite) {
+              ctx.beginPath();
+              ctx.moveTo(270 + lean - 10, hy - 8);
+              ctx.lineTo(270 + lean - 14, hy - 18);
+              ctx.lineTo(270 + lean - 4, hy - 12);
+              ctx.moveTo(270 + lean + 10, hy - 8);
+              ctx.lineTo(270 + lean + 14, hy - 18);
+              ctx.lineTo(270 + lean + 4, hy - 12);
+              ctx.fill();
+            }
+            if (isTele) {
+              ctx.fillStyle = '#ff6b6b';
+              ctx.font = 'bold 14px monospace';
+              ctx.textAlign = 'center';
+              ctx.fillText('!', 270 + lean, hy - r - (isElite ? 12 : 6));
+            }
           });
         } else {
           for (const e of s.enemies) {
@@ -2437,6 +2582,11 @@
                 : (e.windup > 0 && Math.floor(e.windup * 20) % 2 === 0 ? '#ffd166'
                 : (e.kind === 'shield' ? '#586985' : (e.kind === 'brute' ? '#853c48' : (e.kind === 'swooper' ? '#7a5899' : '#a84b58'))));
               drawPxRect(ctx, ex + lean, e.y - e.h, e.w, e.h, body, ps);
+              if (td.artMode === 'paper' && isNight) {
+                ctx.strokeStyle = '#efe7d2';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(ex + lean + 0.5, e.y - e.h + 0.5, e.w - 1, e.h - 1);
+              }
               if (e.kind === 'shield') {
                 const sx = e.facing > 0 ? ex + lean + e.w - 3 : ex + lean - 2;
                 drawPxRect(ctx, sx, e.y - e.h + 4, 5, e.h - 6, '#cfd8e6', ps);
@@ -2460,7 +2610,7 @@
         const bob = Math.sin(p.walkAnim) * (Math.abs(p.vx) > 2 ? 2 : 0.6);
 
         if (td.artMode === 'sketch' || td.artMode === 'paper') {
-          ctx.strokeStyle = p.hitFlash > 0 ? '#ff6666' : (td.artMode === 'paper' ? '#241f1a' : '#f0ece1');
+          ctx.strokeStyle = p.hitFlash > 0 ? '#ff6666' : (td.artMode === 'paper' ? (isNight ? '#efe7d2' : '#241f1a') : '#f0ece1');
           ctx.lineWidth = 2;
           // Stick hero
           ctx.beginPath();
@@ -2776,19 +2926,6 @@
         }
       }
 
-      if (td.hasSideMove) {
-        const hist = document.createElement('div');
-        hist.className = 'row-sub';
-        hist.style.marginTop = '4px';
-        hist.textContent = 'Recent notes:';
-        body.appendChild(hist);
-        s.log.slice(-6).reverse().forEach(line => {
-          const d = document.createElement('div');
-          d.className = 'row-sub';
-          d.textContent = '• ' + line;
-          body.appendChild(d);
-        });
-      }
     });
   }
 
@@ -3298,7 +3435,8 @@
           if (td.hasMarket) addBtn('MARKET', 'gold', () => openShopCategory('market', 'MARKET'));
         }
       }
-      if (s.wraps > 0) addBtn('WRAP (' + s.wraps + ')', '', () => SIM.useConsumable('wrap'));
+      if (s.wraps > 0 && s.hp < s.maxHp) addBtn('WRAP (' + s.wraps + ')', '', () => SIM.useConsumable('wrap'));
+      if (s.tonics > 0 && s.hp < s.maxHp) addBtn('TONIC (' + s.tonics + ')', '', () => SIM.useConsumable('tonic'));
     } else {
       if (!td.hasSideMove) {
         if (s.textEnemy) {
@@ -3318,6 +3456,7 @@
         addBtn('FLEE', 'danger', () => SIM.queueTransition('finishNight', { mode: 'flee' }));
       }
       if (s.wraps > 0 && s.hp < s.maxHp) addBtn('WRAP (' + s.wraps + ')', '', () => SIM.useConsumable('wrap'));
+      if (s.tonics > 0 && s.hp < s.maxHp) addBtn('TONIC (' + s.tonics + ')', '', () => SIM.useConsumable('tonic'));
     }
   }
 
@@ -3360,12 +3499,15 @@
     }
 
     const isScrollLog = !td.hasSideMove;
+    const isCanvasLog = td.hasCanvas && !td.hasSideMove;
     el.canvasWrap.classList.toggle('visible', td.hasCanvas);
     el.canvas.classList.toggle('pixelated', td.pixelScale >= 1);
     el.parserRow.style.display = td.uiMode === 'parser' ? 'flex' : 'none';
     el.textView.classList.toggle('term-mode', isScrollLog);
+    el.textView.classList.toggle('canvas-log', isCanvasLog);
     el.textView.classList.toggle('compact', td.hasSideMove);
     el.sceneText.classList.toggle('term-log', isScrollLog);
+    el.sceneText.classList.toggle('canvas-log', isCanvasLog);
 
     // Scene text
     if (isScrollLog) {
@@ -3431,7 +3573,7 @@
     el.btnAct.classList.toggle('night', s.phase === 'night');
 
     buildButtons();
-    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.16 (' + s.tier + '/' + DATA.MAX_TIER + ')';
+    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.17 (' + s.tier + '/' + DATA.MAX_TIER + ')';
     if (el.devPrev) el.devPrev.disabled = s.tier <= 1;
     fitStage();
   }
@@ -3492,6 +3634,7 @@
 
   // Main loop with atomic end-of-frame transition queue
   let lastNightCleared = false;
+  let lastNearId = '__init__';
   let lastT = performance.now();
   function loop(now) {
     try {
@@ -3506,6 +3649,7 @@
       if (SIM.processTransitions()) {
         INPUT.clearAll();
         lastNightCleared = SIM.getState().nightCleared;
+        lastNearId = '__init__';
         syncUI();
       } else if (td.hasSideMove && s.phase === 'night') {
         if (s.nightCleared !== lastNightCleared) {
@@ -3515,8 +3659,25 @@
         // Keep HP meter live during combat
         el.hpText.textContent = Math.max(0, Math.floor(s.hp)) + '/' + s.maxHp;
         el.hpFill.style.width = Math.max(0, Math.min(100, (s.hp / s.maxHp) * 100)) + '%';
+      } else if (td.hasSideMove && s.phase === 'day') {
+        lastNightCleared = s.nightCleared;
+        const near = SIM.getNearestBuilding();
+        const nearId = near ? near.id : '';
+        if (nearId !== lastNearId) {
+          lastNearId = nearId;
+          if (near && near.action === 'evolve') {
+            el.sceneText.textContent = s.tier >= DATA.MAX_TIER
+              ? 'EVOLVE: More ahead in the next update.'
+              : ('EVOLVE: ' + td.costCoins + ' ' + DATA.CURRENCY_LABEL + ', ' + td.costShards + ' ◆ — Tap INTERACT');
+          } else {
+            el.sceneText.textContent = near
+              ? ('Standing at ' + near.label + '. Tap INTERACT.')
+              : 'Walk to a doorway and tap INTERACT.';
+          }
+        }
       } else {
         lastNightCleared = s.nightCleared;
+        lastNearId = '__init__';
       }
     } finally {
       requestAnimationFrame(loop);
