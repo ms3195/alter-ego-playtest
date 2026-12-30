@@ -310,13 +310,23 @@
   #btnPanel {
     display: none;
     flex-wrap: wrap;
+    align-content: flex-start;
     gap: 6px;
   }
-  #btnPanel.visible { display: flex; }
+  #btnPanel.visible {
+    display: flex;
+    min-height: 86px;
+  }
+  #btnPanel.slot-empty {
+    display: flex;
+    min-height: 86px;
+    visibility: hidden;
+    pointer-events: none;
+  }
   .act-btn {
     flex: 1 1 calc(50% - 6px);
     min-width: 90px;
-    min-height: 40px;
+    height: 40px;
     padding: 7px 8px;
     background: #1d2433;
     color: #ece8de;
@@ -551,7 +561,7 @@
   </div>
 
   <div id="devStrip">
-    <span id="devLabel">DEV TOOLS: v0.9.17</span>
+    <span id="devLabel">DEV TOOLS: v0.9.18</span>
     <div class="dev-btns">
       <button id="devPrev" class="dev-btn" title="Previous tier">◀</button>
       <button id="devSkip" class="dev-btn" title="Next tier">▶</button>
@@ -2316,8 +2326,96 @@
           }
           ctx.stroke();
 
-          if (!td.hasSideMove) {
-            // Grounded boulder & two doorway doodles clear of Night enemy at x:270
+          if (isNight) {
+            // Distinct Night Outskirts / Deadwood Trail silhouette (NOT the Day town!)
+            // Jagged distant ridge behind the combat lane
+            ctx.strokeStyle = td.artMode === 'sketch' ? 'rgba(139,124,200,0.45)' : 'rgba(157,146,189,0.5)';
+            ctx.fillStyle = td.artMode === 'sketch' ? 'rgba(20,16,34,0.65)' : 'rgba(34,27,48,0.55)';
+            ctx.beginPath();
+            ctx.moveTo(0, GY);
+            ctx.lineTo(0, GY - 28); ctx.lineTo(42, GY - 48); ctx.lineTo(86, GY - 24);
+            ctx.lineTo(138, GY - 56); ctx.lineTo(192, GY - 30); ctx.lineTo(246, GY - 50);
+            ctx.lineTo(304, GY - 22); ctx.lineTo(348, GY - 44); ctx.lineTo(W, GY - 26);
+            ctx.lineTo(W, GY); ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Distant town gate wall silhouette on far left (reminds you you're OUTSIDE town)
+            ctx.fillStyle = td.artMode === 'sketch' ? '#171426' : '#261f38';
+            ctx.fillRect(4, GY - 44, 18, 44);
+            ctx.fillRect(2, GY - 50, 6, 6);
+            ctx.fillRect(10, GY - 50, 6, 6);
+            ctx.fillRect(18, GY - 50, 6, 6);
+            ctx.strokeStyle = ink;
+            ctx.strokeRect(4, GY - 44, 18, 44);
+
+            // Bare twisted deadwood trees
+            const drawDeadTree = (tx, h) => {
+              ctx.strokeStyle = td.artMode === 'sketch' ? '#6d6296' : '#857aa8';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(tx, GY);
+              ctx.lineTo(tx - 3, GY - h * 0.5);
+              ctx.lineTo(tx + 2, GY - h);
+              ctx.moveTo(tx - 2, GY - h * 0.55); ctx.lineTo(tx - 15, GY - h * 0.78);
+              ctx.moveTo(tx - 1, GY - h * 0.72); ctx.lineTo(tx + 14, GY - h * 0.9);
+              ctx.moveTo(tx - 10, GY - h * 0.7); ctx.lineTo(tx - 18, GY - h * 0.66);
+              ctx.stroke();
+            };
+            drawDeadTree(58, 56);
+            drawDeadTree(198, 62);
+            drawDeadTree(352, 54);
+
+            // Broken low fence posts along the trail
+            ctx.strokeStyle = ink;
+            ctx.lineWidth = 1.2;
+            [92, 114, 136, 260, 282, 304].forEach((fx, idx) => {
+              const fh = idx % 2 === 0 ? 14 : 11;
+              ctx.beginPath();
+              ctx.moveTo(fx, GY);
+              ctx.lineTo(fx + (idx % 3 === 0 ? 1 : -1), GY - fh);
+              ctx.stroke();
+            });
+            ctx.beginPath();
+            ctx.moveTo(90, GY - 8); ctx.lineTo(138, GY - 7);
+            ctx.moveTo(258, GY - 9); ctx.lineTo(306, GY - 6);
+            ctx.stroke();
+
+            // Leaning iron trail lantern with soft amber glow
+            const lx = 158, ly = GY - 38;
+            ctx.strokeStyle = ink;
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(lx, GY); ctx.lineTo(lx + 2, ly); ctx.lineTo(lx + 11, ly);
+            ctx.stroke();
+            const g = ctx.createRadialGradient(lx + 11, ly + 4, 2, lx + 11, ly + 4, 28);
+            g.addColorStop(0, 'rgba(255, 214, 128, 0.34)');
+            g.addColorStop(1, 'rgba(255, 214, 128, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(lx + 11, ly + 4, 28, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffe099';
+            ctx.fillRect(lx + 9, ly + 2, 4, 5);
+
+            // Crescent moon & quiet sketched stars
+            ctx.fillStyle = 'rgba(220, 210, 255, 0.55)';
+            [[72, 26], [118, 18], [186, 30], [238, 22], [292, 34], [334, 16]].forEach(([sx, sy]) => {
+              ctx.fillRect(sx, sy, 2, 2);
+            });
+            ctx.fillStyle = '#dfd4ff';
+            ctx.beginPath(); ctx.arc(316, 32, 10, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = td.artMode === 'sketch' ? '#141222' : '#211c30';
+            ctx.beginPath(); ctx.arc(321, 29, 9, 0, Math.PI * 2); ctx.fill();
+
+            // Low ground mist ribbon
+            const mist = ctx.createLinearGradient(0, GY - 14, 0, GY);
+            mist.addColorStop(0, 'rgba(180, 168, 220, 0)');
+            mist.addColorStop(1, 'rgba(180, 168, 220, 0.14)');
+            ctx.fillStyle = mist;
+            ctx.fillRect(0, GY - 14, W, 14);
+          } else if (!td.hasSideMove) {
+            // Day pre-town doodles: grounded boulder & doorway sketches
             ctx.beginPath();
             ctx.arc(76, GY, 12, Math.PI, 0);
             ctx.stroke();
@@ -2955,28 +3053,40 @@
   function openCombinedShop() {
     const s = SIM.getState();
     const td = DATA.getTier(s.tier);
-    const cats = ['weapons', 'armor'];
-    if (td.hasMarket) cats.push('market');
+    const renderRow = (body, cat, item) => {
+      const owned = s.ownedGear.includes(item.id);
+      const equipped = s.weaponId === item.id || s.armorId === item.id;
+      const isOwnedTrinket = item.kind === 'trinket' && owned;
+      const r = document.createElement('div');
+      r.className = 'row-item';
+      const sub = item.desc + ' — ' + item.cost + ' ' + DATA.CURRENCY_LABEL;
+      r.innerHTML = '<div><div>' + item.name + '</div><div class="row-sub">' + sub + '</div></div>';
+      const b = document.createElement('button');
+      b.className = 'mini-btn' + (owned ? ' alt' : '');
+      b.textContent = isOwnedTrinket ? 'OWNED' : (equipped ? 'EQUIPPED' : (owned ? 'EQUIP' : 'BUY'));
+      b.disabled = isOwnedTrinket || equipped || (!owned && s.coins < item.cost);
+      b.onclick = () => { SIM.buyItem(cat, item.id); openCombinedShop(); syncUI(); };
+      r.appendChild(b);
+      body.appendChild(r);
+    };
+
     openModal('SHOP', (body) => {
-      cats.forEach(cat => {
-        DATA.SHOP[cat].forEach(item => {
-          if (s.tier < (item.minTier || 1)) return;
-          const owned = s.ownedGear.includes(item.id);
-          const equipped = s.weaponId === item.id || s.armorId === item.id;
-          const isOwnedTrinket = item.kind === 'trinket' && owned;
-          const r = document.createElement('div');
-          r.className = 'row-item';
-          const sub = item.desc + ' — ' + item.cost + ' ' + DATA.CURRENCY_LABEL;
-          r.innerHTML = '<div><div>' + item.name + '</div><div class="row-sub">' + sub + '</div></div>';
-          const b = document.createElement('button');
-          b.className = 'mini-btn' + (owned ? ' alt' : '');
-          b.textContent = isOwnedTrinket ? 'OWNED' : (equipped ? 'EQUIPPED' : (owned ? 'EQUIP' : 'BUY'));
-          b.disabled = isOwnedTrinket || equipped || (!owned && s.coins < item.cost);
-          b.onclick = () => { SIM.buyItem(cat, item.id); openCombinedShop(); syncUI(); };
-          r.appendChild(b);
-          body.appendChild(r);
-        });
+      // Combined pre-T16 shop: keep stock tight (~6 crisp rows max instead of 12)
+      ['weapons', 'armor'].forEach(cat => {
+        const unlocked = DATA.SHOP[cat].filter(i => s.tier >= (i.minTier || 1));
+        if (!unlocked.length) return;
+        const bestUnowned = unlocked.filter(i => !s.ownedGear.includes(i.id)).slice(-1);
+        const equippedItem = unlocked.find(i => s.weaponId === i.id || s.armorId === i.id);
+        const shown = bestUnowned.length ? bestUnowned : (equippedItem ? [equippedItem] : unlocked.slice(-1));
+        shown.forEach(item => renderRow(body, cat, item));
       });
+      if (td.hasMarket) {
+        const marketUnlocked = DATA.SHOP.market.filter(i => s.tier >= (i.minTier || 1));
+        const heals = marketUnlocked.filter(i => i.kind === 'heal');
+        const nextTrinkets = marketUnlocked.filter(i => i.kind === 'trinket' && !s.ownedGear.includes(i.id)).slice(0, 2);
+        heals.forEach(item => renderRow(body, 'market', item));
+        nextTrinkets.forEach(item => renderRow(body, 'market', item));
+      }
     });
   }
 
@@ -3395,23 +3505,38 @@
     syncUI();
   }
 
+  let uiLockUntil = 0;
+  let lastUiPhase = null;
+  let fleeArmUntil = 0;
+
   function buildButtons() {
     const s = SIM.getState();
     const td = DATA.getTier(s.tier);
     const panel = el.btnPanel;
+    const now = performance.now();
+
+    if (lastUiPhase !== null && lastUiPhase !== s.phase) {
+      uiLockUntil = now + 450;
+      fleeArmUntil = 0;
+    }
+    lastUiPhase = s.phase;
+
     panel.innerHTML = '';
 
-    // T13+ Day hides clickable Day buttons in favor of physical buildings!
+    // T13+ Day hides clickable Day buttons in favor of physical buildings, but reserves slot height so Day/Night never shift!
     if (td.hasSideMove && s.phase === 'day') {
       panel.classList.remove('visible');
+      panel.classList.add('slot-empty');
       return;
     }
 
     if (!td.hasButtons) {
       panel.classList.remove('visible');
+      panel.classList.remove('slot-empty');
       return;
     }
 
+    panel.classList.remove('slot-empty');
     panel.classList.add('visible');
 
     function addBtn(label, cls, fn, disabled) {
@@ -3419,7 +3544,12 @@
       b.className = 'act-btn ' + (cls || '');
       b.textContent = label;
       b.disabled = !!disabled;
-      b.onclick = () => { AUDIO.ensure(); fn(); syncUI(); };
+      b.onclick = () => {
+        if (performance.now() < uiLockUntil) return;
+        AUDIO.ensure();
+        fn();
+        syncUI();
+      };
       panel.appendChild(b);
     }
 
@@ -3453,7 +3583,19 @@
         addBtn('WAKE UP', 'night', () => SIM.queueTransition('finishNight', { mode: 'wake' }), !s.nightCleared);
       }
       if (!s.nightCleared) {
-        addBtn('FLEE', 'danger', () => SIM.queueTransition('finishNight', { mode: 'flee' }));
+        if (td.hasSideMove) {
+          const armed = now < fleeArmUntil;
+          addBtn(armed ? 'FLEE?' : 'FLEE', 'danger', () => {
+            if (performance.now() < fleeArmUntil) {
+              fleeArmUntil = 0;
+              SIM.queueTransition('finishNight', { mode: 'flee' });
+            } else {
+              fleeArmUntil = performance.now() + 2500;
+            }
+          });
+        } else {
+          addBtn('FLEE', 'danger', () => SIM.queueTransition('finishNight', { mode: 'flee' }));
+        }
       }
       if (s.wraps > 0 && s.hp < s.maxHp) addBtn('WRAP (' + s.wraps + ')', '', () => SIM.useConsumable('wrap'));
       if (s.tonics > 0 && s.hp < s.maxHp) addBtn('TONIC (' + s.tonics + ')', '', () => SIM.useConsumable('tonic'));
@@ -3573,7 +3715,7 @@
     el.btnAct.classList.toggle('night', s.phase === 'night');
 
     buildButtons();
-    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.17 (' + s.tier + '/' + DATA.MAX_TIER + ')';
+    if (el.devLabel) el.devLabel.textContent = 'DEV TOOLS: v0.9.18 (' + s.tier + '/' + DATA.MAX_TIER + ')';
     if (el.devPrev) el.devPrev.disabled = s.tier <= 1;
     fitStage();
   }
